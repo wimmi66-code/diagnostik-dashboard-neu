@@ -11,12 +11,12 @@
       zeitpunkte: ['Ende Klasse 1', 'Ende Klasse 2', 'Ende Klasse 3'],
       baender: [[90, '100–90 %', 'sehr gute Leistung'], [75, '89–75 %', 'überdurchschnittliche Leistung'], [25, '74–25 %', 'durchschnittliche Leistung'],
         [11, '24–11 %', 'unterdurchschnittliche Leistung'], [6, '10–6 %', 'schwache Leistung'], [0, '5–0 %', 'sehr schwache Leistung']],
-      risiko: (e) => e.pr != null && Number(e.pr) <= 24, risikoText: 'PR ≤ 24' },
+      risiko: (e) => root.Regeln.trifft('STOLLE-PR', e.pr), get risikoText() { return root.Regeln.text('STOLLE-PR'); } },
     SLS: { wert: 'Lesequotient', einheit: 'LQ', skala: 'LQ', skalaName: 'Lesequotient (SLS)',
       zeitpunkte: ['Aug/Sep', 'Apr/Mai'],
       baender: [[130, '130 und mehr', 'sehr gut'], [120, '120–129', 'gut'], [110, '110–119', 'überdurchschnittlich'], [90, '90–109', 'durchschnittlich'],
         [80, '80–89', 'unterdurchschnittlich'], [70, '70–79', 'schwach'], [-Infinity, 'unter 70', 'sehr schwach']],
-      risiko: (e) => e.rw != null && Number(e.rw) < 90, risikoText: 'LQ unter 90' }
+      risiko: (e) => root.Regeln.trifft('SLS-LQ', e.rw), get risikoText() { return root.Regeln.text('SLS-LQ'); } }
   };
 
   // Normalverteilung

@@ -182,8 +182,9 @@
     const markIdx = ui.mark ? vl.sjs.indexOf(ui.mark) : -1;
     const vw = document.getElementById('an-verlauf').clientWidth;
     document.getElementById('an-verlauf').innerHTML = (vw < 560 && vl.serien.length ? `<div class="legend" style="margin-bottom:6px">${vl.serien.map((se, i) => { const l = se.werte.filter(Boolean).pop(); return `<span><i class="dot" style="background:${farbe(i)}"></i>${esc(se.name)}${l ? ' · ' + Math.round(l.v * 100) + ' %' : ''}</span>`; }).join('')}</div>` : '') + (vl.serien.length ? linien(vl.sjs, vl.serien, { w: document.getElementById('an-verlauf').clientWidth, titel: 'Entwicklung', yLabel: 'Risikogruppe (%)', markAb: markIdx >= 0 ? markIdx : null, markText: esc(`${ui.markText || 'Maßnahme'} ab ${ui.mark}`) }) : '<p class="muted">Keine Daten.</p>');
-    document.getElementById('an-verlauf-info').textContent = ui.bereich === 'lesen' ? 'Lesen: SLS LQ unter 90, STOLLE PR ≤ 24 (Grenzen der Testvorlagen).'
-      : ui.bereich === 'rs' ? 'Rechtschreibung: mindestens eine Strategie unter T 40.' : 'Mathematik: Prozentrang unter 15 in der Hauptskala.';
+    const RG = window.Regeln;
+    document.getElementById('an-verlauf-info').textContent = (ui.bereich === 'lesen' ? `Lesen: SLS ${RG.text('SLS-LQ')}, STOLLE ${RG.text('STOLLE-PR')}.`
+      : ui.bereich === 'rs' ? `Rechtschreibung: mindestens eine Strategie ${RG.text('HSP-STR')}.` : `Mathematik: ${RG.text('LRP-PR')} in der Hauptskala.`) + ' ' + RG.label() + '.';
 
     // 3 Stufen
     if (sv.length) {
