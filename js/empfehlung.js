@@ -46,6 +46,41 @@
     'LRP MU': { titel: 'Malaufgaben', text: 'Kernaufgaben (·1, ·2, ·5, ·10) sichern und andere daraus ableiten; Malaufgaben als Punktefelder legen und zerlegen.' },
     'LRP DI': { titel: 'Geteiltaufgaben', text: 'Verteilen und Aufteilen handelnd erarbeiten, Umkehraufgaben zum Einmaleins nutzen.' }
   };
+  // Förderziel (kriteriumsorientiert, beobachtbar) und Maßnahmen je Förderrichtung für den Förderplan (B-25).
+  // Vorschlag der Projektleitung; Fachkonferenz prüft (B-46) und ersetzt sie durch den Maßnahmenkatalog (B-24).
+  const ZIEL = {
+    'HSP A': { ziel: 'Das Kind verschriftet lautgetreue Wörter vollständig: Jeder hörbare Laut ist durch einen passenden Buchstaben dargestellt.',
+      massnahmen: ['Wörter in Silben schwingen und mitsprechen, Laute einzeln abhören', 'Lautkette mit Buchstabenkarten legen, dann aufschreiben', 'Kurze lautgetreue Wörter diktieren und gemeinsam Laut für Laut kontrollieren'] },
+    'HSP O': { ziel: 'Das Kind schreibt geübte Merkwörter und Wörter mit Dehnung oder Schärfung richtig.',
+      massnahmen: ['Wöchentlich 5–8 Merkwörter mit Abschreibtechnik üben (lesen, abdecken, schreiben, vergleichen)', 'Kurze und lange Vokale an Wortpaaren unterscheiden und markieren', 'Lernwörterkartei führen und täglich kurz üben'] },
+    'HSP M': { ziel: 'Das Kind leitet die Schreibung über den Wortstamm und durch Verlängern ab.',
+      massnahmen: ['Wortfamilien sammeln, Wortstamm farbig markieren', 'Verlängern und Ableiten (Hund – Hunde, Bäume – Baum) als Prüfschritt üben', 'Beim Schreiben eigener Texte die Ableitungsprobe einfordern'] },
+    'HSP O+M': { ziel: 'Das Kind entscheidet beim Schreiben, ob ein Wort gemerkt oder abgeleitet wird, und wendet die passende Strategie an.',
+      massnahmen: ['Wörter sortieren: Merkwort oder ableitbar', 'Merkwörter mit Abschreibtechnik, ableitbare Wörter mit Verlängerungsprobe üben', 'Kontrollschritt nach dem Schreiben mit kurzer Checkliste'] },
+    'HSP WÜ': { ziel: 'Das Kind schreibt Nomen und Satzanfänge groß und setzt Satzschlusszeichen.',
+      massnahmen: ['Nomen mit der Artikelprobe erkennen und markieren', 'Eigene kurze Texte mit Checkliste (Großschreibung, Satzende) überarbeiten', 'Sätze aus Satzstreifen legen und Satzgrenzen markieren'] },
+    'HSP GT': { ziel: 'Das Kind schreibt kurze lautgetreue und häufige Wörter sicher und kontrolliert sie selbst.',
+      massnahmen: ['Täglich kurzer Schreibanlass (2–3 Sätze) mit sofortiger Rückmeldung', 'Häufige Wörter der Klasse in kleinen Portionen üben', 'Eigene Wörter mit Silbenbögen kontrollieren'] },
+    'SLS LQ': { ziel: 'Das Kind liest kurze altersgemäße Texte flüssiger; die Lesezeit für einen geübten Text sinkt messbar.',
+      massnahmen: ['Lautlese-Tandem 3 × pro Woche 15 Minuten, denselben Text mehrmals lesen', 'Silbenlesen mit Silbenbögen, häufige Wörter als Blitzlesekarten', 'Lesezeit eines kurzen Textes alle 2 Wochen messen und dem Kind zeigen'] },
+    'STOLLE LES': { ziel: 'Das Kind erliest Wörter in kurzen Sätzen genau und prüft, ob der Satz Sinn ergibt.',
+      massnahmen: ['Satz lesen und passendes Bild zuordnen oder eine Ja/Nein-Frage beantworten', 'Silbenweise erlesen, danach zügig noch einmal lesen', 'Häufige Wörter automatisieren (Blitzlesen)'] },
+    'LRP ZV': { ziel: 'Das Kind stellt Zahlen strukturiert dar, zerlegt sie und ordnet sie am Zahlenstrahl ein.',
+      massnahmen: ['Zahlen im Zehner- oder Hunderterfeld legen und Anzahlen ohne Zählen bestimmen', 'Zahlzerlegungen systematisch notieren (Zerlegungshaus)', 'Zahlen am leeren Zahlenstrahl einordnen und Nachbarzahlen nennen'] },
+    'LRP OV': { ziel: 'Das Kind übersetzt Rechenaufgaben in Handlungen und Bilder und umgekehrt.',
+      massnahmen: ['Zu Aufgaben Material legen und Rechengeschichten erzählen', 'Bild, Handlung und Aufgabe einander zuordnen', 'Mengen in Fünfer- und Zehnerstrukturen sehen statt zählen'] },
+    'LRP AD': { ziel: 'Das Kind löst Plusaufgaben mit Strategien (Zerlegen, Nachbaraufgaben) statt durch Abzählen.',
+      massnahmen: ['Ergänzen bis zum Zehner am Rechenrahmen zeigen', 'Nachbar- und Analogieaufgaben bilden (3 + 4, 13 + 4)', 'Rechenwege mündlich erklären lassen'] },
+    'LRP SU': { ziel: 'Das Kind löst Minusaufgaben mit Strategien (schrittweise über den Zehner, Ergänzen).',
+      massnahmen: ['Schrittweise über den Zehner am Zahlenstrahl rechnen', 'Ergänzen als Umkehrung nutzen', 'Analogieaufgaben bilden und vergleichen'] },
+    'LRP MU': { ziel: 'Das Kind beherrscht die Kernaufgaben des Einmaleins und leitet andere Aufgaben daraus ab.',
+      massnahmen: ['Kernaufgaben (·1, ·2, ·5, ·10) automatisieren', 'Andere Aufgaben aus Kernaufgaben ableiten (Punktefeld zerlegen)', 'Malaufgaben als Punktefelder legen und beschreiben'] },
+    'LRP DI': { ziel: 'Das Kind löst Geteiltaufgaben mithilfe der Umkehraufgabe.',
+      massnahmen: ['Verteilen und Aufteilen mit Material handelnd durchführen', 'Zu jeder Geteiltaufgabe die Malaufgabe nennen', 'Aufgabenfamilien (3 · 4, 4 · 3, 12 : 3, 12 : 4) bilden'] }
+  };
+  ZIEL['HSP GP'] = ZIEL['HSP GT'];
+  ZIEL['ALLG lesen'] = ZIEL['SLS LQ']; ZIEL['ALLG rs'] = ZIEL['HSP GT']; ZIEL['ALLG mathe'] = ZIEL['LRP OV'];
+
   const ALLGEMEIN = {
     lesen: { titel: 'Leseflüssigkeit', text: RICHTUNG['SLS LQ'].text },
     rs: RICHTUNG['HSP GT'],
@@ -106,24 +141,33 @@
       if (deutl.length) { stufe = 2; gruende.push(`Deutlich auffälliger Wert (${DEUTLICH_TEXT[akt.t.verfahren]}).`); }
       // schwache Teilbereiche im letzten Test, schwächster zuerst
       const schwach = akt.es.map(e => ({ e, tw: h.tWert(e) })).filter(x => x.tw != null && x.tw < T_SCHWACH).sort((a, b) => a.tw - b.tw);
-      const empf = [], gesehen = new Set();
+      const ref = (t, e) => ({ ergebnis_id: e.id ?? null, test_id: t.id ?? null, skala: e.skala, text: befundText(t, e, h) });
+      const befundeZu = (e) => {   // letzter Test, dazu derselbe Teilbereich im vorherigen Test, wenn auch dort unter T 40
+        const l = [ref(akt.t, e)];
+        if (vor && vor.t.verfahren === akt.t.verfahren) {
+          const ev = vor.es.find(x => x.skala === e.skala); const tv = ev ? h.tWert(ev) : null;
+          if (ev && tv != null && tv < T_SCHWACH) l.push(ref(vor.t, ev));
+        }
+        return l;
+      };
+      const kandidaten = [], gesehen = new Set();
       for (const { e } of schwach) {
-        const r = RICHTUNG[`${akt.t.verfahren} ${e.skala}`] || null;
+        const key = `${akt.t.verfahren} ${e.skala}`, r = RICHTUNG[key] || null;
         if (!r || gesehen.has(r.titel)) continue;
         gesehen.add(r.titel);
-        empf.push({ titel: r.titel, text: r.text, befund: befundText(akt.t, e, h) });
-        if (empf.length >= MAX_EMPFEHLUNGEN) break;
+        kandidaten.push(Object.assign({ key, bereich: bk, titel: r.titel, text: r.text, befund: befundText(akt.t, e, h), befunde: befundeZu(e) }, ZIEL[key]));
       }
-      if (!empf.length && stufe > 0) {
+      if (!kandidaten.length && stufe > 0) {
         const haupt = akt.es.find(e => e.skala === h.hauptskala(akt.t)) || akt.es[0];
-        empf.push(Object.assign({}, ALLGEMEIN[bk], { befund: befundText(akt.t, haupt, h) }));
+        kandidaten.push(Object.assign({ key: 'ALLG ' + bk, bereich: bk }, ALLGEMEIN[bk], { befund: befundText(akt.t, haupt, h), befunde: befundeZu(haupt) }, ZIEL['ALLG ' + bk]));
       }
+      const empf = kandidaten.slice(0, MAX_EMPFEHLUNGEN);
       if (stufe === 0 && !empf.length) gruende.push(`Im letzten Test (${akt.t.verfahren} ${datumDe(akt.t.testdatum)}) kein Risikobefund und kein Teilbereich unter T ${T_SCHWACH}.`);
       if (stufe === 0 && empf.length) gruende.push('Kein Risikobefund, aber einzelne Teilbereiche unter T 40: im Unterricht beobachten und gezielt üben.');
       return {
         basis: { test_id: akt.t.id, datum: akt.t.testdatum, test: akt.t.testversion || akt.t.verfahren,
           ergebnisse: akt.es.filter(e => { const tw = h.tWert(e); return tw != null && tw < T_SCHWACH; }).map(e => ({ id: e.id ?? null, skala: e.skala, befund: befundText(akt.t, e, h) })) },
-        key: bk, bereich: BEREICHE[bk], getestet: true, stufe, stufeName: STUFEN[stufe].name, rahmen: STUFEN[stufe], gruende, empfehlungen: empf,
+        key: bk, bereich: BEREICHE[bk], getestet: true, stufe, stufeName: STUFEN[stufe].name, rahmen: STUFEN[stufe], gruende, empfehlungen: empf, kandidaten,
         verlauf: reihe.map(x => { const hs = x.es.find(e => e.skala === h.hauptskala(x.t)) || x.es[0];
           return { datum: x.t.testdatum, test: x.t.testversion || x.t.verfahren, klasse: x.t.klasse, schuljahr: x.t.schuljahr, wert: befundText(x.t, hs, h), risiko: risiko(x.t, x.es, h) }; })
       };
@@ -135,7 +179,7 @@
     };
   }
 
-  const Empfehlung = { erstelle, RICHTUNG, HINWEIS };
+  const Empfehlung = { erstelle, RICHTUNG, ZIEL, HINWEIS, befundText };
   root.Empfehlung = Empfehlung;
   if (typeof module !== 'undefined') module.exports = Empfehlung;
 })(typeof window !== 'undefined' ? window : globalThis);

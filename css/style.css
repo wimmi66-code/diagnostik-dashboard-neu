@@ -200,12 +200,16 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 }
 .nur-druck { display: none; }
 tr.kp-haupt td { font-weight: 600; }
+.fp-ziel { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; }
+.fp-ziel label { display: grid; gap: 4px; color: var(--ink-2); }
+.fp-ziel textarea, .fp-ziel input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 8px; }
+.fp-liste > li { margin-bottom: 10px; }
 .kp-bereich .legend { margin-top: 6px; }
 @media print {
   .topbar, .filters, .btn, #tooltip { display: none !important; }
   .nur-druck { display: block; }
   body.druck-empfehlung #view-foerder > :not(#fl-empf) { display: none !important; }
-  .kp-kopf, .kp-form { display: none !important; }
+  .kp-kopf, .kp-form, .fp-aktion { display: none !important; }
   .card { break-inside: avoid; }
   .view { display: none !important; } .view.active { display: block !important; }
   body { background: #fff; }

@@ -667,10 +667,8 @@
         <div id="kp-stufen-hinweis"></div>
       </div>
       ${E.bereiche.map(b => kpBereich(b, k, eigen)).join('')}
-      <div class="card">
-        <div class="card-head"><h2>Förderplan und Fallbesprechung</h2></div>
-        <p class="muted small">Förderpläne kommen mit B-25 (Iteration S6), Fallbesprechungen mit B-45 (S7). Bis dahin dient die Förderempfehlung in der Förderliste als Entwurf.</p>
-      </div>`;
+      <div class="card" id="kp-plan"><div class="card-head"><h2>Förderplan</h2></div><p class="muted small">Förderplan wird geladen …</p></div>
+      <div class="card"><div class="card-head"><h2>Fallbesprechung</h2></div><p class="muted small">Fallbesprechungen (Stufe 3) kommen mit B-45 (Iteration S7).</p></div>`;
 
     for (const b of E.bereiche.filter(x => x.getestet)) {
       const box = $(`#kp-chart-${b.key}`);
@@ -687,6 +685,7 @@
     let stufen;
     try { stufen = await S.foerderstufen(k); } catch (e) { stufen = null; meldung('Förderstufen konnten nicht geladen werden: ' + e.message, true); }
     if (lauf !== kindLauf) return;
+    kpPlan(k, E, eigen, h, lauf);
     if (stufen === null) $('#kp-stufen-hinweis').innerHTML = '<p class="muted small">Bestätigte Förderstufen werden gespeichert, sobald Migration 0002 eingespielt ist.</p>';
     for (const b of E.bereiche.filter(x => x.getestet)) {
       const box = $(`#kp-stufe-${b.key}`);
@@ -716,6 +715,107 @@
         } catch (e) { meldung(e.message, true); ok.disabled = false; }
       };
     }
+  }
+  /* ---------- Förderplan im Kinderprofil (B-25 Vorschlag, B-26 Bearbeiten und Freigeben) ---------- */
+  const heuteIso = () => new Date().toLocaleDateString('sv-SE');
+  function kpBefundText(b, eigen, h) {
+    if (b.text) return b.text;
+    for (const t of eigen) {
+      const e = t.ergebnisse.find(x => (b.ergebnis_id != null && x.id === b.ergebnis_id) || (b.ergebnis_id == null && t.id === b.test_id && x.skala === b.skala));
+      if (e) return window.Empfehlung.befundText(t, e, h);
+    }
+    return 'Befund nicht sichtbar (Test gelöscht oder keine Berechtigung)';
+  }
+  async function kpPlan(k, E, eigen, h, lauf) {
+    const box = $('#kp-plan'); if (!box) return;
+    const FP = window.Foerderplan, kopf = '<div class="card-head"><h2>Förderplan</h2>';
+    let plaene;
+    try { plaene = await S.foerderplaene(k); } catch (e) { box.innerHTML = kopf + `</div><p class="small">Förderpläne konnten nicht geladen werden: ${esc(e.message)}</p>`; return; }
+    if (lauf !== kindLauf || !$('#kp-plan')) return;
+    if (plaene === null) { box.innerHTML = kopf + '</div><p class="muted small">Förderpläne werden gespeichert, sobald Migration 0002 eingespielt ist.</p>'; return; }
+    const fk = S.online && state.session && state.session.rolle === 'fachkonferenz';
+    const akt = plaene[0], frueher = plaene.slice(1);
+    const bText = (b) => kpBefundText(b, eigen, h);
+    const fehlerZeigen = (f) => { if (f.length) { meldung(f.join(' '), true); return true; } return false; };
+    const nachher = () => renderKind();
+    const aeltere = frueher.length ? `<details class="small" style="margin-top:12px"><summary>Frühere Versionen (${frueher.length})</summary><ul>${frueher.map(p =>
+      `<li>Version ${p.version}: ${esc(FP.STATUS[p.status] || p.status)}${p.freigegeben_am ? ' am ' + datum(p.freigegeben_am.slice(0, 10)) : ''} · ${datum(p.beginn)}–${datum(p.ueberpruefung)} · ${p.ziele.map(z => esc(z.ziel)).join(' | ')}</li>`).join('')}</ul></details>` : '';
+
+    if (!akt) {
+      const v = FP.vorschlag(E, heuteIso(), window.Regeln.version());
+      box.innerHTML = kopf + '<span class="muted small">noch kein Plan</span></div>' + (v.ziele.length
+        ? `<p class="small">Vorschlag aus den Befunden: ${v.ziele.length} ${v.ziele.length === 1 ? 'Ziel' : 'Ziele'} (${[...new Set(v.ziele.map(z => z.bereich))].join(', ')}), Zeitraum ${FP.WOCHEN} Wochen. Der Vorschlag wird als Entwurf gespeichert; Sie können ihn danach ändern und freigeben.</p>
+           ${fk ? '' : '<div class="row fp-aktion"><button class="btn primary" id="fp-neu">Förderplan-Vorschlag erstellen</button></div>'}`
+        : '<p class="muted small">Kein Bereich mit Förderstufe 1 oder höher. Das System schlägt keinen Förderplan vor.</p>');
+      const b = $('#fp-neu');
+      if (b) b.onclick = async () => { b.disabled = true; try { await S.speichereFoerderplan(Object.assign({ kind: k }, v)); meldung('Förderplan-Entwurf angelegt.'); nachher(); } catch (e) { meldung(e.message, true); b.disabled = false; } };
+      return;
+    }
+
+    const kopfzeile = `${kopf}<span class="muted small">Version ${akt.version} · ${esc(FP.STATUS[akt.status] || akt.status)}${akt.freigegeben_am ? ' am ' + datum(akt.freigegeben_am.slice(0, 10)) : ''} · ${esc(akt.regelversion)}</span></div>`;
+    const grundlage = (z) => `<p class="small muted" style="margin:4px 0 0">Grundlage: ${(z.befunde || []).map(b => esc(bText(b))).join(' · ') || '–'}${z.begruendung ? '<br>' + esc(z.begruendung) : ''}</p>`;
+
+    if (!['entwurf', 'in_bearbeitung'].includes(akt.status) || fk) {   // freigegeben: nur lesen
+      box.innerHTML = kopfzeile + `<p class="small">Zeitraum ${datum(akt.beginn)} bis ${datum(akt.ueberpruefung)} · Überprüfung am ${datum(akt.ueberpruefung)}</p>
+        <ol class="fp-liste">${akt.ziele.map(z => `<li><b>${esc(z.ziel)}</b>${z.bereich ? ` <span class="muted small">(${esc(z.bereich)})</span>` : ''}
+          <ul class="small">${(z.massnahmen || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${z.material ? `<p class="small" style="margin:2px 0">Material: ${esc(z.material)}</p>` : ''}${grundlage(z)}</li>`).join('')}</ol>
+        <p class="small" style="margin-top:10px">${akt.status === 'freigegeben' ? 'Freigegeben durch die Lehrkraft. Änderungen nur als neue Version.' : ''}</p>
+        ${fk ? '' : '<div class="row fp-aktion"><button class="btn" id="fp-version">Neue Version erstellen</button></div>'}${aeltere}`;
+      const nv = $('#fp-version');
+      if (nv) nv.onclick = async () => { nv.disabled = true; try { await S.speichereFoerderplan(FP.neueVersion(akt, heuteIso())); meldung(`Version ${akt.version + 1} als Entwurf angelegt.`); nachher(); } catch (e) { meldung(e.message, true); nv.disabled = false; } };
+      return;
+    }
+
+    // Entwurf bearbeiten
+    const plan = JSON.parse(JSON.stringify(akt));
+    const lesen = () => {
+      plan.beginn = $('#fp-beginn').value; plan.ueberpruefung = $('#fp-ueb').value;
+      plan.ziele.forEach((z, i) => {
+        z.ziel = box.querySelector(`[data-fp-ziel="${i}"]`).value.trim();
+        z.massnahmen = box.querySelector(`[data-fp-mass="${i}"]`).value.split('\n').map(s => s.trim()).filter(Boolean);
+        z.material = box.querySelector(`[data-fp-mat="${i}"]`).value.trim();
+      });
+    };
+    const zeichne = () => {
+      const weitere = FP.weitere(E, plan);
+      box.innerHTML = kopfzeile + `
+        <div class="msg small">Entwurf: Ziele, Maßnahmen und Material können Sie ändern, streichen oder ergänzen. Erst die Freigabe macht den Plan verbindlich.</div>
+        <div class="filters" style="margin:12px 0">
+          <div class="field"><label for="fp-beginn">Beginn</label><input type="date" id="fp-beginn" value="${esc(plan.beginn)}"></div>
+          <div class="field"><label for="fp-ueb">Überprüfung</label><input type="date" id="fp-ueb" value="${esc(plan.ueberpruefung)}"></div>
+        </div>
+        ${plan.ziele.map((z, i) => `<div class="fp-ziel">
+          <div class="row" style="justify-content:space-between"><b>Ziel ${i + 1}${z.bereich ? ' · ' + esc(z.bereich) : ''}</b><button class="btn small fp-aktion" data-fp-weg="${i}">Ziel streichen</button></div>
+          <label class="small">Förderziel<textarea data-fp-ziel="${i}" rows="2">${esc(z.ziel)}</textarea></label>
+          <label class="small">Maßnahmen (eine je Zeile)<textarea data-fp-mass="${i}" rows="3">${esc((z.massnahmen || []).join('\n'))}</textarea></label>
+          <label class="small">Material<input type="text" data-fp-mat="${i}" value="${esc(z.material || '')}" placeholder="z. B. schuleigene Lernwörterkartei"></label>
+          ${grundlage(z)}
+        </div>`).join('') || '<p class="muted small">Keine Ziele.</p>'}
+        <div class="row fp-aktion" style="margin-top:10px">${weitere.length && plan.ziele.length < FP.MAX_ZIELE_LEHRKRAFT ? `<select id="fp-weitere" aria-label="weiteres Ziel">${weitere.map((x, i) =>
+          `<option value="${i}">${esc(x.b.bereich)}: ${esc(x.k.titel)} (${esc(x.k.befund)})</option>`).join('')}</select><button class="btn" id="fp-add">Ziel hinzufügen</button>` : ''}</div>
+        <div class="row fp-aktion" style="margin-top:14px">
+          <button class="btn" id="fp-save">Entwurf speichern</button>
+          <button class="btn primary" id="fp-frei">Freigeben</button>
+          <button class="btn" id="fp-weg">Entwurf verwerfen</button>
+        </div>${aeltere}`;
+      $$('[data-fp-weg]', box).forEach(b => b.onclick = () => { lesen(); plan.ziele.splice(+b.dataset.fpWeg, 1); zeichne(); });
+      const add = $('#fp-add');
+      if (add) add.onclick = () => { lesen(); const x = weitere[+$('#fp-weitere').value]; plan.ziele.push(FP.zielAus(x.k, x.b)); zeichne(); };
+      $('#fp-save').onclick = async () => {
+        lesen(); if (fehlerZeigen(FP.pruefe(plan, false))) return;
+        try { await S.speichereFoerderplan(plan); meldung('Entwurf gespeichert.'); nachher(); } catch (e) { meldung(e.message, true); }
+      };
+      $('#fp-frei').onclick = async () => {
+        lesen(); if (fehlerZeigen(FP.pruefe(plan, true))) return;
+        if (!confirm(`Förderplan für ${k} freigeben? Danach ist er unveränderlich; Änderungen nur als neue Version.`)) return;
+        try { await S.speichereFoerderplan(plan); await S.freigebenFoerderplan(plan.id); meldung('Förderplan freigegeben.'); nachher(); } catch (e) { meldung(e.message, true); }
+      };
+      $('#fp-weg').onclick = async () => {
+        if (!confirm('Entwurf verwerfen?')) return;
+        try { await S.loescheFoerderplan(plan.id); meldung('Entwurf verworfen.'); nachher(); } catch (e) { meldung(e.message, true); }
+      };
+    };
+    zeichne();
   }
   function kpGrund(s) { const l = (s.begruendung || []).find(x => x.art === 'lehrkraft'); return l ? l.text : ''; }
   function kpSerien(bk, k, eigen) {
