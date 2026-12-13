@@ -538,7 +538,7 @@
         <button class="btn" id="fl-csv">CSV exportieren</button>
       </div>
       <div id="fl-empf"></div>
-      <div class="card"><div class="card-head"><h2>Förderliste</h2><span class="muted small">Kinder mit mindestens einem Bereich unter T 40 (≈ Prozentrang 16)</span></div><div id="fl-table"></div>
+      <div class="card"><div class="card-head"><h2>Förderliste</h2><span class="muted small">Kinder mit mindestens einem Bereich unter T 40 (≈ Prozentrang 16) · Zeile antippen: Kinderprofil</span></div><div id="fl-table"></div>
         ${tests.some(t => UMR[hauptskala(t)]) ? `<p class="muted small" style="margin:10px 0 0">† Umgerechnet: Für STOLLE (Prozentrang) und SLS (Lesequotient) wurden die Ergebnisse in T-Werte umgerechnet, damit sie mit HSP und LRP vergleichbar sind. T 40 entspricht etwa PR 16 bzw. LQ 85. Die Einstufung laut Testvorlage (Risikogruppe STOLLE ${esc(window.Regeln.text('STOLLE-PR'))}, SLS ${esc(window.Regeln.text('SLS-LQ'))}) zeigen die Klassenansicht und der Jahrgangsspiegel.</p>` : ''}</div>`;
     const q = (state.flQ || '').trim().toLowerCase();
     const rows = [];
@@ -561,7 +561,7 @@
       { key: 'anz', label: 'Bereiche < T40', r: true },
       { key: 'b', label: 'Betroffene Bereiche', sortable: false, html: r => r.schwach.map(e => `<span class="cell" style="margin-right:8px">${wertZelle(e)} <span class="muted small">${esc(e.skala)}${UMR[e.skala] ? ' †' : ''}</span></span>`).join('') },
       { key: 'e', label: '', sortable: false, html: r => `<span class="row" style="flex-wrap:nowrap"><button class="btn small" data-empf="${esc(r.kennung)}">Empfehlung</button><button class="btn small" data-profil="${esc(r.kennung)}">Profil</button></span>` }
-    ], rows, { sortKey: 'minT', dir: 1, onRow: r => { state.klasseTest = r.t.id; zeige('klasse'); } });
+    ], rows, { sortKey: 'minT', dir: 1, onRow: r => oeffneProfil(r.kennung) });
     $('#fl-table').onclick = (ev) => { const p = ev.target.closest('button[data-profil]'); if (p) { oeffneProfil(p.dataset.profil); return; }
       const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung().then(() => $('#fl-empf') && $('#fl-empf').scrollIntoView({ behavior: 'smooth' })); };
     zeigeEmpfehlung();
