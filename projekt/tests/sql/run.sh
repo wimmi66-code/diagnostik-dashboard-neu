@@ -28,6 +28,21 @@ $PM -f "$D/demo.sql" >/dev/null
 $PM -f "$ROOT/supabase/migrations/0002_additiv.sql"
 OUT3="$($PM -f "$ROOT/tests/sql/30_migration_test.sql" 2>&1)"
 echo "$OUT3" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+# Migration 0003: Projekt ohne automatische Rechte für neue Tabellen (wie das Pilotprojekt am 13.12.2026)
+$P -c "create database re"
+PE="${P/-U postgres/-U postgres -d re}"
+$PE -f "$ROOT/tests/sql/00_auth_stub.sql"
+$PE -f "$ROOT/../supabase/schema.sql" >/dev/null 2>&1
+$PE -f "$D/demo.sql" >/dev/null
+$PE -c "alter default privileges in schema public revoke all on tables from anon, authenticated; alter default privileges in schema public revoke all on sequences from anon, authenticated;"
+$PE -f "$ROOT/supabase/migrations/0002_additiv.sql"
+V1="$($PE -c "set role authenticated; select set_config('test.uid', '00000000-0000-0000-0000-00000000000c', false); select count(*) from public.foerderplan;" 2>&1 || true)"
+if echo "$V1" | grep -q "permission denied"; then echo "OK V1 ohne 0003: Datenbank verweigert den Zugriff auf foerderplan (Fehlerbild online)"; VF=""
+else echo "FEHLER V1 $V1"; VF="FEHLER"; fi
+K0003="$($PE -f "$ROOT/supabase/migrations/0003_rechte.sql" 2>&1 | tail -1)"
+if [ "$K0003" = "t|t|t|t|t|t" ]; then echo "OK V0 Kontrollabfrage 0003: alle Rechte gesetzt, anon gesperrt"; else echo "FEHLER V0 $K0003"; VF="FEHLER"; fi
+OUT5="$($PE -f "$ROOT/tests/sql/40_rechte_test.sql" 2>&1)"
+echo "$OUT5" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
 # Prüfabfrage und Rückbau: Schema nach 0002 + Rückbau muss dem Bestand gleichen
 $P -c "create database rb"
 PR="${P/-U postgres/-U postgres -d rb}"
@@ -48,4 +63,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5" | grep -qE 'FEHLER|ERROR\b' 
