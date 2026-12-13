@@ -504,6 +504,7 @@
           <option value="alle" ${state.flMode === 'alle' ? 'selected' : ''}>Alle Kinder</option></select></div>
         <button class="btn" id="fl-csv">CSV exportieren</button>
       </div>
+      <div id="fl-empf"></div>
       <div class="card"><div class="card-head"><h2>Förderliste</h2><span class="muted small">Kinder mit mindestens einem Bereich unter T 40 (≈ Prozentrang 16)</span></div><div id="fl-table"></div>
         ${tests.some(t => UMR[hauptskala(t)]) ? `<p class="muted small" style="margin:10px 0 0">† Umgerechnet: Für STOLLE (Prozentrang) und SLS (Lesequotient) wurden die Ergebnisse in T-Werte umgerechnet, damit sie mit HSP und LRP vergleichbar sind. T 40 entspricht etwa PR 16 bzw. LQ 85. Die Einstufung laut Testvorlage (Risikogruppe STOLLE ${esc(window.Regeln.text('STOLLE-PR'))}, SLS ${esc(window.Regeln.text('SLS-LQ'))}) zeigen die Klassenansicht und der Jahrgangsspiegel.</p>` : ''}</div>`;
     const q = (state.flQ || '').trim().toLowerCase();
@@ -525,8 +526,11 @@
       { key: 'haupt', label: 'Hauptskala T', r: true, html: r => wertZelle(r.hsE) },
       { key: 'minT', label: 'niedrigster T', r: true, html: r => fmt(r.minT) },
       { key: 'anz', label: 'Bereiche < T40', r: true },
-      { key: 'b', label: 'Betroffene Bereiche', sortable: false, html: r => r.schwach.map(e => `<span class="cell" style="margin-right:8px">${wertZelle(e)} <span class="muted small">${esc(e.skala)}${UMR[e.skala] ? ' †' : ''}</span></span>`).join('') }
+      { key: 'b', label: 'Betroffene Bereiche', sortable: false, html: r => r.schwach.map(e => `<span class="cell" style="margin-right:8px">${wertZelle(e)} <span class="muted small">${esc(e.skala)}${UMR[e.skala] ? ' †' : ''}</span></span>`).join('') },
+      { key: 'e', label: '', sortable: false, html: r => `<button class="btn small" data-empf="${esc(r.kennung)}">Empfehlung</button>` }
     ], rows, { sortKey: 'minT', dir: 1, onRow: r => { state.klasseTest = r.t.id; zeige('klasse'); } });
+    $('#fl-table').onclick = (ev) => { const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung(); $('#fl-empf').scrollIntoView({ behavior: 'smooth' }); };
+    zeigeEmpfehlung();
     const qi = $('#fl-q');
     qi.oninput = e => { state.flQ = e.target.value; const pos = e.target.selectionStart; renderFoerder(); const n = $('#fl-q'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#fl-mode').onchange = e => { state.flMode = e.target.value; renderFoerder(); };
@@ -534,6 +538,36 @@
       const lines = ['Kennung;Klasse;Schuljahr;Test;Hauptskala_T;niedrigster_T;Bereiche_unter_T40;Bereiche'].concat(rows.map(r =>
         [r.kennung, r.klasse, r.sj, r.test, fmt(r.haupt), fmt(r.minT), r.anz, r.schwach.map(e => e.skala).join(' ')].join(';')));
       download('Foerderliste.csv', '﻿' + lines.join('\n'), 'text/csv');
+    };
+  }
+
+  /* Individuelle Förderempfehlung (B-49): regelbasiert, mit Befundbezug, Entwurf für die Lehrkraft */
+  function zeigeEmpfehlung() {
+    const box = $('#fl-empf'); if (!box) return;
+    if (!state.flEmpf || !window.Empfehlung) { box.innerHTML = ''; return; }
+    const E = window.Empfehlung.erstelle(state.flEmpf, state.tests, { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) });
+    const punkt = (r) => r ? '<i class="dot du" title="Risikobefund"></i>' : '';
+    box.innerHTML = `<div class="card empfehlung">
+      <div class="card-head"><h2>Förderempfehlung (Entwurf) · Kennung ${esc(E.kennung)}</h2>
+        <span class="muted small">${E.klasse ? 'Klasse ' + esc(E.klasse) + ' · ' + esc(E.schuljahr) + ' · ' : ''}Stand ${datum(E.stand)} · ${esc(E.regelversion)}</span></div>
+      <p class="nur-druck small">Name: ______________________________ (nur auf dem Ausdruck eintragen)</p>
+      <div class="msg small">${esc(E.hinweis)}</div>
+      ${E.bereiche.map(b => !b.getestet ? `<h3 style="margin:14px 0 4px">${esc(b.bereich)}</h3><p class="muted small">Kein Test in diesem Bereich.</p>` : `
+        <h3 style="margin:14px 0 4px">${esc(b.bereich)} · Förderstufe ${b.stufe}: ${esc(b.stufeName)}</h3>
+        <ul class="small" style="margin:4px 0">${b.gruende.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+        <div class="table-wrap"><table class="small"><thead><tr><th>Datum</th><th>Test</th><th>Klasse</th><th>Ergebnis</th><th></th></tr></thead>
+          <tbody>${b.verlauf.map(v => `<tr><td>${datum(v.datum)}</td><td>${esc(v.test)}</td><td>${esc(v.klasse)} · ${esc(v.schuljahr)}</td><td>${esc(v.wert.replace(/^.*?: /, ''))}</td><td>${punkt(v.risiko)}</td></tr>`).join('')}</tbody></table></div>
+        ${b.empfehlungen.length ? `<ol class="small" style="margin:8px 0">${b.empfehlungen.map(e => `<li><b>${esc(e.titel)}:</b> ${esc(e.text)}<br><span class="muted">Grundlage: ${esc(e.befund)}</span></li>`).join('')}</ol>` : ''}
+        ${b.stufe > 0 ? `<p class="small" style="margin:4px 0"><b>Rahmen:</b> ${esc(b.rahmen.gruppe)} · ${esc(b.rahmen.haeufigkeit)} · Überprüfung: ${esc(b.rahmen.ueberpruefung)}</p>` : ''}`).join('')}
+      <p class="muted small" style="margin-top:12px">${esc(E.stufe3Hinweis)}</p>
+      <p class="small" style="margin-top:12px">Geprüft und angepasst durch die Lehrkraft am __________ · Kürzel ______</p>
+      <div class="row"><button class="btn" id="empf-druck">Drucken</button><button class="btn" id="empf-zu">Schließen</button></div>
+    </div>`;
+    $('#empf-zu').onclick = () => { state.flEmpf = null; zeigeEmpfehlung(); };
+    $('#empf-druck').onclick = () => {
+      document.body.classList.add('druck-empfehlung');
+      window.addEventListener('afterprint', () => document.body.classList.remove('druck-empfehlung'), { once: true });
+      window.print();
     };
   }
 
