@@ -695,7 +695,7 @@
       </div>
       <div class="card">
         <div class="card-head"><h2>Kinderprofil · Kennung ${esc(k)}</h2>
-          <span class="muted small">jetzt ${esc(E.klasse || kla)} · ${esc(E.schuljahr || sj)} · ${eigen.length} Tests · alle Schuljahre, unabhängig vom Filter oben · ${esc(E.regelversion)}</span></div>
+          <span class="muted small">jetzt ${esc(E.klasse || kla)} · ${esc(E.schuljahr || sj)} · ${eigen.length} Tests · alle Schuljahre · ${esc(E.regelversion)}</span></div>
         <p class="nur-druck small">Name: ______________________________ (nur auf dem Ausdruck eintragen)</p>
         <div class="msg small">Vorschlag aus Testergebnissen, keine Diagnose. Entscheidung durch die Lehrkraft bzw. Schulleitung.</div>
         <div id="kp-stufen-hinweis"></div>
@@ -1235,9 +1235,78 @@
   }
   const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f), stufenZahl, stufenTabelle };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
-  const RENDER = { analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin };
+  const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin };
+  /* ================= Startseite und Arbeitsbereiche (B-52) ================= */
+  const BEREICH_NAME = { auswerten: 'Auswerten', einzelfall: 'Einzelfall', daten: 'Daten' };
+  const BEREICH_START = { auswerten: 'overview', einzelfall: 'kind', daten: 'import' };
+  const bereicheVon = (view) => { const t = $(`.tab[data-view="${view}"]`); return t ? t.dataset.bereich.split(' ') : []; };
+  function darfDaten() { return !S.online || (state.session && state.session.rolle === 'leitung'); }
+  function setzeBereich(view) {
+    if (view !== 'start') {
+      const b = bereicheVon(view);
+      if (!b.includes(state.bereich)) state.bereich = b[0];
+      try { localStorage.setItem('dfg-bereich', state.bereich); } catch (e) { /* privat */ }
+    }
+    const inStart = view === 'start';
+    $$('.tab').forEach(t => {
+      const b = t.dataset.bereich.split(' ');
+      let sichtbar = b.includes('alle') ? !inStart : !inStart && b.includes(state.bereich);
+      if (t.dataset.view === 'admin' && !darfDaten()) sichtbar = false;
+      t.classList.toggle('aus', !sichtbar);
+    });
+    $('#tab-bereich').textContent = inStart ? '' : BEREICH_NAME[state.bereich] || '';
+    $('#app-tabs').classList.toggle('hidden', inStart);
+    $('#filterleiste').classList.toggle('hidden', inStart || (state.bereich !== 'auswerten' && view !== 'foerder'));
+  }
+  function renderStart() {
+    const el = $('#view-start');
+    const alle = [...new Set(state.tests.flatMap(t => t.ergebnisse.map(e => e.kennung)))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    const klassen = new Set(state.tests.map(t => t.schuljahr + ' ' + t.klasse)).size;
+    const zuletzt = BEREICH_NAME[state.bereich] && state.bereich !== 'daten' ? state.bereich : null;
+    el.innerHTML = `
+      <div class="start-kopf"><h2>Was möchten Sie tun?</h2>
+        <p class="muted small">${state.tests.length} Tests · ${klassen} Klassen · ${alle.length} Kinder (Kennungen)${zuletzt ? ` · zuletzt: ${BEREICH_NAME[zuletzt]}` : ''}</p></div>
+      <div class="start-wahl">
+        <button class="start-kachel" id="st-auswerten" type="button">
+          <span class="icon" aria-hidden="true">▦</span>
+          <h3>Auswerten</h3>
+          <span>Analysen und Statistiken für Klassen, Jahrgänge und die Schule.</span>
+          <ul><li>Überblick, Klasse, Stufenvergleich, Jahrgang</li><li>Jahrgangsspiegel mit Kindern je Förderstufe</li><li>Analysen, Förderliste</li></ul>
+          <span class="los">Auswertung öffnen ›</span>
+        </button>
+        <div class="start-kachel" id="st-einzelfall" role="group" aria-label="Einzelfall besprechen">
+          <span class="icon" aria-hidden="true">●</span>
+          <h3>Einzelfall besprechen</h3>
+          <span>Ein Kind auswählen und seinen Fall erörtern.</span>
+          <ul><li>Befunde und Verlauf über alle Schuljahre</li><li>Förderstufe, Förderplan, Fallbesprechung</li></ul>
+          <div class="start-suche">
+            <div class="field" style="flex:1 1 160px"><label for="st-kennung">Kennung</label><input type="text" id="st-kennung" list="st-kennungen" placeholder="Kennung eingeben" autocomplete="off"></div>
+            <datalist id="st-kennungen">${alle.map(k => `<option value="${esc(k)}">`).join('')}</datalist>
+            <button class="btn primary" id="st-profil" type="button">Profil öffnen</button>
+            <button class="btn" id="st-liste" type="button">Kinder mit Förderbedarf</button>
+          </div>
+        </div>
+      </div>
+      ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
+        : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
+    $('#st-auswerten').onclick = () => zeige('overview');
+    const oeffne = () => {
+      const k = $('#st-kennung').value.trim();
+      if (!k) { state.bereich = 'einzelfall'; zeige('kind'); return; }
+      const treffer = alle.find(x => x.toLowerCase() === k.toLowerCase());
+      if (!treffer) { meldung(`Kennung „${k}“ nicht gefunden.`, true); return; }
+      state.bereich = 'einzelfall'; oeffneProfil(treffer);
+    };
+    $('#st-profil').onclick = oeffne;
+    $('#st-kennung').onkeydown = (e) => { if (e.key === 'Enter') oeffne(); };
+    $('#st-liste').onclick = () => { state.bereich = 'einzelfall'; zeige('foerder'); };
+    $('#st-import').onclick = () => zeige('import');
+    const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
+  }
   function zeige(view) {
     state.view = view;
+    setzeBereich(view);
+    const toast = $('#toast'); if (toast.classList.contains('err')) toast.style.display = 'none';   // alte Fehlermeldung nicht in die neue Ansicht mitnehmen
     $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     try { history.replaceState(null, '', '#' + view); } catch (e) { /* ignore */ }
@@ -1295,7 +1364,7 @@
       catch (e) { $('#pw-msg').textContent = 'Fehler: ' + e.message; }
     };
     $('#logout').onclick = async () => { await S.logout(); location.reload(); };
-    $('.tab[data-view="admin"]').classList.toggle('hidden', S.online && state.session.rolle !== 'leitung');
+    try { state.bereich = localStorage.getItem('dfg-bereich') || null; } catch (e) { state.bereich = null; }
     try { const rv = await S.regelversion(); if (rv) window.Regeln.setze(rv.regeln, rv.quelle); }
     catch (e) { console.warn('Regelversion nicht geladen, Standard gilt:', e.message); }
     await laden();
@@ -1305,7 +1374,7 @@
       await laden();
     }
     const h = location.hash.slice(1);
-    zeige(RENDER[h] && !(h === 'admin' && S.online && state.session.rolle !== 'leitung') ? h : 'overview');
+    zeige(RENDER[h] && !(h === 'admin' && !darfDaten()) ? h : 'start');
   }
   if (S.online) S.sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !state.session) start(); });
   start();

@@ -76,6 +76,23 @@ h3 { font-size: 0.95rem; font-weight: 600; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { border: 0; background: none; padding: 10px 12px; color: var(--ink-2); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+/* Startseite und Arbeitsbereiche (B-52) */
+.tab.aus { display: none; }
+.tab-start { color: var(--accent); }
+.tab-bereich { align-self: center; padding: 0 10px 0 6px; margin-right: 4px; border-right: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: nowrap; }
+.tab-bereich:empty { display: none; }
+.start-kopf { margin: 8px 0 18px; }
+.start-kopf h2 { font-size: 22px; margin: 0 0 4px; }
+.start-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.start-kachel { text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--ring); border-radius: var(--radius); background: var(--surface); }
+.start-kachel:hover, .start-kachel:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.start-kachel h3 { font-size: 20px; margin: 0; }
+.start-kachel .icon { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 700; font-size: 20px; }
+.start-kachel ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.start-kachel .los { margin-top: auto; color: var(--accent); font-weight: 600; }
+.start-suche { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-top: 4px; }
+.start-daten { margin-top: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media print { #view-start { display: none !important; } }
 
 main { max-width: 1240px; margin: 0 auto; padding: 16px; }
 .view { display: none; }
