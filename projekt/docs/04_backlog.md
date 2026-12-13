@@ -12,7 +12,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | ID | Epic | Story | Prio | SP | Iteration | Status |
 |---|---|---|---|---|---|---|
 | B-01 | E1 | Als Projektleitung will ich das Bestands-Repo und dieses Repo zusammenführen, damit es eine Codebasis gibt. | M | 2 | S1 | fertig |
-| B-02 | E1 | Als Projektleitung will ich das Ist-Datenmodell des Dashboards dokumentieren, damit die Migration verlustfrei ist. | M | 2 | S2 | offen |
+| B-02 | E1 | Als Projektleitung will ich das Ist-Datenmodell des Dashboards dokumentieren, damit die Migration verlustfrei ist. | M | 2 | S2 | fertig |
 | B-03 | E1 | Als DSB will ich Verzeichnis der Verarbeitungstätigkeiten, TOM und DSFA-Schwellwertprüfung erhalten, damit ich freigeben kann. | M | 3 | S1 | fertig |
 | B-04 | E1 | Als Schulleitung will ich den AV-Vertrag mit Supabase abgeschlossen und abgelegt haben. | M | 1 | Migration | offen |
 | B-05 | E1 | Als Projektleitung will ich Schema v1 mit RLS lokal testen, damit Rechte in der DB greifen. | M | 4 | S3 | offen |
@@ -25,7 +25,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | offen |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
-| B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | offen |
+| B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | Prüfung FK |
 | B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | offen |
 | B-17 | E4 | Als Kind will ich am iPad Aufgaben mit Vorlesefunktion bearbeiten. | M | 5 | S10 | offen |
 | B-18 | E4 | Als Kurzaufgaben-Engine will ich Antworten offline puffern und nachsenden. | M | 3 | S9 | offen |
@@ -56,4 +56,5 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | offen |
 | B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | offen |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | offen |
+| B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |

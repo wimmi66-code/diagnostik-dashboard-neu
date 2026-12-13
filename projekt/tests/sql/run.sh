@@ -11,4 +11,11 @@ $P -f "$ROOT/tests/sql/00_auth_stub.sql"
 $P -f "$ROOT/supabase/migrations/0001_schema.sql"
 OUT="$($P -f "$ROOT/tests/sql/10_rls_test.sql" 2>&1)"
 echo "$OUT" | grep -E 'OK|FEHLER' | sed 's/^.*NOTICE:  //'
-! echo "$OUT" | grep -q FEHLER
+# Ist-Schema des Bestands in eigener Datenbank (nur lesend aus supabase/schema.sql)
+$P -c "create database ist"
+PI="${P/-U postgres/-U postgres -d ist}"
+$PI -f "$ROOT/tests/sql/00_auth_stub.sql"
+$PI -f "$ROOT/../supabase/schema.sql"
+OUT2="$($PI -f "$ROOT/tests/sql/20_ist_rls_test.sql" 2>&1)"
+echo "$OUT2" | grep -E 'OK|FEHLER' | sed 's/^.*NOTICE:  //'
+! echo "$OUT$OUT2" | grep -q FEHLER

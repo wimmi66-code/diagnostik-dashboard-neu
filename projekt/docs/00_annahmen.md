@@ -31,6 +31,7 @@ Jede Annahme gilt, bis der Auftraggeber sie bestätigt oder ersetzt. Geänderte 
 | A-23 | Entwicklung bis zur Funktionsabnahme ausschließlich mit fiktiven Daten im privaten Supabase-Projekt; danach Migration in ein Projekt der Schule; Pilot mit echten Daten frühestens ab Schuljahr 2027/28 (je eine Klasse pro Jahrgang). | Entscheidung des Projektverantwortlichen vom 13.12.2026; Kapazität A-07. | Projektplan, G1, G4 | Projektverantwortlicher | bestätigt |
 | A-24 | Demodaten bleiben für Vorführungen und Tests im Repo (fiktiv, mit Generator). Nach der Migration werden sie im Schulprojekt nicht geladen. | Veranschaulichung, Abnahmetests ohne echte Daten. | B-39 | Projektverantwortlicher | offen |
 | A-25 | Förderstufen 0–3 mit den Schwellen und Intensivierungsmerkmalen aus docs/13 und config/foerderstufen.json. | Mehrebenenmodell (RIM), LRS-Erlass NRW, AO-GS § 4; Schwellenwerte selbst sind nicht belegt und müssen von den Fachkonferenzen beschlossen werden. | B-42–B-46 | Fachkonferenzen | offen |
+| A-26 | Bereichsnamen im Kompetenzmodell v0.2 und Zuordnung der Bestandsskalen (HSP → Rechtschreiben, SLS/STOLLE → Lesen, LRP → Zahlen und Operationen); Pilotumfang höchstens 6 Kompetenzen (D-LES 2, D-RS 2, M-ZO 2). | Lehrplantext war aus der Projektumgebung nicht abrufbar; Namen nach Kenntnis der Projektleitung, nicht wörtlich geprüft. | B-15, B-16, ADR-004 | Fachkonferenzen Deutsch und Mathematik | offen |
 | A-20 | Rostocker Rechentest wird zunächst nicht importiert, bis Bezeichnung, Verlag und Ergebnisformat feststehen. | Angaben fehlen im Auftrag. | Backlog E2 | Schulleitung | offen |
 
 ## Offene Informationen
@@ -49,6 +50,7 @@ Jede Annahme gilt, bis der Auftraggeber sie bestätigt oder ersetzt. Geänderte 
 | I-11 | Welche Förderregel gilt? Die Förderliste des Bestands nutzt einheitlich T unter 40, die Projektvorgabe nennt LRP/Mathematik PR unter 15 und für HSP nur die Strategie-Skala unter T 40. | Regelwerk B-11 | S3 | Schulleitung |
 | I-12 | ~~Enthält `js/demo-data.js` echte Ergebnisse?~~ Geklärt 13.12.2026: ja (Dateikommentar). Weiter unter R-16/B-38. | R-16 | erledigt | Projektleitung |
 | I-13 | ~~Enthält das private Supabase-Projekt echte Daten?~~ Geklärt 13.12.2026: nein, keine echten Daten (Auskunft Projektverantwortlicher). | Datenschutz, R-19 | erledigt | Projektverantwortlicher |
-| I-14 | Aktuelle Fassung des LRS-Erlasses (BASS 14-01 Nr. 1) geprüft? | docs/13 | S2 | Projektleitung |
+| I-14 | Aktuelle Fassung des LRS-Erlasses (BASS 14-01 Nr. 1) geprüft? (in S2 nicht abrufbar, Host gesperrt) | docs/13 | S3 | Projektleitung |
 | I-15 | Wie viele Förderstunden/Förderlehrkräfte stehen je Jahrgang zur Verfügung? | Schwellen B-46, R-21 | S2 | Schulleitung |
+| I-16 | Tragen die Kinder in HSP, LRP, SLS und STOLLE dieselbe Kennung? Wenn nein: wer führt die Zuordnung und wo? | Verlauf je Kind B-12, Kinderprofil B-43, D-03 in docs/14, R-23 | S4 | Schulleitung |
 | I-10 | Gilt die Verschiebung der KI-VO-Hochrisikopflichten (Anhang III) laut Amtsblatt? Nur Sekundärquellen geprüft. | ADR-003 | S4 | Projektverantwortlicher |

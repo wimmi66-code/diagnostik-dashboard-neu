@@ -1,0 +1,5 @@
+# ADR-004 Befunde als Sicht über den Bestand, Migration additiv
+Status: vorgeschlagen · 13.12.2026 (B-02)
+Kontext: Das Zielschema (0001) kopiert Ergebnisse in eine neue Tabelle `befund`. Die laufende App liest und schreibt `test` und `ergebnis` (docs/14). Zwei Datenbestände müssten bei jedem Import abgeglichen werden.
+Entscheidung: `test`, `ergebnis`, `profile`, `zuordnung`, `spiegel_notiz` bleiben Quelle. `befund_v` ist eine Sicht darauf; Bereich und Wertart kommen aus `kompetenzmodell/zuordnung.yaml`. Neue Tabellen (Kind, Klasse, Messzeitpunkt, Förderplan, Förderstufe, Kurzaufgaben, Protokoll) kommen additiv in `0002_additiv.sql`. Ergebnisse eigener Kurzaufgaben gehen in eine eigene Tabelle und werden in derselben Sicht vereinigt.
+Folgen: Kein Kopierlauf, die bestehende App bleibt unverändert lauffähig. Förderziele verweisen auf `ergebnis.id`; wird ein Test ersetzt, muss die Datenbank die Löschung verhindern oder den Verweis erhalten (Prüfung in B-05). Die Sicht erbt die RLS der Basistabellen (`security_invoker`).

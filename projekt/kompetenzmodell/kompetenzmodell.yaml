@@ -1,21 +1,44 @@
-# Kompetenzmodell dfg-nrw – Version 0.1 (nur Gliederung)
-# Quelle der Bereiche: Lehrpläne Primarstufe NRW 2021 (Deutsch, Mathematik), siehe docs/01_lastenheft.md 3.1.
-# Kompetenzbeschreibungen: wörtlich aus Lehrplan mit Seitenangabe ODER von der Fachkonferenz formuliert (Feld quelle).
-# Die Bereichsnamen unten sind am Lehrplan zu prüfen (B-15). [INFORMATION FEHLT: geprüfte Bereichsbezeichnungen]
-version: 0.1
+# Kompetenzmodell dfg-nrw – Version 0.2 (Gliederung, Vorlage für die Fachkonferenzen, B-15)
+# Quelle: Lehrpläne für die Primarstufe in NRW (Fassung 2021; Mathematik mit Korrektur vom 18.03.2025),
+#   https://lehrplannavigator.nrw.de – Lehrplan Deutsch und Lehrplan Mathematik.
+# [ANNAHME A-26] Bereichs- und Schwerpunktnamen unten stammen nicht aus einer Prüfung des Lehrplantextes; der Host
+#   war aus der Projektumgebung nicht erreichbar. [INFORMATION FEHLT: Abgleich mit dem Lehrplantext und Seitenangaben]
+#   Feld "geprueft" erst auf true setzen, wenn die Fachkonferenz den Wortlaut mit dem Lehrplan verglichen hat.
+# Kompetenzen (Ebene 3) formuliert die Fachkonferenz selbst oder zitiert den Lehrplan mit Seitenangabe.
+# Keine Inhalte geschützter Testverfahren.
+version: 0.2
+stand: 2026-12-13
 faecher:
   - id: D
     name: Deutsch
     bereiche:
-      - {id: D-LES, name: Lesen, kompetenzen: []}
-      - {id: D-RS,  name: Rechtschreiben, kompetenzen: []}
-      - {id: D-SPR, name: Sprachgebrauch, kompetenzen: []}
+      - {id: D-SZ,  name: "Sprechen und Zuhören", geprueft: false, kompetenzen: []}
+      - {id: D-SCH, name: "Schreiben", geprueft: false, kompetenzen: []}
+      - id: D-RS
+        name: "Rechtschreiben"
+        geprueft: false
+        hinweis: "Im Lehrplan voraussichtlich Schwerpunkt im Bereich Schreiben, nicht eigener Bereich. Hier getrennt geführt, weil HSP-Befunde und Förderstufen ihn als eigenen Förderbereich brauchen. Fachkonferenz entscheidet."
+        kompetenzen: []
+      - {id: D-LES, name: "Lesen – mit Texten und Medien umgehen", geprueft: false, kompetenzen: []}
+      - {id: D-SPR, name: "Sprache und Sprachgebrauch untersuchen", geprueft: false, kompetenzen: []}
   - id: M
     name: Mathematik
-    bereiche: []   # inhalts- und prozessbezogene Bereiche aus dem Lehrplan Mathematik übernehmen
-# Vorlage für einen Eintrag:
+    prozessbezogen:   # werden nicht einzeln getestet; dienen nur als Merkmal von Kurzaufgaben
+      - {id: M-P-PL, name: "Problemlösen", geprueft: false}
+      - {id: M-P-MO, name: "Modellieren", geprueft: false}
+      - {id: M-P-KO, name: "Kommunizieren", geprueft: false}
+      - {id: M-P-AR, name: "Argumentieren", geprueft: false}
+      - {id: M-P-DA, name: "Darstellen", geprueft: false}
+    bereiche:         # inhaltsbezogen
+      - {id: M-ZO, name: "Zahlen und Operationen", geprueft: false, kompetenzen: []}
+      - {id: M-RF, name: "Raum und Form", geprueft: false, kompetenzen: []}
+      - {id: M-GM, name: "Größen und Messen", geprueft: false, kompetenzen: []}
+      - {id: M-DW, name: "Daten und Wahrscheinlichkeiten", geprueft: false, kompetenzen: []}
+# Vorlage für einen Eintrag (Ebene 3):
 #   - id: D-LES-01
-#     jahrgang_bis_ende: 2
+#     jahrgang_bis_ende: 2            # Kompetenzerwartung Ende Schuleingangsphase (2) oder Ende Klasse 4 (4)
 #     beschreibung: "..."
 #     foerderziel_vorlage: "Das Kind kann ..."
 #     quelle: "Lehrplan Deutsch NRW 2021, S. ..."   # oder "Fachkonferenz Deutsch, Beschluss TT.MM.JJJJ"
+# Pilotumfang, Vorschlag der Projektleitung [ANNAHME A-26]: höchstens 6 Kompetenzen bis D1,
+#   D-LES 2, D-RS 2, M-ZO 2. Die übrigen Bereiche bleiben im Pilot leer.

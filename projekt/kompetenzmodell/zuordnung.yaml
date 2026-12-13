@@ -1,3 +1,13 @@
-# Zuordnung Befund (Verfahren/Teilbereich) -> Kompetenz-ID. Wird in S2/S4 mit Fachkonferenz gefüllt.
-# Nur Bezeichnungen der Teilbereiche, wie sie in den Ergebnisberichten der Schule stehen; keine Testinhalte.
-zuordnungen: []
+# Zuordnung der Bestandsskalen zu Bereichen des Kompetenzmodells (B-15, Grundlage für die Sicht befund_v, ADR-004).
+# Nur Skalenkürzel und -bezeichnungen, wie die Ergebnisberichte sie führen; keine Testinhalte.
+# Feinzuordnung auf Kompetenzen (Ebene 3) beschließt die Fachkonferenz. [ANNAHME A-26]
+version: 0.2
+zuordnungen:
+  - {verfahren: HSP,    skalen: [GT, GP, W],               bereich: D-RS,  db_bereich: Rechtschreibung, hauptskala: GT}
+  - {verfahren: HSP,    skalen: [A, O, M, O+M, WÜ, ÜOE],   bereich: D-RS,  db_bereich: Rechtschreibung, teilbereich: Strategie}
+  - {verfahren: SLS,    skalen: [LQ],                      bereich: D-LES, db_bereich: Lesen, hauptskala: LQ}
+  - {verfahren: STOLLE, skalen: [LES],                     bereich: D-LES, db_bereich: Lesen, hauptskala: LES}
+  - {verfahren: LRP,    skalen: [ZV, OV, AD, SU, MU, DI],  bereich: M-ZO,  db_bereich: Mathematik, hauptskala: OV}
+  - {verfahren: EIGEN,  skalen: [],                        bereich: "je Aufgabe", db_bereich: "je Aufgabe", hinweis: "Kurzaufgaben tragen ihre Kompetenz-ID selbst"}
+# Hinweis: Alle Bestandsskalen fallen in drei Bereiche (D-RS, D-LES, M-ZO). Für D-SZ, D-SCH, D-SPR, M-RF, M-GM, M-DW
+# gibt es keine Bestandsdaten; Befunde dort entstehen nur aus eigenen Kurzaufgaben oder Beobachtung.
