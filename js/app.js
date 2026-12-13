@@ -14,6 +14,7 @@
     });
   }
   const P = window.KlettParser, S = window.Store;
+  const ROLLEN = { leitung: 'Schulleitung', lehrkraft: 'Lehrkraft', fachkonferenz: 'Fachkonferenz' };   // B-06; fachkonferenz erst mit Migration 0002
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -229,7 +230,9 @@
   function renderOverview() {
     const el = $('#view-overview'); const tests = gefiltert();
     if (!state.tests.length) {
-      el.innerHTML = leer(S.online && state.session && state.session.rolle !== 'leitung'
+      el.innerHTML = leer(S.online && state.session && state.session.rolle === 'fachkonferenz'
+        ? 'Die Rolle Fachkonferenz pflegt Kompetenzmodell und Maßnahmenkatalog und sieht keine Ergebnisse einzelner Kinder.'
+        : S.online && state.session && state.session.rolle !== 'leitung'
         ? 'Ihnen sind noch keine Klassen zugeordnet oder es wurden noch keine Tests importiert.'
         : 'Noch keine Daten. Importieren Sie eine Klett-Auswertung (PDF) im Reiter <b>Import</b>' + (S.online ? '.' : ' oder laden Sie dort die Beispieldaten.'));
       return;
@@ -753,9 +756,9 @@
         tabelle($('#a-prof'), [
           { key: 'email', label: 'E-Mail' },
           { key: 'rolle', label: 'Rolle', sortable: false, html: p => `<select data-uid="${p.id}" ${p.id === state.session.user.id ? 'disabled' : ''}>
-            <option value="lehrkraft" ${p.rolle === 'lehrkraft' ? 'selected' : ''}>Lehrkraft</option><option value="leitung" ${p.rolle === 'leitung' ? 'selected' : ''}>Schulleitung</option></select>` }
+            ${Object.entries(ROLLEN).map(([k, n]) => `<option value="${k}" ${p.rolle === k ? 'selected' : ''}>${n}</option>`).join('')}</select>` }
         ], prof);
-        $$('#a-prof select').forEach(s => s.onchange = async () => { try { await S.setzeRolle(s.dataset.uid, s.value); meldung('Rolle geändert.'); } catch (e) { meldung(e.message, true); } });
+        $$('#a-prof select').forEach(s => s.onchange = async () => { try { await S.setzeRolle(s.dataset.uid, s.value); meldung('Rolle geändert.'); } catch (e) { meldung(/profile_rolle_check/.test(e.message) ? 'Die Rolle Fachkonferenz gibt es in der Datenbank erst nach Migration 0002.' : e.message, true); renderAdmin(); } });
         $('#z-user').innerHTML = prof.filter(p => p.rolle === 'lehrkraft').map(p => `<option value="${p.id}">${esc(p.email)}</option>`).join('');
         $('#z-sj').value = [...new Set(state.tests.map(t => t.schuljahr))].sort().pop() || '';
         tabelle($('#a-zu'), [
@@ -866,7 +869,7 @@
       return;
     }
     $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-    $('#user').textContent = S.online ? `${state.session.user.email} · ${state.session.rolle === 'leitung' ? 'Schulleitung' : 'Lehrkraft'}` : '';
+    $('#user').textContent = S.online ? `${state.session.user.email} · ${ROLLEN[state.session.rolle] || 'Lehrkraft'}` : '';
     $('#logout').classList.toggle('hidden', !S.online);
     $('#app-tabs').classList.remove('hidden');
     $('#pw-open').classList.toggle('hidden', !S.online);
