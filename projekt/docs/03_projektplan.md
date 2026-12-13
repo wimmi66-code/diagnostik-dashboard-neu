@@ -54,10 +54,8 @@ Nicht eingeplant: Soll-Stories B-13, B-21, B-22, B-23, B-28 (nach G4a, E-01); B-
 ## Entscheidung E-02 (13.12.2026, Projektverantwortlicher)
 Variante (a): Kinderprofil, Förderstufen-Anzeige und Fallbesprechung in S5–S7; Kurzaufgaben-Block eine Iteration später; neue Iteration S14.
 
-## Offene Entscheidung E-03 (Sichtbarkeit des Verlaufs)
-Soll eine Lehrkraft die Befunde ihrer jetzigen Kinder auch aus früheren Klassen sehen? Umgesetzt ist Variante (a) [ANNAHME A-28].
-(a) ja, nur lesend, nur Kinder der aktuellen Klasse; (b) nein, nur Befunde aus der eigenen Klasse, Verlauf über Jahre nur für die Schulleitung.
-Empfehlung Projektleitung: (a), weil Förderstufe 2 zwei aufeinanderfolgende Messzeitpunkte braucht und diese oft über den Schuljahreswechsel reichen. Vor dem Pilot mit der DSB abstimmen.
+## Entscheidung E-03 (13.12.2026, Projektverantwortlicher)
+Variante (a): Die Lehrkraft sieht die Befunde ihrer jetzigen Kinder auch aus früheren Klassen, nur lesend. Kinder, die ihre Klasse verlassen haben, sieht sie nicht mehr. Umgesetzt in Migration 0002 (`hat_kind`, `befund_v`, Tests R1–R5). Vor dem Pilot mit echten Daten der DSB zur Kenntnis geben.
 
 ## Arbeitsweise im Repo
 - Projektunterlagen: Branch `projekt-dfg`, Ordner `projekt/`.

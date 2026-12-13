@@ -62,3 +62,4 @@ Nächste Iteration – Ziel:
 | Ä-11 | 13.12.2026 | S2: B-47 neu (Bestandsfehler Ersetzen/Teilimport, 1 SP, S9); ADR-004 Befund als Sicht statt Kopie (vorgeschlagen); I-14 auf S3 | Projektleitung | – | Projektverantwortlicher | 04, adr |
 | Ä-12 | 13.12.2026 | S3: Migration 0002 statt Neuanlage (ADR-004 umgesetzt); B-48 neu (Einspielen in Supabase, 1 SP, S4); offene Entscheidung E-03 (Verlauf über Klassen); A-27, A-28, I-17 | Projektleitung | – | Projektverantwortlicher | 02, 03, 04, adr |
 | Ä-13 | 13.12.2026 | S4: PRs #2–#4 bauen aufeinander auf (Merge-Reihenfolge #1 → #4), damit `sw.js` und `index.html` konfliktfrei bleiben; Förderliste bleibt bei festen T-Bändern bis I-11 | Projektleitung | – | Projektverantwortlicher | 04 |
+| Ä-14 | 13.12.2026 | E-03 entschieden: Variante (a), lesender Zugriff auf frühere Klassen der eigenen Kinder | Projektverantwortlicher | – | Projektverantwortlicher | 00, 03 |
