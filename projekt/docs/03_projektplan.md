@@ -40,13 +40,13 @@ Kapazität in Storypoints (1 SP ≈ 2 Std.): 8 SP je Iteration, Ferien 4 SP, S1 
 | S5 | 08.02.–21.02.2027 | Verlauf je Kind, Kinderprofil | 8 | B-12, B-43 | D1 (22.02.) |
 | S6 | 22.02.–07.03.2027 | Maßnahmenkatalog, Förderplanvorschlag | 8 | B-24, B-25 | – |
 | S7 | 08.03.–21.03.2027 | Freigabe, Förderstufen in Liste/Spiegel, Fallbesprechung | 8 | B-26, B-44, B-45 | D2 (22.03.) |
-| S8 | 22.03.–04.04.2027 | Einweisungsunterlage, Keep-alive/Backup (Ferien) | 4 | B-34, B-32 | – |
+| S8 | 22.03.–04.04.2027 | Startseite mit Arbeitsbereichen, Keep-alive/Backup (Ferien) | 4 | B-52, B-32 | – |
 | S9 | 05.04.–18.04.2027 | Sitzungsstart, Offline-Puffer | 8 | B-16, B-18 | – |
 | S10 | 19.04.–02.05.2027 | Kinderoberfläche iPad, Auswertung Kurzaufgaben | 8 | B-17, B-20 | iPad-Test |
 | S11 | 03.05.–16.05.2027 | Aufgabensets Lesen/Mathe, Export | 8 | B-19, B-14 | – |
 | S12 | 17.05.–30.05.2027 | Demodaten erweitert, Löschung, Schuljahreswechsel | 8 | B-41, B-30, B-31 | D3 (28.05.) |
-| S13 | 31.05.–13.06.2027 | Usability-Test, Betriebshandbuch, Überprüfung Förderplan | 6 | B-35, B-33, B-27 | 30-Min-Test |
-| S14 | 14.06.–27.06.2027 | Abnahmetests, Lehrkraft-Import | 8 | B-36, B-09 + Puffer 4 | G4a (25.06.) |
+| S13 | 31.05.–13.06.2027 | Einweisungsunterlage, Usability-Test, Betriebshandbuch | 6 | B-34, B-35, B-33 | 30-Min-Test |
+| S14 | 14.06.–27.06.2027 | Abnahmetests, Lehrkraft-Import, Überprüfung Förderplan | 8 | B-36, B-09, B-27 + Puffer 1 | G4a (25.06.) |
 
 Nicht eingeplant: Soll-Stories B-13, B-21, B-22, B-23, B-28 (nach G4a, E-01); B-10, B-37 (Ausbaustufe 2).
 [INFORMATION FEHLT: Beginn der Sommerferien NRW 2027 – liegt er vor dem 25.06., rückt G4a vor die Ferien.]

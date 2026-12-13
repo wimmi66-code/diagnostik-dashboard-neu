@@ -37,14 +37,14 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S7 | blockiert |
 | B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | fertig |
 | B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S6 | fertig |
-| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S13 | offen |
+| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S14 | offen |
 | B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. | S | 2 | nach G4 | offen |
 | B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
 | B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | offen |
 | B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S12 | offen |
 | B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export. | M | 2 | S8 | offen |
 | B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | offen |
-| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S8 | offen |
+| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S13 | offen |
 | B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | offen |
 | B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S14 | offen |
 | B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
@@ -53,10 +53,11 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S12 | offen |
 | B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
 | B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | fertig |
-| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | Review |
-| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | Review |
+| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | fertig |
+| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | fertig |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
 | B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
 | B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |
 | B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, gemergt 13.12.2026). | S | 2 | S5 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
+| B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11). | M | 3 | S8 | Review |
