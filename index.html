@@ -25,16 +25,18 @@
       <button class="btn small hidden" id="logout">Abmelden</button>
     </div>
     <nav class="tabs" role="tablist" id="app-tabs">
-      <button class="tab" data-view="overview" role="tab">Überblick</button>
-      <button class="tab" data-view="klasse" role="tab">Klasse</button>
-      <button class="tab" data-view="stufe" role="tab">Stufenvergleich</button>
-      <button class="tab" data-view="jahrgang" role="tab">Jahrgang</button>
-      <button class="tab" data-view="spiegel" role="tab">Jahrgangsspiegel</button>
-      <button class="tab" data-view="analysen" role="tab">Analysen</button>
-      <button class="tab" data-view="foerder" role="tab">Förderliste</button>
-      <button class="tab" data-view="kind" role="tab">Kinderprofil</button>
-      <button class="tab" data-view="import" role="tab">Import</button>
-      <button class="tab" data-view="admin" role="tab">Verwaltung</button>
+      <button class="tab tab-start" data-view="start" data-bereich="alle" role="tab">‹ Start</button>
+      <span class="tab-bereich" id="tab-bereich" aria-live="polite"></span>
+      <button class="tab" data-view="overview" data-bereich="auswerten" role="tab">Überblick</button>
+      <button class="tab" data-view="klasse" data-bereich="auswerten" role="tab">Klasse</button>
+      <button class="tab" data-view="stufe" data-bereich="auswerten" role="tab">Stufenvergleich</button>
+      <button class="tab" data-view="jahrgang" data-bereich="auswerten" role="tab">Jahrgang</button>
+      <button class="tab" data-view="spiegel" data-bereich="auswerten" role="tab">Jahrgangsspiegel</button>
+      <button class="tab" data-view="analysen" data-bereich="auswerten" role="tab">Analysen</button>
+      <button class="tab" data-view="foerder" data-bereich="auswerten einzelfall" role="tab">Förderliste</button>
+      <button class="tab" data-view="kind" data-bereich="einzelfall" role="tab">Kinderprofil</button>
+      <button class="tab" data-view="import" data-bereich="daten" role="tab">Import</button>
+      <button class="tab" data-view="admin" data-bereich="daten" role="tab">Verwaltung</button>
     </nav>
   </header>
 
@@ -53,11 +55,12 @@
   </section>
 
   <main id="app" class="hidden">
-    <div class="filters" style="margin-bottom:16px">
+    <div class="filters" id="filterleiste" style="margin-bottom:16px">
       <div class="field"><label for="f-schuljahr">Schuljahr</label><select id="f-schuljahr"></select></div>
       <div class="field"><label for="f-fach">Fach</label><select id="f-fach"></select></div>
     </div>
     <div id="toast" class="msg" style="display:none;margin-bottom:16px"></div>
+    <section class="view" id="view-start"></section>
     <section class="view" id="view-overview"></section>
     <section class="view" id="view-klasse"></section>
     <section class="view" id="view-stufe"></section>
