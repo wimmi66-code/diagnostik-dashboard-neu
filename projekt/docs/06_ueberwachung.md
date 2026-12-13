@@ -65,3 +65,4 @@ Nächste Iteration – Ziel:
 | Ä-14 | 13.12.2026 | E-03 entschieden: Variante (a), lesender Zugriff auf frühere Klassen der eigenen Kinder | Projektverantwortlicher | – | Projektverantwortlicher | 00, 03 |
 | Ä-15 | 13.12.2026 | PR #1–#4 gemergt, Migration 0002 im Supabase-Projekt eingespielt (Prüfung 6 × OK) | Projektverantwortlicher | – | Projektverantwortlicher | 04 |
 | Ä-16 | 13.12.2026 | B-49 neu (individuelle Förderempfehlung, 2 SP, S5, PR #5); Kennungsabgleich als Abfrage und Test K3; A-29 neu, I-16 auf ersten Echtimport verschoben | Projektverantwortlicher | +2 SP S5 | Projektleitung | 00, 04, 05 |
+| Ä-17 | 13.12.2026 | S5 vorgezogen: B-12 und B-43 als PR #6. Profil liest frühere Klassen aus `befund_v`; Förderplan- und Fallbesprechungsteil des Profils folgen mit B-25 (S6) und B-45 (S7). Pages-Deployment von PR #5 hängt bei GitHub, wird mit dem nächsten Merge nachgeholt | Projektverantwortlicher | – | Projektleitung | 04 |

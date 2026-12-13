@@ -22,7 +22,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S14 | offen |
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
 | B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | fertig |
-| B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | offen |
+| B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | in Arbeit |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
 | B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | Prüfung FK |
@@ -52,7 +52,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | fertig |
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S12 | offen |
 | B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
-| B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | offen |
+| B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | in Arbeit |
 | B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | offen |
 | B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | offen |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
