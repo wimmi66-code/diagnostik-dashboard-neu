@@ -563,7 +563,7 @@
       { key: 'e', label: '', sortable: false, html: r => `<span class="row" style="flex-wrap:nowrap"><button class="btn small" data-empf="${esc(r.kennung)}">Empfehlung</button><button class="btn small" data-profil="${esc(r.kennung)}">Profil</button></span>` }
     ], rows, { sortKey: 'minT', dir: 1, onRow: r => { state.klasseTest = r.t.id; zeige('klasse'); } });
     $('#fl-table').onclick = (ev) => { const p = ev.target.closest('button[data-profil]'); if (p) { oeffneProfil(p.dataset.profil); return; }
-      const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung(); $('#fl-empf').scrollIntoView({ behavior: 'smooth' }); };
+      const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung().then(() => $('#fl-empf') && $('#fl-empf').scrollIntoView({ behavior: 'smooth' })); };
     zeigeEmpfehlung();
     const qi = $('#fl-q');
     qi.oninput = e => { state.flQ = e.target.value; const pos = e.target.selectionStart; renderFoerder(); const n = $('#fl-q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -576,10 +576,13 @@
   }
 
   /* Individuelle Förderempfehlung (B-49): regelbasiert, mit Befundbezug, Entwurf für die Lehrkraft */
-  function zeigeEmpfehlung() {
+  let empfLauf = 0;
+  async function zeigeEmpfehlung() {
     const box = $('#fl-empf'); if (!box) return;
     if (!state.flEmpf || !window.Empfehlung) { box.innerHTML = ''; return; }
-    const E = window.Empfehlung.erstelle(state.flEmpf, state.tests, { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) });
+    const lauf = ++empfLauf, tests = await testsFuerKind(state.flEmpf);
+    if (lauf !== empfLauf || !$('#fl-empf')) return;
+    const E = window.Empfehlung.erstelle(state.flEmpf, tests, { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) });
     const punkt = (r) => r ? '<i class="dot du" title="Risikobefund"></i>' : '';
     box.innerHTML = `<div class="card empfehlung">
       <div class="card-head"><h2>Förderempfehlung (Entwurf) · Kennung ${esc(E.kennung)}</h2>
@@ -607,6 +610,14 @@
   }
 
   /* ================= Kinderprofil (B-43) mit Verlauf (B-12) ================= */
+  /** Tests eines Kindes: geladene Tests plus frühere Klassen aus befund_v (online, E-03). */
+  async function testsFuerKind(k) {
+    const eigen = state.tests.filter(t => t.ergebnisse.some(e => e.kennung === k));
+    let extra = [];
+    try { extra = await S.befundeKind(k); } catch (e) { meldung('Verlauf aus früheren Klassen nicht geladen: ' + e.message, true); }
+    const ids = new Set(eigen.map(t => t.id));
+    return eigen.concat(extra.filter(t => !ids.has(t.id)));
+  }
   function oeffneProfil(k) { state.kind.kennung = k; state.kind.klasse = null; zeige('kind'); }
   const BEREICH_DB = { lesen: 'Lesen', rs: 'Rechtschreibung', mathe: 'Mathematik' };
   const STUFE_NAME = ['Regelunterricht', 'Differenzierung im Klassenunterricht', 'Zusätzliche Förderung in der Kleingruppe', 'Intensive Förderung und Fallbesprechung'];
@@ -632,8 +643,10 @@
     if (!ks.kennung || !kinder.includes(ks.kennung)) ks.kennung = kinder[0];
     const k = ks.kennung, pos = kinder.indexOf(k);
     const h = { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) };
-    const E = window.Empfehlung.erstelle(k, state.tests, h);
-    const eigen = state.tests.filter(t => t.ergebnisse.some(e => e.kennung === k));
+    if (!el.innerHTML.trim()) el.innerHTML = '<p class="muted">Kinderprofil wird geladen …</p>';
+    const eigen = await testsFuerKind(k);
+    if (lauf !== kindLauf) return;
+    const E = window.Empfehlung.erstelle(k, eigen, h);
     const [sj, kla] = ks.klasse.split('|');
 
     el.innerHTML = `

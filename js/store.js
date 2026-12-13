@@ -193,6 +193,28 @@
       }
     },
 
+    /* ---------- Verlauf je Kind (B-12, E-03): Sicht befund_v zeigt auch frühere Klassen der eigenen Kinder ---------- */
+    /** Zeilen aus befund_v (eine je Wertart) zu Tests mit Ergebnissen zusammenführen. */
+    befundZuTests(rows) {
+      const tests = new Map();
+      for (const r of rows) {
+        if (!tests.has(r.test_id)) tests.set(r.test_id, { id: r.test_id, verfahren: r.verfahren, schuljahr: r.schuljahr, klasse: r.klasse,
+          testdatum: r.datum, testversion: null, fach: null, aus_befund: true, ergebnisse: [] });
+        const t = tests.get(r.test_id);
+        let e = t.ergebnisse.find(x => x.id === r.ergebnis_id);
+        if (!e) { e = { id: r.ergebnis_id, kennung: r.kennung, skala: r.skala, skala_name: r.teilbereich, rw: null, pr: null, tw: null, hinweis: r.hinweis }; t.ergebnisse.push(e); }
+        if (r.wertart === 'PR') e.pr = r.wert; else if (r.wertart === 'T') e.tw = r.wert; else if (r.wertart === 'LQ') e.rw = r.wert;
+      }
+      return [...tests.values()];
+    },
+    async befundeKind(kennung) {
+      if (!online) return [];
+      const { data, error } = await sb.from('befund_v')
+        .select('ergebnis_id,kennung,test_id,schuljahr,datum,verfahren,klasse,skala,teilbereich,wertart,wert,hinweis').eq('kennung', kennung);
+      if (error) { if (/befund_v/.test(error.message)) return []; throw error; }   // ohne Migration 0002
+      return this.befundZuTests(data);
+    },
+
     /* ---------- Förderstufen (B-43): online Tabelle foerderstufe aus Migration 0002 ---------- */
     /** Alle Stufen-Einträge eines Kindes, neueste zuerst. null = Tabelle fehlt (Migration 0002 nicht eingespielt). */
     async foerderstufen(kennung) {
