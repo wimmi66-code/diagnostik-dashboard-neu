@@ -53,8 +53,8 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S12 | offen |
 | B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
 | B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | fertig |
-| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | offen |
-| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | offen |
+| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | Review |
+| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | Review |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
 | B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
 | B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |

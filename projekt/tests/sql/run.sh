@@ -43,6 +43,15 @@ K0003="$($PE -f "$ROOT/supabase/migrations/0003_rechte.sql" 2>&1 | tail -1)"
 if [ "$K0003" = "t|t|t|t|t|t" ]; then echo "OK V0 Kontrollabfrage 0003: alle Rechte gesetzt, anon gesperrt"; else echo "FEHLER V0 $K0003"; VF="FEHLER"; fi
 OUT5="$($PE -f "$ROOT/tests/sql/40_rechte_test.sql" 2>&1)"
 echo "$OUT5" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+# Migration 0004: Fallbesprechung, Stufe 3 nur nach Fallbesprechung
+K0004="$($PE -f "$ROOT/supabase/migrations/0004_fallbesprechung.sql" 2>&1 | tail -1)"
+if [ "$K0004" = "t|t|t|t|t" ]; then echo "OK FB0 Kontrollabfrage 0004"; else echo "FEHLER FB0 $K0004"; VF="FEHLER"; fi
+OUT6="$($PE -f "$ROOT/tests/sql/50_fallbesprechung_test.sql" 2>&1 || true)"
+echo "$OUT6" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+K0004B="$($PE -f "$ROOT/supabase/migrations/0004_fallbesprechung.sql" 2>&1 | tail -1)"
+$PE -f "$ROOT/supabase/migrations/0004_rueckbau.sql" >/dev/null
+RB4="$($PE -c "select count(*) from information_schema.columns where table_name = 'fallbesprechung' and column_name = 'bereiche'")|$($PE -c "select count(*) from public.fallbesprechung")"
+if [ "$K0004B" = "t|t|t|t|t" ] && [ "$RB4" = "0|1" ]; then echo "OK FB8 0004 wiederholbar, Rückbau entfernt Spalte und Trigger, Fallbesprechungen bleiben"; else echo "FEHLER FB8 $K0004B $RB4"; VF="FEHLER"; fi
 # Prüfabfrage und Rückbau: Schema nach 0002 + Rückbau muss dem Bestand gleichen
 $P -c "create database rb"
 PR="${P/-U postgres/-U postgres -d rb}"
@@ -63,4 +72,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6" | grep -qE 'FEHLER|ERROR\b' 
