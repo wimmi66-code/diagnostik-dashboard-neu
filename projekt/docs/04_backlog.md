@@ -16,12 +16,12 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-03 | E1 | Als DSB will ich Verzeichnis der Verarbeitungstätigkeiten, TOM und DSFA-Schwellwertprüfung erhalten, damit ich freigeben kann. | M | 3 | S1 | fertig |
 | B-04 | E1 | Als Schulleitung will ich den AV-Vertrag mit Supabase abgeschlossen und abgelegt haben. | M | 1 | Migration | offen |
 | B-05 | E1 | Als Projektleitung will ich Schema v1 mit RLS lokal testen, damit Rechte in der DB greifen. | M | 4 | S3 | fertig |
-| B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | Review |
+| B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | fertig |
 | B-07 | E2 | Als Lehrkraft will ich jeden Import einem Messzeitpunkt zuordnen. | M | 2 | S3 | fertig |
-| B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | Review |
+| B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | fertig |
 | B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S14 | offen |
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
-| B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | Review |
+| B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | fertig |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | offen |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
@@ -49,7 +49,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S14 | offen |
 | B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
-| B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | Review |
+| B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | fertig |
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S12 | offen |
 | B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
 | B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | offen |
@@ -57,5 +57,5 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | offen |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
 | B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
-| B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | offen |
+| B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
