@@ -234,19 +234,94 @@
         lsSave(); return;
       }
       const { data } = await sb.auth.getSession();
-      const ins = () => sb.from('foerderstufe').insert(Object.assign({}, row, { bestaetigt_von: data.session.user.id, bestaetigt_am: jetzt }));
-      let { error } = await ins();
-      if (error && error.code === '23503' && /regelversion/.test(error.message + (error.details || ''))) {
-        // Regelversion noch nicht in der Datenbank: die Schulleitung legt die aktive Version an (RLS: nur Leitung)
-        const rw = root.Regeln.aktiv(); delete rw.quelle;
-        try { await this.speichereRegelversion(rw); }
-        catch (e) { throw new Error(`Die Regelversion ${row.regelversion} ist noch nicht in der Datenbank. Sie wird gespeichert, sobald die Schulleitung einmal eine Förderstufe bestätigt.`); }
-        ({ error } = await ins());
-      }
+      const { error } = await this._mitRegelversion(() => sb.from('foerderstufe').insert(Object.assign({}, row, { bestaetigt_von: data.session.user.id, bestaetigt_am: jetzt })), row.regelversion);
       if (error) {
         if (/foerderstufe/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Förderstufen gibt es in der Datenbank erst nach Migration 0002.');
         throw error;
       }
+    },
+
+    /** Führt einen Insert aus; fehlt die Regelversion in der Datenbank (Fremdschlüssel), legt die Schulleitung sie an
+        (RLS: nur Leitung) und der Insert wird wiederholt. Liefert { data, error } des Inserts. */
+    async _mitRegelversion(ins, version) {
+      let res = await ins();
+      if (res.error && res.error.code === '23503' && /regelversion/.test(res.error.message + (res.error.details || ''))) {
+        const rw = root.Regeln.aktiv(); delete rw.quelle;
+        try { await this.speichereRegelversion(rw); }
+        catch (e) { throw new Error(`Die Regelversion ${version} ist noch nicht in der Datenbank. Sie wird gespeichert, sobald die Schulleitung einmal eine Förderstufe bestätigt oder einen Förderplan anlegt.`); }
+        res = await ins();
+      }
+      return res;
+    },
+
+    /* ---------- Förderpläne (B-25, B-26): online foerderplan, foerderziel, foerderziel_befund (Migration 0002) ---------- */
+    /** Pläne eines Kindes, neueste Version zuerst. null = Tabellen fehlen. Befunde online nur mit ergebnis_id. */
+    async foerderplaene(kennung) {
+      const sort = (a, b) => (b.version - a.version) || String(b.beginn).localeCompare(String(a.beginn));
+      if (!online) return JSON.parse(JSON.stringify((mem.foerderplaene || []).filter(p => p.kind === kennung))).sort(sort);
+      const { data: pl, error } = await sb.from('foerderplan').select('*').eq('kind', kennung);
+      if (error) { if (/foerderplan/.test(error.message)) return null; throw error; }
+      if (!pl.length) return [];
+      const { data: zi, error: e2 } = await sb.from('foerderziel').select('*').in('plan', pl.map(p => p.id));
+      if (e2) throw e2;
+      let zb = [];
+      if (zi.length) { const r = await sb.from('foerderziel_befund').select('*').in('ziel', zi.map(z => z.id)); if (r.error) throw r.error; zb = r.data; }
+      // massnahmen (jsonb) trägt { nr, bereich, liste, begruendung }; ältere Form: Liste
+      const mz = (m) => Array.isArray(m) ? { nr: 99, liste: m } : (m || { liste: [] });
+      return pl.map(p => Object.assign(p, { ziele: zi.filter(z => z.plan === p.id)
+        .map(z => { const m = mz(z.massnahmen); return { id: z.id, nr: m.nr, bereich: m.bereich || '', kompetenz: z.kompetenz, ziel: z.ziel, massnahmen: m.liste || [],
+          begruendung: m.begruendung || '', material: z.material || '', ergebnis: z.ergebnis, befunde: zb.filter(b => b.ziel === z.id).map(b => ({ ergebnis_id: b.ergebnis })) }; })
+        .sort((a, b) => a.nr - b.nr) })).sort(sort);
+    },
+    /** Speichert einen Entwurf (neu oder geändert); liefert die Plan-ID. Freigegebene Pläne ändert nur eine neue Version. */
+    async speichereFoerderplan(plan) {
+      if (!online) {
+        mem.foerderplaene = mem.foerderplaene || [];
+        const p = JSON.parse(JSON.stringify(plan));
+        if (!p.id) p.id = 'lokal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        else p.status = 'in_bearbeitung';
+        mem.foerderplaene = mem.foerderplaene.filter(x => x.id !== p.id).concat([p]); lsSave(); return p.id;
+      }
+      const zeile = { kind: plan.kind, version: plan.version || 1, vorgaenger: plan.vorgaenger || null, status: plan.id ? 'in_bearbeitung' : 'entwurf',
+        regelversion: plan.regelversion, beginn: plan.beginn, ueberpruefung: plan.ueberpruefung };
+      let id = plan.id;
+      if (!id) {
+        const { data, error } = await this._mitRegelversion(() => sb.from('foerderplan').insert(zeile).select('id').single(), zeile.regelversion);
+        if (error) { if (/foerderplan/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Förderpläne gibt es in der Datenbank erst nach Migration 0002.'); throw error; }
+        id = data.id;
+      } else {
+        const { error } = await sb.from('foerderplan').update({ beginn: zeile.beginn, ueberpruefung: zeile.ueberpruefung, status: 'in_bearbeitung' }).eq('id', id);
+        if (error) throw error;
+        const { error: e2 } = await sb.from('foerderziel').delete().eq('plan', id);
+        if (e2) throw e2;
+      }
+      try {
+        for (const [i, z] of plan.ziele.entries()) {
+          const { data: zd, error } = await sb.from('foerderziel').insert({ plan: id, kompetenz: z.kompetenz || null, ziel: z.ziel, material: z.material || null,
+            massnahmen: { nr: i + 1, bereich: z.bereich || '', liste: z.massnahmen || [], begruendung: z.begruendung || '' } }).select('id').single();
+          if (error) throw error;
+          const refs = [...new Set((z.befunde || []).map(b => b.ergebnis_id).filter(x => x != null))].map(e => ({ ziel: zd.id, ergebnis: e }));
+          if (refs.length) { const { error: e3 } = await sb.from('foerderziel_befund').insert(refs); if (e3) throw e3; }
+        }
+      } catch (e) {
+        if (!plan.id) await sb.from('foerderplan').delete().eq('id', id);   // neuer Plan: keine Teildaten zurücklassen
+        throw e;
+      }
+      return id;
+    },
+    async freigebenFoerderplan(id) {
+      if (!online) {
+        const p = (mem.foerderplaene || []).find(x => x.id === id);
+        if (!p || !['entwurf', 'in_bearbeitung'].includes(p.status)) throw new Error('Plan ist bereits freigegeben.');
+        Object.assign(p, { status: 'freigegeben', freigegeben_von: 'lokal', freigegeben_am: new Date().toISOString() }); lsSave(); return;
+      }
+      const { error } = await sb.rpc('foerderplan_freigeben', { p: id });
+      if (error) throw error;
+    },
+    async loescheFoerderplan(id) {
+      if (!online) { mem.foerderplaene = (mem.foerderplaene || []).filter(x => x.id !== id); lsSave(); return; }
+      const { error } = await sb.from('foerderplan').delete().eq('id', id);
+      if (error) throw error;
     },
 
     /* ---------- lokal: Sicherung ---------- */
