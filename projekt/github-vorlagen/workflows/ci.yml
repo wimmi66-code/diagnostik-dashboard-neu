@@ -1,0 +1,20 @@
+# Inaktiv. Aktivierung: per freigegebenem PR nach .github/workflows/ kopieren.
+name: CI Projekt dfg
+on: [push, pull_request]
+defaults:
+  run:
+    working-directory: projekt
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - run: npm test
+      - name: Datenbank- und RLS-Tests
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql >/dev/null
+          sudo chown -R postgres "$GITHUB_WORKSPACE" && sudo -u postgres bash tests/sql/run.sh
+      - run: python3 tools/status.py

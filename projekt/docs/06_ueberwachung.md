@@ -1,0 +1,56 @@
+# 06 Projektüberwachung
+
+## 1 Kennzahlen
+
+| Kennzahl | Definition | Ziel | Quelle | Prüfung |
+|---|---|---|---|---|
+| Velocity | erledigte SP / geplante SP je Iteration | ≥ 80 % | Backlog | jede Iteration |
+| Muss-Fortschritt | erledigte Muss-SP / alle Muss-SP | linear bis S12 | tools/status.py | jede Iteration |
+| Rote Risiken | Anzahl Risiken mit Wert ≥ 6 | ≤ 3, fallend | Risikoregister | jede Iteration |
+| Offene Annahmen | Annahmen mit Status offen | 0 bis G1 für A-01–A-11, A-14, A-19 | 00_annahmen | jede Iteration |
+| Fehler hoch | offene Fehler Schwere „hoch“ | 0 bei G2a, G2b und G4 | GitHub Issues | wöchentlich |
+| Laufende Kosten | €/Monat | 0 € | Supabase-, GitHub-Konto | monatlich |
+| Datenbank erreichbar | Keep-alive-Läufe erfolgreich / alle | 100 % | GitHub Actions | wöchentlich |
+| Nutzung Pilot | Klassen mit ≥ 1 Sitzung / 4 | 4/4 bis G4b | DB-Abfrage (aggregiert) | ab Pilot |
+| Freigabe ohne Änderung | Anteil Förderpläne, die unverändert freigegeben wurden | Beobachtungswert; > 80 % löst Rückfrage aus (R-08) | DB-Abfrage | ab S7 |
+| Einweisungsdauer | Minuten bis Aufgabenliste AK-07 selbstständig erledigt | ≤ 30 | Usability-Test | S11 |
+
+## 2 Berichtswesen
+
+- Statusbericht je Iteration: docs/statusberichte/SXX.md nach Vorlage unten, an Schulleitung per IServ-Mail.
+- Ampel des Projekts: Grün = Plan hält; Gelb = Verzug ≤ 1 Iteration oder ein rotes Risiko neu; Rot = Gate gefährdet.
+- Eskalation: Projektampel Rot, eine Lösung erfordert einen kostenpflichtigen Tarif oder Datenbank > 24 Std. pausiert → Gespräch mit Schulleitung innerhalb einer Woche.
+
+### Vorlage Statusbericht
+```
+# Statusbericht SXX (TT.MM.–TT.MM.JJJJ)
+Projektampel: Grün/Gelb/Rot – Begründung in einem Satz
+Iterationsziel: … erreicht ja/teilweise/nein
+Erledigt: B-xx, B-yy (SP geplant/erledigt)
+Nicht erledigt + Grund:
+Risiken neu/geändert:
+Annahmen bestätigt/ersetzt:
+Änderungsanträge:
+Entscheidungen benötigt von Schulleitung:
+Nächste Iteration – Ziel:
+```
+
+## 3 Werkzeug
+`python3 tools/status.py` gibt aus: SP je Status und Iteration, Muss-Fortschritt, rote Risiken, offene Annahmen.
+
+## 4 Änderungssteuerung
+
+1. Änderungswunsch als GitHub-Issue (Vorlage in projekt/github-vorlagen/), ohne Namen oder echte Ergebnisse, (Beschreibung, Grund, betroffene LH-ID).
+2. Projektleitung bewertet Aufwand (SP), Auswirkung auf Termine, Datenschutz, Urheberrecht, KI-VO.
+3. Entscheidung: bis 3 SP ohne Gate-Auswirkung Projektleitung; sonst Schulleitung; Datenschutzrelevantes zusätzlich DSB.
+4. Eintrag im Änderungsprotokoll, Lastenheft/Pflichtenheft-Version erhöhen.
+
+### Änderungsprotokoll
+| Nr. | Datum | Änderung | Antragsteller | Aufwand | Entscheidung | Dokumente |
+|---|---|---|---|---|---|---|
+| Ä-00 | 13.12.2026 | Projektgrundlage erstellt | Projektleitung | – | – | alle v0.1 |
+| Ä-01 | 13.12.2026 | Iterationsplan auf Kapazität 92 SP angepasst; G2 geteilt in G2a (22.02.) und G2b (22.03.), G3 auf 14.05.; R-15 neu | Projektleitung | – | Projektleitung (keine Abnahmeverschiebung) | 03, 04, 05, 06 |
+| Ä-02 | 13.12.2026 | Ablage im Bestands-Repo (`projekt/`, Branch `projekt-dfg`); Budget 0 € (nur Free-Tarife); Supabase-Pausierung nach 7 Tagen berücksichtigt; R-04, R-11 neu bewertet, R-16, R-17 neu; Namen entfernt (öffentliches Repo) | Projektverantwortlicher | – | Projektverantwortlicher | 00, 01, 02, 03, 05, 06, 07, ADR-001, CLAUDE.md |
+| Ä-03 | 13.12.2026 | B-38 (echte Ergebnisse aus öffentlichem Repo entfernen) als dringende Story in S1 aufgenommen; S1 damit 8 SP bei 6 SP Kapazität, ausgeglichen durch B-04 (wartet auf Schulleitung) | Projektleitung | 2 SP | Projektleitung (Datenschutzvorfall, keine Gate-Auswirkung) | 04, 05 |
+| Ä-04 | 13.12.2026 | Demo zuerst: Entwicklung und Funktionsabnahme nur mit fiktiven Daten im privaten Supabase-Projekt, danach Migration und Pilot (frühestens 2027/28). Gates neu (D1–D3, G4a, G1 vor Migration, G4b). B-39, B-40, B-41 neu; B-04 in Migrationsphase | Projektverantwortlicher | 6 SP | Projektverantwortlicher | 00, 03, 04, 05 |
+| Ä-05 | 13.12.2026 | I-13 geklärt (keine echten Daten im privaten Supabase-Projekt), R-19 geschlossen | Projektverantwortlicher | – | – | 00, 05 |

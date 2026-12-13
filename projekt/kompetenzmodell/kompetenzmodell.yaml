@@ -1,0 +1,21 @@
+# Kompetenzmodell dfg-nrw – Version 0.1 (nur Gliederung)
+# Quelle der Bereiche: Lehrpläne Primarstufe NRW 2021 (Deutsch, Mathematik), siehe docs/01_lastenheft.md 3.1.
+# Kompetenzbeschreibungen: wörtlich aus Lehrplan mit Seitenangabe ODER von der Fachkonferenz formuliert (Feld quelle).
+# Die Bereichsnamen unten sind am Lehrplan zu prüfen (B-15). [INFORMATION FEHLT: geprüfte Bereichsbezeichnungen]
+version: 0.1
+faecher:
+  - id: D
+    name: Deutsch
+    bereiche:
+      - {id: D-LES, name: Lesen, kompetenzen: []}
+      - {id: D-RS,  name: Rechtschreiben, kompetenzen: []}
+      - {id: D-SPR, name: Sprachgebrauch, kompetenzen: []}
+  - id: M
+    name: Mathematik
+    bereiche: []   # inhalts- und prozessbezogene Bereiche aus dem Lehrplan Mathematik übernehmen
+# Vorlage für einen Eintrag:
+#   - id: D-LES-01
+#     jahrgang_bis_ende: 2
+#     beschreibung: "..."
+#     foerderziel_vorlage: "Das Kind kann ..."
+#     quelle: "Lehrplan Deutsch NRW 2021, S. ..."   # oder "Fachkonferenz Deutsch, Beschluss TT.MM.JJJJ"

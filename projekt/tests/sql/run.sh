@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Startet eine temporäre Postgres-Instanz, spielt Schema ein und führt RLS-Tests aus.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+BIN="$(ls -d /usr/lib/postgresql/*/bin | tail -1)"
+D="$(mktemp -d)"; trap '"$BIN/pg_ctl" -D "$D/data" stop -m fast >/dev/null 2>&1 || true; rm -rf "$D"' EXIT
+"$BIN/initdb" -D "$D/data" -U postgres -A trust >/dev/null
+"$BIN/pg_ctl" -D "$D/data" -o "-k $D -p 55432 -c listen_addresses=''" -l "$D/log" start >/dev/null
+P="psql -h $D -p 55432 -U postgres -q -X -v ON_ERROR_STOP=1 -At"
+$P -f "$ROOT/tests/sql/00_auth_stub.sql"
+$P -f "$ROOT/supabase/migrations/0001_schema.sql"
+OUT="$($P -f "$ROOT/tests/sql/10_rls_test.sql" 2>&1)"
+echo "$OUT" | grep -E 'OK|FEHLER' | sed 's/^.*NOTICE:  //'
+! echo "$OUT" | grep -q FEHLER

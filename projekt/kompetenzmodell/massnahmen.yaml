@@ -1,0 +1,3 @@
+# Maßnahmenkatalog. Pflichtfelder: id, kompetenz, jahrgang, beschreibung, material, lizenz, eingetragen_von.
+# lizenz: "schuleigen" | "CC BY ..." | "Schullizenz vorhanden (nur Verweis)"   (A-18)
+massnahmen: []

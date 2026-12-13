@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-13.1",
+  "status": "Entwurf – übernimmt die heute im Dashboard verwendeten Regeln",
+  "regeln": [
+    {"id": "SLS-LQ",   "verfahren": "SLS",    "bereich": "Lesen",           "wertart": "LQ", "vergleich": "<",  "schwelle": 90},
+    {"id": "STOLLE-PR","verfahren": "STOLLE", "bereich": "Lesen",           "wertart": "PR", "vergleich": "<=", "schwelle": 24},
+    {"id": "HSP-STR",  "verfahren": "HSP",    "bereich": "Rechtschreibung", "teilbereich": "Strategie", "wertart": "T", "vergleich": "<", "schwelle": 40},
+    {"id": "LRP-PR",   "verfahren": "LRP",    "bereich": "Mathematik",      "wertart": "PR", "vergleich": "<",  "schwelle": 15}
+  ],
+  "ampel": {
+    "bezug": "Anteil Kinder mit mindestens einem Risikobefund im Bereich",
+    "gruen_unter": 0.20,
+    "gelb_bis_einschliesslich": 0.30,
+    "hinweis": "über 30 % = Rot; genau 30 % = Gelb"
+  }
+}

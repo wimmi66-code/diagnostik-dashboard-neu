@@ -1,0 +1,22 @@
+# 10 Technische und organisatorische Maßnahmen (Art. 32 DSGVO) – Entwurf
+
+Stand 13.12.2026 · B-03. Spalte „Stand“: umgesetzt (im Bestand vorhanden und im Repo nachprüfbar) · geplant (Backlog-ID) · organisatorisch (Regel, keine Technik).
+
+| Ziel | Maßnahme | Stand |
+|---|---|---|
+| Pseudonymisierung | nur Kennungen, keine Namen; Zuordnung bleibt im Verlagsportal bzw. bei der Lehrkraft | umgesetzt (Bestand) |
+| Datenminimierung | PDFs/xlsx werden nur im Browser ausgelesen, nicht hochgeladen; gespeichert werden Ergebniswerte | umgesetzt (Bestands-README) |
+| Vertraulichkeit Zugang | Anmeldung E-Mail/Passwort; Selbstregistrierung abgeschaltet, Konten nur per Einladung | umgesetzt laut Einrichtungsanleitung; Einstellung im Projekt prüfen |
+| Vertraulichkeit Zugriff | Row Level Security: Lehrkraft nur zugeordnete Klassen, Schulleitung alle | umgesetzt (supabase/schema.sql); Erweiterung B-05/B-06 |
+| Transport | HTTPS (GitHub Pages, Supabase) | umgesetzt |
+| Speicherort | Supabase-Region Frankfurt | umgesetzt laut Einrichtung; im Projekt prüfen |
+| Schlüssel | im Frontend nur der öffentliche anon-Schlüssel; Service-Schlüssel nie im Repo, nur als GitHub-Secret | organisatorisch, R-17 |
+| Öffentliches Repo | keine echten Ergebnisse, Namen oder Geheimnisse im Repo; Beispieldaten nur erfunden | organisatorisch; Bereinigung B-38 |
+| Integrität/Nachvollziehbarkeit | Protokoll von Importen, Freigaben, Löschungen; Regelversion an jeder Auswertung | geplant B-11, B-26, B-30 |
+| Verfügbarkeit | Keep-alive gegen Pausierung (Supabase Free); Wiederherstellungsanleitung | geplant B-32, B-33 |
+| Belastbarkeit/Wiederherstellung | wöchentlicher JSON-Export durch Schulleitung, verschlüsselt in der IServ-Wolke; Wiederherstellungstest je Halbjahr | geplant B-32 |
+| Löschung | Löschroutine nach Frist mit Protokoll | geplant B-30 |
+| Kein Tracking | keine Analyse- oder Drittskripte | umgesetzt laut Bestand [im Code zu prüfen, B-02] |
+| Endgeräte | Bildschirmsperre an Schul-PCs und iPads; keine Ergebnisexporte auf privaten Geräten | organisatorisch [Regelung der Schule: INFORMATION FEHLT] |
+| Schulung | 30-Minuten-Einweisung mit Datenschutzteil | geplant B-34 |
+| Überprüfung | TOM jährlich und bei jeder Architekturänderung prüfen | organisatorisch |

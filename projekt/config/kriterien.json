@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-13.1",
+  "status": "[ANNAHME A-10] – Bestätigung durch Fachkonferenzen offen",
+  "gilt_fuer": "eigene Kurzaufgaben, kriteriumsorientiert, keine Normwerte",
+  "stufen": [
+    {"stufe": "erreicht",     "min_loesungsquote": 0.80},
+    {"stufe": "teilweise",    "min_loesungsquote": 0.50},
+    {"stufe": "noch nicht",   "min_loesungsquote": 0.00}
+  ],
+  "mindestanzahl_aufgaben_je_kompetenz": 4,
+  "foerderplan": {"max_ziele": 3, "zeitraum_wochen": 8,
+    "sperrbegriffe": ["sonderpädagogisch", "Förderschule", "AO-SF", "Versetzung", "Wiederholung", "Schulform"]}
+}
