@@ -34,7 +34,7 @@
           const h = (v === 'HSP' ? ['GT', 'GP'] : ['OV', 'ZV']).map(k => sk[k]).find(e => e && e.tw != null);
           if (!h) continue;
           tw = h.tw; pr = h.pr; roh = h.rw;
-          if (v === 'HSP') { const st = STRAT.map(k => sk[k]).filter(e => e && e.tw != null); strat = st.length ? (st.some(e => e.tw < 40) ? 'ja' : 'nein') : null; }
+          if (v === 'HSP') { const st = STRAT.map(k => sk[k]).filter(e => e && e.tw != null); strat = st.length ? (st.some(e => window.Regeln.trifft('HSP-STR', e.tw)) ? 'ja' : 'nein') : null; }
         } else if (v === 'SLS') { const e = sk.LQ; if (!e || e.rw == null) continue; roh = e.rw; }
         else { const e = sk.LES; if (!e || e.pr == null) continue; pr = e.pr; roh = e.rw; }
         out.push([t.schuljahr, hj, stufe, t.klasse, v, kennung, tw, pr, roh, strat]);

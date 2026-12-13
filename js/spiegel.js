@@ -8,9 +8,10 @@
   const BEREICHE = [
     { k: 'lesen', titel: 'Deutsch: Lesen', bsp: 'z.B. Stolperwörter', risiko: '% Risikogruppe\n(unter Norm)', schnitt: 'Schnitt R/Min', schnittTyp: 'rw' },
     { k: 'rs', titel: 'Deutsch: Rechtschreibung', bsp: 'z.B. HSP', risiko: '% Förderbedarf\n(Strategie-Lücke)', schnitt: 'Schnitt T-Wert', schnittTyp: 't' },
-    { k: 'mathe', titel: 'Mathematik', bsp: 'z.B. LRP / DEMAT', risiko: '% Risikogruppe\n(unter PR 15)', schnitt: 'Schnitt T-Wert', schnittTyp: 't' }
+    { k: 'mathe', titel: 'Mathematik', bsp: 'z.B. LRP / DEMAT', get risiko() { return '% Risikogruppe\n(' + R().text('LRP-PR') + ')'; }, schnitt: 'Schnitt T-Wert', schnittTyp: 't' }
   ];
   const STRATEGIEN = ['A', 'O', 'M', 'O+M', 'WÜ'];
+  const R = () => window.Regeln;   // js/regeln.js (B-11)
   const HJ_NAME = { 1: 'Schulhalbjahr 1 (Herbst)', 2: 'Schulhalbjahr 2 (Frühjahr)' };
 
   function bereichVon(t) {
@@ -29,7 +30,7 @@
   const LESE = () => (window.LeseTabellen && window.LeseTabellen.STUFEN) || {};
   function schnittLabelLesen(verfahren) { return verfahren === 'SLS' ? 'Schnitt LQ' : verfahren === 'STOLLE' ? 'Schnitt PR' : 'Schnitt R/Min'; }
   const mean = (a) => { const v = a.filter(x => x != null && !Number.isNaN(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
-  function ampel(p) { if (p == null) return null; return p > 0.3 ? 'Rot' : p >= 0.2 ? 'Gelb' : 'Grün'; }
+  function ampel(p) { return R().ampel(p); }
   const maxOf = (a) => { const v = a.filter(x => x != null); return v.length ? Math.max(...v) : null; };
   const sjLang = (sj) => { const y = parseInt(sj, 10); return Number.isFinite(y) ? `${y}/${y + 1}` : sj; };
 
@@ -43,15 +44,15 @@
     if (b === 'rs') {
       const sks = C.skalen(t).filter(s => STRATEGIEN.includes(s));
       risiko = haupt.filter(e => {
-        if (!sks.length) return C.tWert(e) < 40;
-        return sks.some(sk => { const x = t.ergebnisse.find(r => r.kennung === e.kennung && r.skala === sk); const tv = x ? C.tWert(x) : null; return tv != null && tv < 40; });
+        if (!sks.length) return R().trifft('SONST-T', C.tWert(e));
+        return sks.some(sk => { const x = t.ergebnisse.find(r => r.kennung === e.kennung && r.skala === sk); const tv = x ? C.tWert(x) : null; return R().trifft('HSP-STR', tv); });
       }).length / n;
     } else if (b === 'mathe') {
-      risiko = haupt.filter(e => (e.pr != null ? Number(e.pr) < 15 : C.tWert(e) < 39.6)).length / n;
+      risiko = haupt.filter(e => (e.pr != null ? R().trifft('LRP-PR', e.pr) : R().trifft('MATHE-T', C.tWert(e)))).length / n;
     } else if (LESE()[t.verfahren]) {
       risiko = haupt.filter(LESE()[t.verfahren].risiko).length / n;      // Stufen der Testvorlage
     } else {
-      risiko = haupt.filter(e => C.tWert(e) < 40).length / n;
+      risiko = haupt.filter(e => R().trifft('SONST-T', C.tWert(e))).length / n;
     }
     let schnitt;
     if (b !== 'lesen') schnitt = mean(haupt.map(C.tWert));
@@ -162,11 +163,12 @@
       <div class="card small">
         <h3 style="margin-bottom:8px">So wird gerechnet</h3>
         <div class="grid two" style="gap:8px 24px">
-          <div><b>Lesen:</b> STOLLE: Risikogruppe = PR ≤ 24, Schnitt = mittlerer PR. SLS: Risikogruppe = LQ unter 90, Schnitt = mittlerer LQ (Stufen der Testvorlagen). Andere Lesetests: T unter 40, Schnitt = mittlerer Rohwert.<br>
-            <b>Rechtschreibung:</b> Anteil Kinder mit mindestens einer Strategie (A, O, M, O+M, WÜ) unter T 40; Schnitt = mittlerer T-Wert der Graphemtreffer.<br>
-            <b>Mathematik:</b> Anteil Kinder unter PR 15 in der Hauptskala (LRP: Operationsverständnis); Schnitt = mittlerer T-Wert.</div>
+          <div><b>Lesen:</b> STOLLE: Risikogruppe = ${esc(R().text('STOLLE-PR'))}, Schnitt = mittlerer PR. SLS: Risikogruppe = ${esc(R().text('SLS-LQ'))}, Schnitt = mittlerer LQ. Andere Lesetests: ${esc(R().text('SONST-T'))}, Schnitt = mittlerer Rohwert.<br>
+            <b>Rechtschreibung:</b> Anteil Kinder mit mindestens einer Strategie (A, O, M, O+M, WÜ) ${esc(R().text('HSP-STR'))}; Schnitt = mittlerer T-Wert der Graphemtreffer.<br>
+            <b>Mathematik:</b> Anteil Kinder mit ${esc(R().text('LRP-PR'))} in der Hauptskala (LRP: Operationsverständnis; ohne Prozentrang ${esc(R().text('MATHE-T'))}); Schnitt = mittlerer T-Wert.</div>
           <div><b>Handlungsbedarf</b> richtet sich nach dem höchsten Anteil der drei Bereiche:<br>
-            ${ampelChip('Grün')} unter 20 % · ${ampelChip('Gelb')} 20 bis 30 % · ${ampelChip('Rot')} über 30 %<br>
+            ${ampelChip('Grün')} ${R().ampelText().gruen} · ${ampelChip('Gelb')} ${R().ampelText().gelb} · ${ampelChip('Rot')} ${R().ampelText().rot}<br>
+            <b>${esc(R().label())}</b> (Verwaltung › Risikoregeln).<br>
             Jahrgangswerte: Anzahl summiert, Anteile und Schnitte als Mittel der Klassenwerte. Ohne Testdatum gilt „Mitte/Ende“ als 2. Halbjahr, sonst 1. Halbjahr.</div>
         </div>
       </div>`;
@@ -212,7 +214,8 @@
       { type: 'cellIs', operator: 'equal', formulae: ['"Gelb"'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFEB9C' } }, font: { color: { argb: 'FF9C5700' } } } },
       { type: 'cellIs', operator: 'equal', formulae: ['"Rot"'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFC7CE' } }, font: { color: { argb: 'FF9C0006' } } } }
     ] });
-    const ampelFormel = (cells) => `IF(COUNT(${cells})=0,"-",IF(MAX(${cells})>0.3,"Rot",IF(MAX(${cells})>=0.2,"Gelb","Grün")))`;
+    const AMP = R().aktiv().ampel;
+    const ampelFormel = (cells) => `IF(COUNT(${cells})=0,"-",IF(MAX(${cells})>${AMP.gelb_bis_einschliesslich},"Rot",IF(MAX(${cells})>=${AMP.gruen_unter},"Gelb","Grün")))`;
     const r1 = (v) => v == null ? null : Math.round(v * 10) / 10;
     const r3 = (v) => v == null ? null : Math.round(v * 1000) / 1000;
     const sheetName = (stufe) => `Jahrgangsspiegel_Jg${stufe}`;
@@ -221,7 +224,7 @@
     daten.forEach(d => {
       const ws = wb.addWorksheet(sheetName(d.stufe));
       [16, 18, 12, 18, 16, 12, 18, 16, 12, 18, 16, 18, 45].forEach((w, i) => ws.getColumn(i + 1).width = w);
-      titel(ws, 'SCHULINTERNER JAHRGANGSSPIEGEL — DIAGNOSTIK', `Jahrgangstufe: ${d.stufe}  |  Schuljahr: ${sjLang(sj)}  |  Stand: ${HJ_NAME[hj]}`);
+      titel(ws, 'SCHULINTERNER JAHRGANGSSPIEGEL — DIAGNOSTIK', `Jahrgangstufe: ${d.stufe}  |  Schuljahr: ${sjLang(sj)}  |  Stand: ${HJ_NAME[hj]}  |  ${R().label()}`);
       const gruppen = [['A4:B4', 'Stammdaten'], ...BEREICHE.map((B, i) => [`${'CFI'[i]}4:${'EHK'[i]}4`, `${B.titel} (${d.versionen[B.k] ? [...d.versionen[B.k]].join(', ') : B.bsp})`]), ['L4:M4', 'Gesamtbeurteilung & Maßnahmen']];
       gruppen.forEach(([ref, txt]) => {
         ws.mergeCells(ref); const c = ws.getCell(ref.split(':')[0]); c.value = txt;
@@ -281,7 +284,7 @@
     // Schulweite Übersicht
     const ws = wb.addWorksheet('Schulweite_Übersicht');
     [16, 16, 16, 22, 26, 22, 16, 45].forEach((w, i) => ws.getColumn(i + 1).width = w);
-    titel(ws, 'SCHULWEITE DIAGNOSTIK-ÜBERSICHT (SCHULLEITUNG)', `Aggregierter Status aller Jahrgangsstufen  |  Schuljahr: ${sjLang(sj)}  |  Stand: ${HJ_NAME[hj]}`);
+    titel(ws, 'SCHULWEITE DIAGNOSTIK-ÜBERSICHT (SCHULLEITUNG)', `Aggregierter Status aller Jahrgangsstufen  |  Schuljahr: ${sjLang(sj)}  |  Stand: ${HJ_NAME[hj]}  |  ${R().label()}`);
     ['Jahrgang', 'Anzahl Klassen', 'Schüler Gesamt', 'Lesen: % Risikogruppe', 'Rechtschreiben: % Förderbedarf', 'Mathe: % Risikogruppe', 'Gesamt-Status', 'Pädagogischer Schwerpunkt / Maßnahme'].forEach((t, i) => {
       const c = ws.getRow(4).getCell(i + 1); c.value = t;
       c.font = { name: FONT, size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(DUNKEL);
@@ -317,13 +320,14 @@
     lg.getCell('A1').value = 'LEGENDE & BENUTZERHINWEISE'; lg.getCell('A1').font = { name: FONT, size: 16, bold: true, color: { argb: DUNKEL } };
     const zeilen = [
       [3, 'Status-Definitionen:', ''],
-      [4, 'Grün', 'Unter 20% Risikogruppe – Regelunterricht & Standardförderung ausreichend.'],
-      [5, 'Gelb', '20% bis 30% Risikogruppe – Beobachtung & gezielte Binnendifferenzierung im Jahrgang.'],
-      [6, 'Rot', 'Über 30% Risikogruppe – Erhöhter Handlungsbedarf, Ressourcenzuweisung (z.B. Erzieher/Förderstunden).'],
+      [4, 'Grün', `Risikogruppe ${R().ampelText().gruen} – Regelunterricht & Standardförderung ausreichend.`],
+      [5, 'Gelb', `Risikogruppe ${R().ampelText().gelb} – Beobachtung & gezielte Binnendifferenzierung im Jahrgang.`],
+      [6, 'Rot', `Risikogruppe ${R().ampelText().rot} – Erhöhter Handlungsbedarf, Ressourcenzuweisung (z.B. Erzieher/Förderstunden).`],
       [7, 'Maßgeblich:', 'Der höchste Anteil der drei Bereiche Lesen, Rechtschreibung und Mathematik.'],
-      [9, 'Berechnung Lesen:', 'STOLLE: Risikogruppe = Prozentrang ≤ 24, Schnitt = mittlerer PR. SLS: Risikogruppe = Lesequotient unter 90, Schnitt = mittlerer LQ (jeweils Stufen der Testvorlage). Andere Lesetests: T unter 40, Schnitt = mittlerer Rohwert.'],
-      [10, 'Berechnung Rechtschreibung:', 'Anteil der Kinder mit mindestens einer Rechtschreibstrategie (A, O, M, O+M, WÜ) unter T 40; Schnitt = mittlerer T-Wert der Graphemtreffer.'],
-      [11, 'Berechnung Mathematik:', 'Anteil der Kinder unter PR 15 in der Hauptskala (LRP: Operationsverständnis); Schnitt = mittlerer T-Wert.'],
+      [9, 'Berechnung Lesen:', `STOLLE: Risikogruppe = ${R().text('STOLLE-PR')}, Schnitt = mittlerer PR. SLS: Risikogruppe = ${R().text('SLS-LQ')}, Schnitt = mittlerer LQ. Andere Lesetests: ${R().text('SONST-T')}, Schnitt = mittlerer Rohwert.`],
+      [10, 'Berechnung Rechtschreibung:', `Anteil der Kinder mit mindestens einer Rechtschreibstrategie (A, O, M, O+M, WÜ) ${R().text('HSP-STR')}; Schnitt = mittlerer T-Wert der Graphemtreffer.`],
+      [11, 'Berechnung Mathematik:', `Anteil der Kinder mit ${R().text('LRP-PR')} in der Hauptskala (LRP: Operationsverständnis; ohne Prozentrang ${R().text('MATHE-T')}); Schnitt = mittlerer T-Wert.`],
+      [13, 'Regelversion:', R().label()],
       [12, 'Jahrgangswerte:', 'Anzahl summiert; Anteile und Schnitte als Mittel der Klassenwerte.'],
       [14, 'Datenschutz-Hinweis:', 'Diese Tabelle enthält ausschließlich aggregierte Klassendaten (%-Sätze und Mittelwerte). Es werden keine personenbezogenen Einzeldaten von Schülerinnen und Schülern eingetragen.'],
       [15, 'Nutzungszyklus:', '1. Durchführung der Screenings (Oktober/November & April/Mai).\n2. Import der Klett-Auswertungen ins Diagnostik-Dashboard; Klassenleitung und Maßnahmen dort eintragen.\n3. Auswertung in der Jahrgangskonferenz und im Bilanzgespräch mit der Schulleitung.'],

@@ -345,8 +345,8 @@
 
   /* Umrechnung der Lesetests in T-Werte (für die Vergleichbarkeit mit HSP/LRP) */
   const UMR = {
-    LQ: { kurz: 'T-Wert umgerechnet aus dem Lesequotienten: T = 50 + (LQ − 100) / 1,5', test: 'SLS', formel: 'T = 50 + (LQ − 100) / 1,5', grenze: 'T 40 entspricht etwa LQ 85', vorlage: 'LQ unter 90' },
-    LES: { kurz: 'T-Wert umgerechnet aus dem Prozentrang (Normalverteilung)', test: 'STOLLE', formel: 'Prozentrang über die Normalverteilung in T-Werte übertragen', grenze: 'T 40 entspricht etwa PR 16', vorlage: 'PR ≤ 24' }
+    LQ: { kurz: 'T-Wert umgerechnet aus dem Lesequotienten: T = 50 + (LQ − 100) / 1,5', test: 'SLS', formel: 'T = 50 + (LQ − 100) / 1,5', grenze: 'T 40 entspricht etwa LQ 85', get vorlage() { return window.Regeln.text('SLS-LQ'); } },
+    LES: { kurz: 'T-Wert umgerechnet aus dem Prozentrang (Normalverteilung)', test: 'STOLLE', formel: 'Prozentrang über die Normalverteilung in T-Werte übertragen', grenze: 'T 40 entspricht etwa PR 16', get vorlage() { return window.Regeln.text('STOLLE-PR'); } }
   };
   function umrechnungsHinweis(t) {
     const u = UMR[hauptskala(t)]; if (!u) return '';
@@ -364,7 +364,7 @@
     const zp = (x) => (x.testversion || '').replace(/^(STOLLE|SLS)\s*/, '').replace(/\s*Klasse\s*\d+$/, '') + (x.verfahren === 'SLS' ? ` Kl. ${x.stufe}` : '');
     const n = (x) => x.ergebnisse.filter(e => e.ks).length;
     return `<div class="card">
-      <div class="card-head"><h2>Leistungsstufen ${esc(t.verfahren)} im Verlauf</h2><span class="muted small">Zug ${esc(zug(t).toUpperCase())}, Einschulung ${jahrgang(t)} · Stufen laut Testvorlage · Risikogruppe: ${esc(B.risikoText)}</span></div>
+      <div class="card-head"><h2>Leistungsstufen ${esc(t.verfahren)} im Verlauf</h2><span class="muted small">Zug ${esc(zug(t).toUpperCase())}, Einschulung ${jahrgang(t)} · Stufen laut Testvorlage · Risikogruppe: ${esc(B.risikoText)} · ${esc(window.Regeln.label())}</span></div>
       <div class="table-wrap"><table class="spiegel"><thead><tr><th>Leistungsstufe</th>${reihe.map(x => `<th class="r gs ${x.id === t.id ? 'aktuell' : ''}">${esc(zp(x))}<br><span class="muted">${esc(x.klasse)} · ${esc(x.schuljahr)}</span></th>`).join('')}</tr></thead>
       <tbody>${B.baender.map(([, lab, name], i) => `<tr><td><b>${esc(lab)}</b> ${esc(name)}</td>${reihe.map(x => {
         const c = x.ergebnisse.filter(e => e.ks === name).length, N = n(x);
@@ -490,7 +490,7 @@
         <button class="btn" id="fl-csv">CSV exportieren</button>
       </div>
       <div class="card"><div class="card-head"><h2>Förderliste</h2><span class="muted small">Kinder mit mindestens einem Bereich unter T 40 (≈ Prozentrang 16)</span></div><div id="fl-table"></div>
-        ${tests.some(t => UMR[hauptskala(t)]) ? `<p class="muted small" style="margin:10px 0 0">† Umgerechnet: Für STOLLE (Prozentrang) und SLS (Lesequotient) wurden die Ergebnisse in T-Werte umgerechnet, damit sie mit HSP und LRP vergleichbar sind. T 40 entspricht etwa PR 16 bzw. LQ 85. Die Einstufung laut Testvorlage (Risikogruppe STOLLE PR ≤ 24, SLS LQ unter 90) zeigen die Klassenansicht und der Jahrgangsspiegel.</p>` : ''}</div>`;
+        ${tests.some(t => UMR[hauptskala(t)]) ? `<p class="muted small" style="margin:10px 0 0">† Umgerechnet: Für STOLLE (Prozentrang) und SLS (Lesequotient) wurden die Ergebnisse in T-Werte umgerechnet, damit sie mit HSP und LRP vergleichbar sind. T 40 entspricht etwa PR 16 bzw. LQ 85. Die Einstufung laut Testvorlage (Risikogruppe STOLLE ${esc(window.Regeln.text('STOLLE-PR'))}, SLS ${esc(window.Regeln.text('SLS-LQ'))}) zeigen die Klassenansicht und der Jahrgangsspiegel.</p>` : ''}</div>`;
     const q = (state.flQ || '').trim().toLowerCase();
     const rows = [];
     tests.forEach(t => kennungen(t).forEach(k => {
@@ -661,6 +661,35 @@
   }
 
   /* ================= Verwaltung ================= */
+  /* Risikoregeln anzeigen, herunterladen, neue Version hochladen (B-11) */
+  function regelnKarte() {
+    const R = window.Regeln, rw = R.aktiv();
+    return `<div class="card"><div class="card-head"><h2>Risikoregeln</h2><span class="muted small">${esc(R.label())} · gilt für Jahrgangsspiegel, Analysen, Leistungsstufen und IServ-Export</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Regel</th><th>Verfahren</th><th>Bereich</th><th>Risikogruppe</th><th>Hinweis</th></tr></thead><tbody>
+      ${rw.regeln.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.verfahren === '*' ? 'alle' : r.verfahren)}</td><td>${esc(r.bereich === '*' ? 'alle' : r.bereich)}</td><td><b>${esc(R.text(r.id))}</b></td><td class="muted small">${esc(r.hinweis || '')}</td></tr>`).join('')}
+      <tr><td>Ampel</td><td colspan="2">Anteil Risikogruppe</td><td colspan="2">Grün ${esc(R.ampelText().gruen)} · Gelb ${esc(R.ampelText().gelb)} · Rot ${esc(R.ampelText().rot)}</td></tr></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="rg-exp">Regeln als JSON herunterladen</button>
+      <label class="btn">Neue Version hochladen<input type="file" id="rg-imp" accept=".json,application/json" hidden></label></div>
+      <p class="muted small" style="margin:8px 0 0">Neue Version: heruntergeladene Datei bearbeiten, „version“ erhöhen (z. B. 2027-02-01.1), hochladen. Frühere Versionen bleiben gespeichert. Änderungen nur nach Beschluss der Fachkonferenz.</p></div>`;
+  }
+  function regelnKarteAktivieren() {
+    $('#rg-exp').onclick = () => { const rw = window.Regeln.aktiv(); delete rw.quelle; download(`risikoregeln_${rw.version}.json`, JSON.stringify(rw, null, 2), 'application/json'); };
+    $('#rg-imp').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const rw = JSON.parse(await f.text());
+        const fehler = window.Regeln.pruefe(rw);
+        if (fehler.length) throw new Error(fehler.join(' '));
+        if (rw.version === window.Regeln.version()) throw new Error('Diese Version ist bereits aktiv. Bitte „version“ erhöhen.');
+        if (!confirm(`Regelversion ${rw.version} speichern und ab sofort für alle Auswertungen verwenden?`)) return;
+        await S.speichereRegelversion(rw);
+        window.Regeln.setze(rw, S.online ? 'datenbank' : 'lokal');
+        meldung(`Regelversion ${rw.version} aktiv.`); renderAdmin();
+      } catch (er) { meldung('Regeldatei nicht übernommen: ' + er.message, true); }
+      e.target.value = '';
+    };
+  }
+
   async function renderAdmin() {
     const el = $('#view-admin');
     const sjListe = [...new Set(state.tests.map(t => t.schuljahr))].sort();
@@ -677,7 +706,8 @@
         <p class="small">Die Daten liegen nur in diesem Browser. Für den gemeinsamen Zugriff von Schulleitung und Lehrkräften tragen Sie die Supabase-Zugangsdaten in <code>js/config.js</code> ein (siehe README).</p>
         <div class="row"><button class="btn" id="a-exp">Sicherung herunterladen</button>
         <label class="btn">Sicherung einspielen<input type="file" id="a-imp" accept=".json" hidden></label>
-        <button class="btn danger" id="a-del">Alle Daten löschen</button></div></div>${testsHtml}`;
+        <button class="btn danger" id="a-del">Alle Daten löschen</button></div></div>${regelnKarte()}${testsHtml}`;
+      regelnKarteAktivieren();
       $('#a-exp').onclick = () => download('diagnostik-sicherung.json', S.exportJson(), 'application/json');
       $('#a-imp').onchange = async e => { try { S.importJson(await e.target.files[0].text()); await laden(); meldung('Sicherung eingespielt.'); } catch (er) { meldung(er.message, true); } };
       $('#a-del').onclick = async () => { if (confirm('Wirklich alle lokal gespeicherten Daten löschen?')) { S.alleLokalLoeschen(); await laden(); } };
@@ -690,7 +720,8 @@
             <div class="field"><label>Klasse</label><input type="text" id="z-klasse" placeholder="3d"></div>
             <div class="field"><label>Schuljahr</label><input type="text" id="z-sj" placeholder="2026/27"></div>
             <button class="btn primary" id="z-add">Zuordnen</button>
-          </div><div id="a-zu"></div></div>${testsHtml}`;
+          </div><div id="a-zu"></div></div>${regelnKarte()}${testsHtml}`;
+      regelnKarteAktivieren();
       try {
         const [prof, zu] = await Promise.all([S.profile(), S.zuordnungen()]);
         const byId = new Map(prof.map(p => [p.id, p]));
@@ -826,6 +857,8 @@
     };
     $('#logout').onclick = async () => { await S.logout(); location.reload(); };
     $('.tab[data-view="admin"]').classList.toggle('hidden', S.online && state.session.rolle !== 'leitung');
+    try { const rv = await S.regelversion(); if (rv) window.Regeln.setze(rv.regeln, rv.quelle); }
+    catch (e) { console.warn('Regelversion nicht geladen, Standard gilt:', e.message); }
     await laden();
     if (!S.online && !state.tests.length && (window.APP_CONFIG || {}).AUTO_DEMO && window.DEMO_DATA) {
       for (const t of window.DEMO_DATA) { try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { /* weiter */ } }

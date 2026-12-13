@@ -174,6 +174,25 @@
       if (error) throw error;
     },
 
+    /* ---------- Risikoregeln (B-11): online Tabelle regelversion aus Migration 0002 ---------- */
+    async regelversion() {
+      if (!online) return mem.regelversion ? { regeln: mem.regelversion, quelle: 'lokal' } : null;
+      const { data, error } = await sb.from('regelversion').select('regeln, freigegeben_am').eq('art', 'risiko')
+        .not('freigegeben_am', 'is', null).order('freigegeben_am', { ascending: false }).limit(1);
+      if (error) { if (/regelversion/.test(error.message)) return null; throw error; }   // Tabelle noch nicht angelegt
+      return data && data.length ? { regeln: data[0].regeln, quelle: 'datenbank' } : null;
+    },
+    async speichereRegelversion(rw) {
+      if (!online) { mem.regelversion = rw; lsSave(); return; }
+      const { data } = await sb.auth.getSession();
+      const { error } = await sb.from('regelversion').insert({ id: rw.version, art: 'risiko', regeln: rw,
+        gueltig_ab: new Date().toISOString().slice(0, 10), freigegeben_von: data.session.user.id, freigegeben_am: new Date().toISOString() });
+      if (error) {
+        if (/regelversion/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Die Datenbank kennt noch keine Regelversionen (Migration 0002 fehlt).');
+        throw error;
+      }
+    },
+
     /* ---------- lokal: Sicherung ---------- */
     exportJson() { return JSON.stringify(mem, null, 1); },
     importJson(text) {
