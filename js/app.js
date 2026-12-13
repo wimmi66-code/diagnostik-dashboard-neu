@@ -686,7 +686,7 @@
     try { stufen = await S.foerderstufen(k); } catch (e) { stufen = null; meldung('Förderstufen konnten nicht geladen werden: ' + e.message, true); }
     if (lauf !== kindLauf) return;
     kpPlan(k, E, eigen, h, lauf);
-    if (stufen === null) $('#kp-stufen-hinweis').innerHTML = '<p class="muted small">Bestätigte Förderstufen werden gespeichert, sobald Migration 0002 eingespielt ist.</p>';
+    if (stufen === null) $('#kp-stufen-hinweis').innerHTML = '<p class="muted small">Die Datenbank meldet keine Tabelle für Förderstufen. Ist Migration 0002 eingespielt, hilft im Supabase SQL Editor: <code>notify pgrst, \'reload schema\';</code></p>';
     for (const b of E.bereiche.filter(x => x.getestet)) {
       const box = $(`#kp-stufe-${b.key}`);
       const eintr = (stufen || []).filter(s => s.bereich === BEREICH_DB[b.key]);
@@ -732,7 +732,7 @@
     let plaene;
     try { plaene = await S.foerderplaene(k); } catch (e) { box.innerHTML = kopf + `</div><p class="small">Förderpläne konnten nicht geladen werden: ${esc(e.message)}</p>`; return; }
     if (lauf !== kindLauf || !$('#kp-plan')) return;
-    if (plaene === null) { box.innerHTML = kopf + '</div><p class="muted small">Förderpläne werden gespeichert, sobald Migration 0002 eingespielt ist.</p>'; return; }
+    if (plaene === null) { box.innerHTML = kopf + '</div><p class="muted small">Die Datenbank meldet keine Tabelle für Förderpläne. Ist Migration 0002 eingespielt, hilft im Supabase SQL Editor: <code>notify pgrst, \'reload schema\';</code></p>'; return; }
     const fk = S.online && state.session && state.session.rolle === 'fachkonferenz';
     const akt = plaene[0], frueher = plaene.slice(1);
     const bText = (b) => kpBefundText(b, eigen, h);

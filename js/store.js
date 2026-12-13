@@ -19,6 +19,9 @@
     (a.testdatum || null) === (b.testdatum || null);
 
   /* ---------- Supabase: alle Zeilen seitenweise ---------- */
+  /** Tabelle oder Sicht fehlt in der Datenbank (Migration nicht eingespielt oder Schema-Cache von Supabase veraltet).
+      Andere Fehler, z. B. fehlende Rechte, werden angezeigt statt verschluckt. */
+  const fehlt = (error) => error && (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache|could not find the table/i.test(error.message || ''));
   async function alleZeilen(table, select, order) {
     const out = []; const step = 1000;
     for (let from = 0; ; from += step) {
@@ -211,7 +214,7 @@
       if (!online) return [];
       const { data, error } = await sb.from('befund_v')
         .select('ergebnis_id,kennung,test_id,schuljahr,datum,verfahren,klasse,skala,teilbereich,wertart,wert,hinweis').eq('kennung', kennung);
-      if (error) { if (/befund_v/.test(error.message)) return []; throw error; }   // ohne Migration 0002
+      if (error) { if (fehlt(error)) return []; throw error; }   // ohne Migration 0002
       return this.befundZuTests(data);
     },
 
@@ -221,7 +224,7 @@
       const neu = (a, b) => String(b.bestaetigt_am || '').localeCompare(String(a.bestaetigt_am || ''));
       if (!online) return (mem.foerderstufen || []).filter(x => x.kind === kennung).sort(neu);
       const { data, error } = await sb.from('foerderstufe').select('*').eq('kind', kennung);
-      if (error) { if (/foerderstufe/.test(error.message)) return null; throw error; }
+      if (error) { if (fehlt(error)) return null; throw error; }
       return data.sort(neu);
     },
     async speichereFoerderstufe(r) {
@@ -260,7 +263,7 @@
       const sort = (a, b) => (b.version - a.version) || String(b.beginn).localeCompare(String(a.beginn));
       if (!online) return JSON.parse(JSON.stringify((mem.foerderplaene || []).filter(p => p.kind === kennung))).sort(sort);
       const { data: pl, error } = await sb.from('foerderplan').select('*').eq('kind', kennung);
-      if (error) { if (/foerderplan/.test(error.message)) return null; throw error; }
+      if (error) { if (fehlt(error)) return null; throw error; }
       if (!pl.length) return [];
       const { data: zi, error: e2 } = await sb.from('foerderziel').select('*').in('plan', pl.map(p => p.id));
       if (e2) throw e2;
