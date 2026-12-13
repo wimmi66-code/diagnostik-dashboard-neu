@@ -35,8 +35,8 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-22 | E4 | Als Lehrkraft will ich Freitextantworten manuell bewerten. | S | 3 | nach G4 | offen |
 | B-23 | E4 | Als Fachkonferenz will ich Aufgabensets Sprachgebrauch Kl. 2–4 anlegen. | S | 4 | nach G4 | offen |
 | B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S7 | blockiert |
-| B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | in Arbeit |
-| B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S6 | in Arbeit |
+| B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | fertig |
+| B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S6 | fertig |
 | B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S13 | offen |
 | B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. | S | 2 | nach G4 | offen |
 | B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
