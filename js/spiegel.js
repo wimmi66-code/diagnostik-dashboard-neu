@@ -160,6 +160,7 @@
             <td>${ampelChip(d.ampel)}</td><td>${esc(d.notiz.text || '')}</td></tr>`).join('')}</tbody>
         </table></div>
       </div>
+      <div class="card" id="sp-stufen"><div class="card-head"><h2>Kinder je Förderstufe</h2></div><p class="muted small">Wird berechnet …</p></div>
       <div class="card small">
         <h3 style="margin-bottom:8px">So wird gerechnet</h3>
         <div class="grid two" style="gap:8px 24px">
@@ -173,6 +174,7 @@
         </div>
       </div>`;
 
+    stufenKarte(C, daten);
     document.getElementById('sp-sj').onchange = e => { ui.sj = e.target.value; ui.hj = null; render(C); };
     document.getElementById('sp-hj').onchange = e => { ui.hj = +e.target.value; render(C); };
     const sl = document.getElementById('sp-lese'); if (sl) sl.onchange = e => { ui.lese = e.target.value; render(C); };
@@ -185,6 +187,31 @@
       try { await S.speichereNotiz(neu); Object.assign(vorh, neu); if (!notizen.includes(vorh)) notizen.push(vorh); inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 1200); }
       catch (e) { C.meldung(/spiegel_notiz/.test(e.message) ? 'Bitte zuerst supabase/update-jahrgangsspiegel.sql in Supabase ausführen.' : 'Speichern fehlgeschlagen: ' + e.message, true); }
     });
+  }
+
+  /** Anzahl Kinder je Förderstufe und Jahrgang (B-44), Stand des gewählten Halbjahres */
+  let stufenLauf = 0;
+  async function stufenKarte(C, daten) {
+    if (!C.stufenZahl) return;
+    const lauf = ++stufenLauf, sj = ui.sj, hj = ui.hj;
+    const bis = (t) => t.schuljahr < sj || (t.schuljahr === sj && halbjahrVon(t) <= hj);
+    const zeilen = [];
+    for (const d of daten) {
+      const ks = [...new Set(C.state.tests.filter(t => t.schuljahr === sj && halbjahrVon(t) === hj && bereichVon(t) && t.stufe === d.stufe)
+        .flatMap(t => t.ergebnisse.map(e => e.kennung)))];
+      zeilen.push({ stufe: d.stufe, n: ks.length, Z: await C.stufenZahl(ks, bis) });
+    }
+    const box = document.getElementById('sp-stufen');
+    if (lauf !== stufenLauf || !box) return;
+    const { esc } = C, bk = ['lesen', 'rs', 'mathe'], titel = { lesen: 'Lesen', rs: 'Rechtschreibung', mathe: 'Mathematik' };
+    const zelle = (z, n) => !z.getestet ? `<td class="r muted${n === 1 ? ' gs' : ''}">–</td>` : `<td class="r num${n === 1 ? ' gs' : ''}">${z.stufen[n]}${z.bestaetigt[n] ? ` <span class="muted">(${z.bestaetigt[n]})</span>` : ''}</td>`;
+    box.innerHTML = `<div class="card-head"><h2>Kinder je Förderstufe</h2><span class="muted small">Schuljahr ${esc(sjLang(sj))} · ${HJ_NAME[hj]} · für die Planung von Förderstunden</span></div>
+      <div class="table-wrap"><table class="spiegel">
+        <thead><tr class="grp"><th colspan="2"></th>${bk.map(k => `<th colspan="3" class="gs">${titel[k]}</th>`).join('')}</tr>
+          <tr><th>Jahrgang</th><th class="r">Kinder</th>${bk.map(() => [1, 2, 3].map(n => `<th class="r${n === 1 ? ' gs' : ''}">Stufe ${n}</th>`).join('')).join('')}</tr></thead>
+        <tbody>${zeilen.map(z => `<tr><td><b>Jahrgang ${z.stufe}</b></td><td class="r num">${z.n}</td>${z.Z ? bk.map(k => [1, 2, 3].map(n => zelle(z.Z[k], n)).join('')).join('') : '<td colspan="9" class="muted">–</td>'}</tr>`).join('')}</tbody>
+      </table></div>
+      <p class="muted small" style="margin:8px 0 0">Je Kind und Bereich der letzte Test bis zum gewählten Halbjahr, auch aus früheren Halbjahren; „–“: kein Test im Bereich. Bestätigte Stufe der Lehrkraft, sonst Vorschlag; in Klammern: davon bestätigt. Stufe 3 nur nach Fallbesprechung. Nicht im Excel-Export.</p>`;
   }
 
   /* ---------------- Excel-Export (Aufbau wie Vorlage) ---------------- */
