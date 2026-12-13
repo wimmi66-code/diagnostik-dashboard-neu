@@ -617,10 +617,16 @@
       : it.tests.map((t, ti) => {
         const m = t.meta, sk = [...new Set(t.ergebnisse.map(e => e.skala))];
         const n = new Set(t.ergebnisse.map(e => e.kennung)).size;
+        const pr = t.gespeichert ? null : (t.pruefung = window.ImportPruefung.pruefe(t, state.tests));
         return `<div class="card import-item" data-q="${qi}" data-t="${ti}">
           <div class="card-head"><h2>${esc(m.testversion || m.verfahren)}</h2><span class="muted small">${esc(it.datei)}</span></div>
           <div class="muted small">${n} Kinder · Bereiche: ${sk.map(esc).join(', ')}</div>
           ${leseStufenInfo(t)}
+          ${pr ? `<div class="small" style="margin-top:8px"><b>Messzeitpunkt:</b> ${pr.messzeitpunkt ? esc(pr.messzeitpunkt.text) : '<span class="muted">keiner (Testdatum fehlt)</span>'}</div>
+          ${pr.fehler.length ? `<div class="msg err small" style="margin-top:6px"><b>Speichern nicht möglich:</b><br>${pr.fehler.map(esc).join('<br>')}</div>` : ''}
+          ${pr.warnungen.length ? `<div class="msg small" style="margin-top:6px"><b>Bitte prüfen:</b><br>${pr.warnungen.map(esc).join('<br>')}</div>` : ''}
+          ${pr.hinweise.length ? `<div class="muted small" style="margin-top:6px">${pr.hinweise.map(esc).join(' · ')}</div>` : ''}
+          ${t.dup && !t.gespeichert ? '<div class="msg small" style="margin-top:6px"><b>Dieser Test ist bereits gespeichert</b> (gleiches Verfahren, Klasse, Schuljahr und Datum): ersetzen oder überspringen.</div>' : ''}` : ''}
           ${(t.warnungen || []).length ? `<div class="msg err small" style="margin-top:8px">Nicht übernommen:<br>${t.warnungen.map(esc).join('<br>')}</div>` : ''}
           <div class="meta-grid">
             <div class="field"><label>Klasse</label><input type="text" data-f="klasse" value="${esc(m.klasse)}"></div>
@@ -630,7 +636,7 @@
             ${LT()[m.verfahren] ? `<div class="field"><label>Zeitpunkt</label><select data-f="zeitpunkt">${LT()[m.verfahren].zeitpunkte.map(z => `<option ${z === t.zeitpunkt ? 'selected' : ''}>${esc(z)}</option>`).join('')}${t.zeitpunkt && !LT()[m.verfahren].zeitpunkte.includes(t.zeitpunkt) ? `<option selected>${esc(t.zeitpunkt)}</option>` : ''}</select></div>`
               : `<div class="field"><label>Fach</label><input type="text" data-f="fach" value="${esc(m.fach)}"></div>`}
           </div>
-          <div class="row">${t.gespeichert ? '<span class="msg ok">✓ gespeichert</span>' : `<button class="btn primary" data-act="save">Speichern</button>`}
+          <div class="row">${t.gespeichert ? '<span class="msg ok">✓ gespeichert</span>' : `<button class="btn primary" data-act="save" ${pr && pr.fehler.length ? 'disabled' : ''}>Speichern</button>`}
             ${t.dup && !t.gespeichert ? '<button class="btn danger" data-act="replace">Vorhandenen Test ersetzen</button>' : ''}
             <span class="small ${t.err ? 'msg err' : ''}">${esc(t.err || '')}</span></div>
         </div>`;
@@ -642,6 +648,7 @@
         $('#imp-fortschritt').textContent = `Speichere ${i + 1} von ${offen.length} …`;
         const m = t.meta;
         if (!m.klasse || !m.stufe || !/^\d{4}\/\d{2}$/.test(m.schuljahr || '')) { t.err = 'Klasse, Stufe oder Schuljahr fehlt.'; fehl++; continue; }
+        if (t.pruefung && t.pruefung.fehler.length) { t.err = 'Nicht gespeichert: ' + t.pruefung.fehler[0]; fehl++; continue; }
         try { await S.speichereTest(m, t.ergebnisse, ersetzen); t.gespeichert = true; t.err = ''; ok++; }
         catch (e) { if (e.code === 'DUP') { t.dup = true; t.err = 'Bereits gespeichert.'; dup++; } else { t.err = e.message || String(e); fehl++; } }
       }
@@ -649,11 +656,15 @@
       meldung(`${ok} Tests gespeichert${dup ? `, ${dup} bereits vorhanden (übersprungen)` : ''}${fehl ? `, ${fehl} mit Fehler` : ''}.`, fehl > 0);
       zeichneQueue();
     };
+    const ungeprueft = offen.filter(t => !t.dupGeprueft && t.meta.klasse && /^\d{4}\/\d{2}$/.test(t.meta.schuljahr || ''));
+    if (ungeprueft.length) Promise.all(ungeprueft.map(async t => { t.dupGeprueft = true; try { t.dup = !!(await S.findeDuplikat(t.meta)); } catch (e) { /* Prüfung beim Speichern */ } }))
+      .then(() => { if (ungeprueft.some(t => t.dup)) zeichneQueue(); });
     if ($('#imp-alle')) { $('#imp-alle').onclick = () => alle(false); $('#imp-alle-ers').onclick = () => { if (confirm('Vorhandene gleiche Tests werden überschrieben. Fortfahren?')) alle(true); }; }
     $$('.import-item', box).forEach(card => {
       const t = importQueue[+card.dataset.q].tests[+card.dataset.t];
       $$('input[data-f], select[data-f]', card).forEach(i => i.onchange = () => {
         const f = i.dataset.f;
+        t.dupGeprueft = false; t.dup = false;
         if (f === 'zeitpunkt') t.zeitpunkt = i.value;
         else t.meta[f] = f === 'stufe' ? parseInt(i.value, 10) : i.value;
         if (f === 'klasse' && !t.meta.stufe) t.meta.stufe = parseInt((i.value.match(/\d+/) || [])[0], 10) || null;
