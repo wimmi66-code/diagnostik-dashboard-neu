@@ -60,4 +60,4 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |
 | B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, gemergt 13.12.2026). | S | 2 | S5 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
-| B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11). | M | 3 | S8 | Review |
+| B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11, gemergt 13.12.2026). | M | 3 | S8 | fertig |
