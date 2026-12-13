@@ -16,12 +16,12 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-03 | E1 | Als DSB will ich Verzeichnis der Verarbeitungstätigkeiten, TOM und DSFA-Schwellwertprüfung erhalten, damit ich freigeben kann. | M | 3 | S1 | fertig |
 | B-04 | E1 | Als Schulleitung will ich den AV-Vertrag mit Supabase abgeschlossen und abgelegt haben. | M | 1 | Migration | offen |
 | B-05 | E1 | Als Projektleitung will ich Schema v1 mit RLS lokal testen, damit Rechte in der DB greifen. | M | 4 | S3 | fertig |
-| B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | offen |
+| B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | Review |
 | B-07 | E2 | Als Lehrkraft will ich jeden Import einem Messzeitpunkt zuordnen. | M | 2 | S3 | fertig |
-| B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | offen |
+| B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | Review |
 | B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S14 | offen |
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
-| B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | offen |
+| B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | Review |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | offen |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |

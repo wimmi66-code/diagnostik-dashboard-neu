@@ -28,4 +28,20 @@ $PM -f "$D/demo.sql" >/dev/null
 $PM -f "$ROOT/supabase/migrations/0002_additiv.sql"
 OUT3="$($PM -f "$ROOT/tests/sql/30_migration_test.sql" 2>&1)"
 echo "$OUT3" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
-! echo "$OUT$OUT2$OUT3" | grep -qE 'FEHLER|ERROR\b' 
+# Prüfabfrage und Rückbau: Schema nach 0002 + Rückbau muss dem Bestand gleichen
+$P -c "create database rb"
+PR="${P/-U postgres/-U postgres -d rb}"
+$PR -f "$ROOT/tests/sql/00_auth_stub.sql"
+$PR -f "$ROOT/../supabase/schema.sql" >/dev/null 2>&1
+$PR -f "$D/demo.sql" >/dev/null
+DUMP="$BIN/pg_dump -h $D -p 55432 -U postgres -d rb --schema=public --schema-only --no-owner"
+$DUMP | grep -v restrict > "$D/vorher.sql"
+$PR -f "$ROOT/supabase/migrations/0002_additiv.sql"
+OUT4="$($PR -f "$ROOT/supabase/migrations/0002_pruefung.sql" 2>&1)"
+echo "$OUT4" | sed 's/^/P  /'
+$PR -f "$ROOT/supabase/migrations/0002_rueckbau.sql"
+$DUMP | grep -v restrict > "$D/nachher.sql"
+if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
+  echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
+else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
+! echo "$OUT$OUT2$OUT3$OUT4$RB" | grep -qE 'FEHLER|ERROR\b' 
