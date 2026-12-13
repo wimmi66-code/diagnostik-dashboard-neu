@@ -102,6 +102,13 @@ sind Änderungen nur als neue Version möglich.
 Sperrliste: Ausgabetexte dürfen die Begriffe „sonderpädagogisch“, „Förderschule“, „AO-SF“, „Versetzung“,
 „Wiederholung“, „Schulform“ nicht automatisch erzeugen (Test T-KI-03).
 
+### 4.5a Förderstufen und Einzelfall (LH-C8–C10)
+Regelwerk config/foerderstufen.json, Funktion `foerderstufe` in app/src/regeln.js (Tests T-S-01 bis T-S-07). Eingabe: Befunde eines
+Bereichs, zuletzt bestätigte Stufe, Ergebnis der letzten Planüberprüfung. Ausgabe: Stufe, Begründungen mit Befund-IDs, Rahmen
+(Gruppe, Häufigkeit, Überprüfungsintervall). Neue Tabellen: `foerderstufe` (Kind, Bereich, vorgeschlagen, bestätigt, bestätigt_von,
+begruendung, datum) und `fallbesprechung` (Kind, Datum, beteiligte Rollen, Beschluss, nächster Termin; keine Namen). Fachliches
+Konzept und Grenzen: docs/13.
+
 ### 4.6 Export (LH-B5, C6)
 xlsx wie Bestand, ergänzt um Blätter „Verlauf“ und „Förderpläne (freigegeben)“. Druckansicht Förderplan mit Kennung
 und leerem Namensfeld.

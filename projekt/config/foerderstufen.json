@@ -1,0 +1,18 @@
+{
+  "version": "2026-12-13.1",
+  "status": "[ANNAHME] Vorschlag, Bestätigung durch Fachkonferenzen offen (docs/13)",
+  "deutlich": {
+    "SLS-LQ":    {"vergleich": "<",  "schwelle": 80},
+    "STOLLE-PR": {"vergleich": "<=", "schwelle": 10},
+    "HSP-STR":   {"vergleich": "<",  "schwelle": 35},
+    "LRP-PR":    {"vergleich": "<",  "schwelle": 5},
+    "EIGEN":     {"vergleich": "<",  "schwelle": 0.30}
+  },
+  "fortschritt_eigen_prozentpunkte": 0.15,
+  "stufen": {
+    "0": {"name": "Regelunterricht", "gruppe": "Klasse", "haeufigkeit": "-", "ueberpruefung_wochen": null},
+    "1": {"name": "Differenzierung im Klassenunterricht", "gruppe": "Klasse", "haeufigkeit": "im Unterricht", "ueberpruefung_wochen": 8},
+    "2": {"name": "Zusätzliche Förderung in der Kleingruppe", "gruppe": "3–5 Kinder", "haeufigkeit": "2–3 × pro Woche, 20–30 Min.", "ueberpruefung_wochen": 6, "kurzaufgaben_wochen": 2, "foerderplan_pflicht": true},
+    "3": {"name": "Intensive Förderung und Fallbesprechung", "gruppe": "1–2 Kinder", "haeufigkeit": "3–5 × pro Woche", "ueberpruefung_wochen": 4, "kurzaufgaben_wochen": 1, "foerderplan_pflicht": true, "fallbesprechung_pflicht": true}
+  }
+}

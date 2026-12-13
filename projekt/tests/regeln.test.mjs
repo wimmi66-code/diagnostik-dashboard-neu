@@ -99,3 +99,38 @@ test('T-KI-03 Sperrbegriffe werden erkannt', () => {
   assert.throws(() => pruefeSperrbegriffe({ ziel: 'Versetzung gefährdet' }, K), /Sperrbegriff/);
   assert.ok(pruefeSperrbegriffe({ ziel: 'Lesetandem' }, K));
 });
+
+import { foerderstufe } from '../app/src/regeln.js';
+const ST = JSON.parse(readFileSync(new URL('../config/foerderstufen.json', import.meta.url)));
+const sls = (id, datum, wert) => ({ id, datum, verfahren: 'SLS', bereich: 'Lesen', wertart: 'LQ', wert });
+
+test('T-S-01 kein Risiko → Stufe 0', () => {
+  assert.equal(foerderstufe({ befunde: [sls('a', '2026-09-20', 98)], regelwerk: R, stufenwerk: ST }).stufe, 0);
+});
+test('T-S-02 ein Risikobefund → Stufe 1 mit Begründung', () => {
+  const s = foerderstufe({ befunde: [sls('a', '2026-05-05', 101), sls('b', '2026-09-20', 86)], regelwerk: R, stufenwerk: ST });
+  assert.equal(s.stufe, 1); assert.equal(s.gruende[0].befund, 'b');
+});
+test('T-S-03 zwei Messzeitpunkte in Folge im Risiko → Stufe 2', () => {
+  const s = foerderstufe({ befunde: [sls('a', '2026-05-05', 88), sls('b', '2026-09-20', 86)], regelwerk: R, stufenwerk: ST });
+  assert.equal(s.stufe, 2); assert.deepEqual(s.gruende.map(g => g.befund).sort(), ['a', 'b']);
+  assert.equal(s.massnahmenrahmen.foerderplan_pflicht, true);
+});
+test('T-S-04 deutlich auffällig (LQ 78) → sofort Stufe 2', () => {
+  assert.equal(foerderstufe({ befunde: [sls('b', '2026-09-20', 78)], regelwerk: R, stufenwerk: ST }).stufe, 2);
+});
+test('T-S-05 Stufe 2 ohne Fortschritt → Stufe 3', () => {
+  const s = foerderstufe({ befunde: [sls('a', '2026-05-05', 88), sls('b', '2026-09-20', 86)], regelwerk: R, stufenwerk: ST, vorherigeStufe: 2, ueberpruefung: 'nicht' });
+  assert.equal(s.stufe, 3); assert.equal(s.massnahmenrahmen.fallbesprechung_pflicht, true);
+});
+test('T-S-06 Fortschritt: Befund nicht mehr im Risiko → Stufe 0, auch nach Stufe 2', () => {
+  const s = foerderstufe({ befunde: [sls('a', '2026-05-05', 85), sls('b', '2026-09-20', 95)], regelwerk: R, stufenwerk: ST, vorherigeStufe: 2, ueberpruefung: 'erreicht' });
+  assert.equal(s.stufe, 0);
+});
+test('T-S-07 eigene Aufgaben: teilweise → 1, unter 30 % → 2; Hinweis ohne Sperrbegriffe', () => {
+  const e = (id, wert, st) => ({ id, datum: '2026-10-10', verfahren: 'EIGEN', bereich: 'Lesen', kompetenz: 'D-LES-01', wertart: 'Loesungsquote', wert, stufe: st });
+  assert.equal(foerderstufe({ befunde: [e('x', 0.6, 'teilweise')], regelwerk: R, stufenwerk: ST }).stufe, 1);
+  const s = foerderstufe({ befunde: [e('y', 0.2, 'noch nicht')], regelwerk: R, stufenwerk: ST });
+  assert.equal(s.stufe, 2);
+  assert.ok(pruefeSperrbegriffe(s, K));
+});

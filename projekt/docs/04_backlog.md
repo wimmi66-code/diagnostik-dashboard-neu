@@ -51,4 +51,9 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
 | B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | offen |
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S13 | offen |
+| B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
+| B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | offen-E02 | offen |
+| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | offen-E02 | offen |
+| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | offen-E02 | offen |
+| B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S2 | offen |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |

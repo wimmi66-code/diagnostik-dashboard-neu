@@ -122,6 +122,9 @@ Priorität: M = muss (Pilot), S = soll (Abnahme), K = kann (Ausbaustufe 2).
 | LH-C4 | Freigabe durch eine Lehrkraft mit Zeitstempel; nur freigegebene Pläne erscheinen in Exporten. | M |
 | LH-C5 | Überprüfungstermin erzeugt Erinnerung in der Lehrkraftansicht; Ergebnis der Überprüfung wird dokumentiert (erreicht/teilweise/nicht, Fortschreibung). | S |
 | LH-C6 | Förderplan als PDF/Druckansicht für Elterngespräch, nur mit Kennung, Name handschriftlich ergänzbar. | S |
+| LH-C8 | Förderstufe je Kind und Bereich (0–3) als Vorschlag mit Begründung aus Befunden und Verlauf; Lehrkraft bestätigt oder ändert; Stufe 3 erst nach dokumentierter Fallbesprechung (docs/13). | M |
+| LH-C9 | Kinderprofil (Einzelfallansicht): Befunde, Verlauf, Förderstufe, Förderplan, Überprüfungen, Fallbesprechungen eines Kindes. | M |
+| LH-C10 | Förderliste und Jahrgangsspiegel zeigen die Anzahl Kinder je Förderstufe (Planung von Förderstunden). | S |
 | LH-C7 | Optionaler KI-Textvorschlag für Formulierungen, nur nach eigener Freigabe durch Schulleitung und DSB. | K |
 
 ### LH-D Verwaltung

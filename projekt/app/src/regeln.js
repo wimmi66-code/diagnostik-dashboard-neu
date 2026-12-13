@@ -96,3 +96,49 @@ export function freigeben(plan, benutzer, jetzt = new Date()) {
   for (const z of plan.ziele) if (z.kompetenz && !(z.begruendung?.length)) throw new Error('Förderziel ohne Befund: ' + z.kompetenz);
   return { ...plan, status: 'freigegeben', freigegeben_von: benutzer, freigegeben_am: jetzt.toISOString() };
 }
+
+/**
+ * Förderstufe je Bereich (docs/13). Vorschlag, wirksam erst nach Bestätigung durch die Lehrkraft.
+ * befunde: Befunde EINES Bereichs, je {id, datum, verfahren, bereich, teilbereich?, wertart, wert, stufe?}
+ * vorherigeStufe: zuletzt bestätigte Stufe (0–3) oder null
+ * ueberpruefung: Ergebnis der letzten Planüberprüfung ('erreicht' | 'teilweise' | 'nicht') oder null
+ * Liefert {stufe, gruende:[{befund, grund}], massnahmenrahmen, hinweis}.
+ */
+export function foerderstufe({ befunde, regelwerk, stufenwerk, vorherigeStufe = null, ueberpruefung = null }) {
+  const nachDatum = [...befunde].filter(b => b.wert != null).sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
+  const termine = [...new Set(nachDatum.map(b => b.datum))];
+  const imTermin = d => nachDatum.filter(b => b.datum === d);
+  const bewerte = b => {
+    if (b.verfahren === 'EIGEN') {
+      const d = stufenwerk.deutlich.EIGEN;
+      return { risiko: b.stufe === 'noch nicht', deutlich: VERGLEICH[d.vergleich](b.wert, d.schwelle), teilweise: b.stufe === 'teilweise',
+        grund: `Eigene Aufgaben ${b.kompetenz || ''}: ${Math.round(b.wert * 100)} % (${b.stufe})`.replace('  ', ' ') };
+    }
+    const t = risikoTreffer(b, regelwerk)[0];
+    if (!t) return { risiko: false, deutlich: false, teilweise: false };
+    const d = stufenwerk.deutlich[t.id];
+    return { risiko: true, deutlich: !!d && VERGLEICH[d.vergleich](b.wert, d.schwelle), teilweise: false,
+      grund: `Regel ${t.id}: ${b.wertart} ${b.wert} ${t.vergleich} ${t.schwelle}` };
+  };
+  const auswertung = d => imTermin(d).map(b => ({ b, ...bewerte(b) }));
+  const letzte = termine.length ? auswertung(termine[termine.length - 1]) : [];
+  const davor = termine.length > 1 ? auswertung(termine[termine.length - 2]) : [];
+  const risikoJetzt = letzte.filter(x => x.risiko);
+  const gruende = risikoJetzt.map(x => ({ befund: x.b.id, grund: x.grund }));
+
+  let stufe = 0;
+  if (risikoJetzt.length || letzte.some(x => x.teilweise)) stufe = 1;
+  if (risikoJetzt.some(x => x.deutlich)) stufe = 2;
+  if (risikoJetzt.length && davor.some(x => x.risiko)) {
+    stufe = Math.max(stufe, 2);
+    davor.filter(x => x.risiko).forEach(x => gruende.push({ befund: x.b.id, grund: 'vorheriger Messzeitpunkt: ' + x.grund }));
+  }
+  if (risikoJetzt.length && vorherigeStufe >= 2 && ueberpruefung === 'nicht') {
+    stufe = 3;
+    gruende.push({ befund: null, grund: `Stufe ${vorherigeStufe} ohne ausreichenden Fortschritt (Überprüfung: nicht erreicht)` });
+  }
+  if (stufe === 1 && !risikoJetzt.length) letzte.filter(x => x.teilweise).forEach(x => gruende.push({ befund: x.b.id, grund: x.grund }));
+  const ergebnis = { stufe, gruende, massnahmenrahmen: stufenwerk.stufen[String(stufe)],
+    hinweis: 'Vorschlag aus Testergebnissen. Keine Diagnose. Entscheidung durch die Lehrkraft bzw. Schulleitung.' };
+  return ergebnis;
+}
