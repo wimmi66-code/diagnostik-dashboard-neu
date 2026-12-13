@@ -55,6 +55,11 @@ Entscheidung E-01 für die Schulleitung (bis G0): (a) Rechtschreibung/Sprachgebr
 (b) eine zweite Person mit ca. 4 Std./Woche gewinnen, oder (c) Abnahme auf Ende Schuljahr verschieben.
 Empfehlung Projektleitung: (a). Rechtschreibung ist über den HSP-Import abgedeckt, das Risiko bleibt beherrschbar.
 
+## Offene Planungsentscheidung E-02 (Einzelfall/Förderstufen)
+B-43 bis B-45 (8 SP) passen nicht in die Kapazität (Plan bereits über 92 SP). Varianten: (a) Kinderprofil und Förderstufen in S5–S7
+vorziehen, Kurzaufgaben-Block (B-16–B-20) um eine Iteration verschieben; D3 → 28.05.2027, G4a → 25.06.2027. (b) Einzelfall nach G4a.
+(c) zusätzliche Kapazität. Empfehlung Projektleitung: (a), weil Förderstufen auf vorhandenen Importdaten aufbauen und sofort Nutzen haben.
+
 ## Arbeitsweise im Repo
 - Projektunterlagen: Branch `projekt-dfg`, Ordner `projekt/`.
 - App-Änderungen: je Story ein Feature-Branch `feature/B-xx-<kurz>`, Pull Request auf `main` mit Bezug auf Story und
