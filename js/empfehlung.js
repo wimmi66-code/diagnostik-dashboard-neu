@@ -121,6 +121,8 @@
       if (stufe === 0 && !empf.length) gruende.push(`Im letzten Test (${akt.t.verfahren} ${datumDe(akt.t.testdatum)}) kein Risikobefund und kein Teilbereich unter T ${T_SCHWACH}.`);
       if (stufe === 0 && empf.length) gruende.push('Kein Risikobefund, aber einzelne Teilbereiche unter T 40: im Unterricht beobachten und gezielt üben.');
       return {
+        basis: { test_id: akt.t.id, datum: akt.t.testdatum, test: akt.t.testversion || akt.t.verfahren,
+          ergebnisse: akt.es.filter(e => { const tw = h.tWert(e); return tw != null && tw < T_SCHWACH; }).map(e => ({ id: e.id ?? null, skala: e.skala, befund: befundText(akt.t, e, h) })) },
         key: bk, bereich: BEREICHE[bk], getestet: true, stufe, stufeName: STUFEN[stufe].name, rahmen: STUFEN[stufe], gruende, empfehlungen: empf,
         verlauf: reihe.map(x => { const hs = x.es.find(e => e.skala === h.hauptskala(x.t)) || x.es[0];
           return { datum: x.t.testdatum, test: x.t.testversion || x.t.verfahren, klasse: x.t.klasse, schuljahr: x.t.schuljahr, wert: befundText(x.t, hs, h), risiko: risiko(x.t, x.es, h) }; })

@@ -65,7 +65,7 @@
     async ladeAlles() {
       if (!online) return JSON.parse(JSON.stringify(mem.tests));
       const tests = await alleZeilen('test', '*', 'id');
-      const erg = await alleZeilen('ergebnis', 'test_id,kennung,skala,skala_name,rw,pr,tw,ks,fq,hinweis', 'id');
+      const erg = await alleZeilen('ergebnis', 'id,test_id,kennung,skala,skala_name,rw,pr,tw,ks,fq,hinweis', 'id');
       const byTest = new Map(tests.map(t => [t.id, Object.assign(t, { ergebnisse: [] })]));
       for (const e of erg) { const t = byTest.get(e.test_id); if (t) t.ergebnisse.push(e); }
       return tests;
@@ -189,6 +189,40 @@
         gueltig_ab: new Date().toISOString().slice(0, 10), freigegeben_von: data.session.user.id, freigegeben_am: new Date().toISOString() });
       if (error) {
         if (/regelversion/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Die Datenbank kennt noch keine Regelversionen (Migration 0002 fehlt).');
+        throw error;
+      }
+    },
+
+    /* ---------- Förderstufen (B-43): online Tabelle foerderstufe aus Migration 0002 ---------- */
+    /** Alle Stufen-Einträge eines Kindes, neueste zuerst. null = Tabelle fehlt (Migration 0002 nicht eingespielt). */
+    async foerderstufen(kennung) {
+      const neu = (a, b) => String(b.bestaetigt_am || '').localeCompare(String(a.bestaetigt_am || ''));
+      if (!online) return (mem.foerderstufen || []).filter(x => x.kind === kennung).sort(neu);
+      const { data, error } = await sb.from('foerderstufe').select('*').eq('kind', kennung);
+      if (error) { if (/foerderstufe/.test(error.message)) return null; throw error; }
+      return data.sort(neu);
+    },
+    async speichereFoerderstufe(r) {
+      const jetzt = new Date().toISOString();
+      const row = { kind: r.kind, bereich: r.bereich, vorgeschlagen: r.vorgeschlagen, bestaetigt: r.bestaetigt,
+        begruendung: r.begruendung || [], regelversion: r.regelversion, datum: jetzt.slice(0, 10) };
+      if (!online) {
+        mem.foerderstufen = mem.foerderstufen || [];
+        mem.foerderstufen.push(Object.assign({ id: 'lokal-' + Date.now(), bestaetigt_am: jetzt, bestaetigt_von: 'lokal' }, row));
+        lsSave(); return;
+      }
+      const { data } = await sb.auth.getSession();
+      const ins = () => sb.from('foerderstufe').insert(Object.assign({}, row, { bestaetigt_von: data.session.user.id, bestaetigt_am: jetzt }));
+      let { error } = await ins();
+      if (error && error.code === '23503' && /regelversion/.test(error.message + (error.details || ''))) {
+        // Regelversion noch nicht in der Datenbank: die Schulleitung legt die aktive Version an (RLS: nur Leitung)
+        const rw = root.Regeln.aktiv(); delete rw.quelle;
+        try { await this.speichereRegelversion(rw); }
+        catch (e) { throw new Error(`Die Regelversion ${row.regelversion} ist noch nicht in der Datenbank. Sie wird gespeichert, sobald die Schulleitung einmal eine Förderstufe bestätigt.`); }
+        ({ error } = await ins());
+      }
+      if (error) {
+        if (/foerderstufe/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Förderstufen gibt es in der Datenbank erst nach Migration 0002.');
         throw error;
       }
     },
