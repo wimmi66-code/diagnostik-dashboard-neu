@@ -34,6 +34,10 @@ PR="${P/-U postgres/-U postgres -d rb}"
 $PR -f "$ROOT/tests/sql/00_auth_stub.sql"
 $PR -f "$ROOT/../supabase/schema.sql" >/dev/null 2>&1
 $PR -f "$D/demo.sql" >/dev/null
+# Kennungsabgleich (nur Anzahlen) auf den Demodaten: erwartete Werte aus der Prüfung vom 13.12.2026
+KA="$($PR -F'|' -f "$ROOT/supabase/abfragen/kennungsabgleich.sql" | cut -d'|' -f3 | tr '\n' ' ')"
+if [ "$KA" = "460 624 624 0 40 0 264 254 " ]; then echo "OK K3 Kennungsabgleich: 624 von 624 in allen Verfahren, 40 mit Fehltermin, 254 von 264 im Folgejahr"; KF=""
+else echo "FEHLER K3 Kennungsabgleich: $KA"; KF="FEHLER"; fi
 DUMP="$BIN/pg_dump -h $D -p 55432 -U postgres -d rb --schema=public --schema-only --no-owner"
 $DUMP | grep -v restrict > "$D/vorher.sql"
 $PR -f "$ROOT/supabase/migrations/0002_additiv.sql"
@@ -44,4 +48,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF" | grep -qE 'FEHLER|ERROR\b' 

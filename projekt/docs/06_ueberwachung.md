@@ -64,3 +64,4 @@ Nächste Iteration – Ziel:
 | Ä-13 | 13.12.2026 | S4: PRs #2–#4 bauen aufeinander auf (Merge-Reihenfolge #1 → #4), damit `sw.js` und `index.html` konfliktfrei bleiben; Förderliste bleibt bei festen T-Bändern bis I-11 | Projektleitung | – | Projektverantwortlicher | 04 |
 | Ä-14 | 13.12.2026 | E-03 entschieden: Variante (a), lesender Zugriff auf frühere Klassen der eigenen Kinder | Projektverantwortlicher | – | Projektverantwortlicher | 00, 03 |
 | Ä-15 | 13.12.2026 | PR #1–#4 gemergt, Migration 0002 im Supabase-Projekt eingespielt (Prüfung 6 × OK) | Projektverantwortlicher | – | Projektverantwortlicher | 04 |
+| Ä-16 | 13.12.2026 | B-49 neu (individuelle Förderempfehlung, 2 SP, S5, PR #5); Kennungsabgleich als Abfrage und Test K3; A-29 neu, I-16 auf ersten Echtimport verschoben | Projektverantwortlicher | +2 SP S5 | Projektleitung | 00, 04, 05 |

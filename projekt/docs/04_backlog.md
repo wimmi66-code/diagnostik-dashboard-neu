@@ -58,4 +58,5 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
 | B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
 | B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |
+| B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, wartet auf Freigabe). | S | 2 | S5 | in Arbeit |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
