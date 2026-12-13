@@ -3,7 +3,7 @@
 Auftraggeber: Schulleitung Sonnenschule Hamm · Projektverantwortung: ehrenamtlich
 Stand: 13.12.2026 · Phase: Iteration 1 (Projektsetup)
 
-Dieser Ordner liegt im Repo des Bestands-Dashboards auf dem Branch `projekt-dfg`. Er enthält nur Projektunterlagen
+Dieser Ordner liegt im Repo des Bestands-Dashboards (`wimmi66-code/diagnostik-dashboard-neu`, App: https://wimmi66-code.github.io/diagnostik-dashboard-neu/) auf dem Branch `projekt-dfg`. Er enthält nur Projektunterlagen
 und Entwürfe. Die App selbst (index.html, js/, css/, supabase/, vorlagen/) wird hier nicht verändert.
 
 **Das Repo ist öffentlich.** Keine Namen, Passwörter, Schlüssel oder echten Ergebnisse in diesen Ordner.

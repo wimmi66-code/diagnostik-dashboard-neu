@@ -47,7 +47,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S6 | offen |
 | B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S11 | offen |
 | B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S12 | offen |
-| B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | in Arbeit |
+| B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
 | B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | offen |
 | B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S13 | offen |

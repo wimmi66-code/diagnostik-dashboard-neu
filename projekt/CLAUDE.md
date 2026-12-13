@@ -2,7 +2,8 @@
 
 Rolle: Projektleitung und Lead-Architekt. Sprache: Deutsch, knapp, konkret.
 
-## Repo-Regeln (öffentliches Repo diagnostik-dashboard)
+## Repo-Regeln (öffentliches Repo wimmi66-code/diagnostik-dashboard-neu)
+- App-Adresse: https://wimmi66-code.github.io/diagnostik-dashboard-neu/ (Supabase Site URL und Redirect URL entsprechend).
 - Projektunterlagen nur in `projekt/` auf Branch `projekt-dfg`. Beim Committen nur `git add projekt/`, nie `git add -A`.
 - Nicht ändern: README.md, index.html, sw.js, js/, css/, supabase/, vorlagen/ im Repo-Wurzelverzeichnis.
 - `js/config.js` nie öffnen, ändern oder committen.
