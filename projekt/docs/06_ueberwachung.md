@@ -56,3 +56,4 @@ Nächste Iteration – Ziel:
 | Ä-05 | 13.12.2026 | I-13 geklärt (keine echten Daten im privaten Supabase-Projekt), R-19 geschlossen | Projektverantwortlicher | – | – | 00, 05 |
 | Ä-06 | 13.12.2026 | PR #1 (B-38, B-39) gemergt. Neues Repo mit bereinigtem Stand angelegt; altes Repo wird nach Umstellung gelöscht. DSB wird nach erfolgreichem Test der Demo informiert | Projektverantwortlicher | – | Projektverantwortlicher | 04, 05, S01 |
 | Ä-07 | 13.12.2026 | Altes Repo gelöscht; neues Repo `diagnostik-dashboard-neu` bleibt unter diesem Namen; App-Adresse https://wimmi66-code.github.io/diagnostik-dashboard-neu/; Supabase Site URL und Redirect URL umgestellt | Projektverantwortlicher | – | Projektverantwortlicher | README, CLAUDE.md, 00, 04, 05, S01 |
+| Ä-08 | 13.12.2026 | Demo-Test erfolgreich: App läuft unter neuer Adresse, CSV-Import der Demodaten funktioniert; DSB-Information jetzt fällig | Projektverantwortlicher | – | – | 05, S01 |
