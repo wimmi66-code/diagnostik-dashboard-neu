@@ -175,11 +175,39 @@
     return {
       kennung, klasse: letzte ? letzte.t.klasse : null, schuljahr: letzte ? letzte.t.schuljahr : null,
       stand: letzte ? letzte.t.testdatum : null, regelversion: R().label(), bereiche, hinweis: HINWEIS,
-      stufe3Hinweis: 'Stufe 3 (intensive Förderung, Fallbesprechung) schlägt das System nicht selbst vor: Sie setzt eine Förderplanüberprüfung ohne ausreichenden Fortschritt voraus und wird im Team entschieden.'
+      stufe3Hinweis: 'Stufe 3 (intensive Förderung, Fallbesprechung) schlägt das System nicht selbst vor: Sie setzt eine Förderplanüberprüfung ohne ausreichenden Fortschritt voraus und wird im Team entschieden. Nach einer dokumentierten Fallbesprechung im Kinderprofil kann die Lehrkraft Stufe 3 bestätigen.'
     };
   }
 
-  const Empfehlung = { erstelle, RICHTUNG, ZIEL, HINWEIS, befundText };
+  /**
+   * Anzahl Kinder je Förderstufe und Bereich (B-44).
+   * Gilt die bestätigte Stufe, wenn sie sich auf den aktuellen Test des Bereichs bezieht (Befund-Bezug in der Begründung),
+   * sonst der Vorschlag. Stufe 3 gibt es nur bestätigt (nach Fallbesprechung).
+   * @param kennungen  Kinder
+   * @param testsVon   Funktion Kennung -> Tests des Kindes (bis zum Stichtag)
+   * @param stufen     alle sichtbaren Einträge aus foerderstufe (oder [])
+   * @returns { lesen: { stufen: [n0..n3], bestaetigt: [..], getestet }, rs: …, mathe: … }
+   */
+  function zaehle(kennungen, testsVon, h, stufen) {
+    const out = {};
+    Object.keys(BEREICHE).forEach(bk => { out[bk] = { bereich: BEREICHE[bk], stufen: [0, 0, 0, 0], bestaetigt: [0, 0, 0, 0], getestet: 0 }; });
+    const proKind = new Map();
+    (stufen || []).forEach(s => { if (s.bestaetigt == null) return; if (!proKind.has(s.kind)) proKind.set(s.kind, []); proKind.get(s.kind).push(s); });
+    for (const k of kennungen) {
+      const E = erstelle(k, testsVon(k), h);
+      const eig = (proKind.get(k) || []).sort((a, b) => String(b.bestaetigt_am || '').localeCompare(String(a.bestaetigt_am || '')));
+      for (const b of E.bereiche) {
+        if (!b.getestet) continue;
+        const o = out[b.key]; o.getestet++;
+        const best = eig.find(s => s.bereich === b.bereich && (s.begruendung || []).some(x => x.test_id != null && String(x.test_id) === String(b.basis.test_id)));
+        const st = best ? best.bestaetigt : b.stufe;
+        o.stufen[st]++; if (best) o.bestaetigt[st]++;
+      }
+    }
+    return out;
+  }
+
+  const Empfehlung = { erstelle, zaehle, RICHTUNG, ZIEL, HINWEIS, befundText };
   root.Empfehlung = Empfehlung;
   if (typeof module !== 'undefined') module.exports = Empfehlung;
 })(typeof window !== 'undefined' ? window : globalThis);

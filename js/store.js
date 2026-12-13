@@ -232,6 +232,8 @@
       const row = { kind: r.kind, bereich: r.bereich, vorgeschlagen: r.vorgeschlagen, bestaetigt: r.bestaetigt,
         begruendung: r.begruendung || [], regelversion: r.regelversion, datum: jetzt.slice(0, 10) };
       if (!online) {
+        if (r.bestaetigt === 3 && !root.Fall.basisStufe3((mem.fallbesprechungen || []).filter(f => f.kind === r.kind), r.bereich, jetzt.slice(0, 10)))
+          throw new Error('Förderstufe 3 erst nach dokumentierter Fallbesprechung für diesen Bereich.');
         mem.foerderstufen = mem.foerderstufen || [];
         mem.foerderstufen.push(Object.assign({ id: 'lokal-' + Date.now(), bestaetigt_am: jetzt, bestaetigt_von: 'lokal' }, row));
         lsSave(); return;
@@ -240,6 +242,7 @@
       const { error } = await this._mitRegelversion(() => sb.from('foerderstufe').insert(Object.assign({}, row, { bestaetigt_von: data.session.user.id, bestaetigt_am: jetzt })), row.regelversion);
       if (error) {
         if (/foerderstufe/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Förderstufen gibt es in der Datenbank erst nach Migration 0002.');
+        if (/Fallbesprechung/.test(error.message)) throw new Error(error.message);
         throw error;
       }
     },
@@ -325,6 +328,38 @@
       if (!online) { mem.foerderplaene = (mem.foerderplaene || []).filter(x => x.id !== id); lsSave(); return; }
       const { error } = await sb.from('foerderplan').delete().eq('id', id);
       if (error) throw error;
+    },
+
+    /* ---------- Fallbesprechung (B-45) und Zählung je Förderstufe (B-44) ---------- */
+    /** Fallbesprechungen eines Kindes, neueste zuerst. null = Tabelle fehlt. Ohne Migration 0004 fehlt das Feld bereiche. */
+    async fallbesprechungen(kennung) {
+      const neu = (a, b) => String(b.datum).localeCompare(String(a.datum));
+      if (!online) return JSON.parse(JSON.stringify((mem.fallbesprechungen || []).filter(f => f.kind === kennung))).sort(neu);
+      const { data, error } = await sb.from('fallbesprechung').select('*').eq('kind', kennung);
+      if (error) { if (fehlt(error)) return null; throw error; }
+      return data.map(f => Object.assign({ bereiche: [] }, f)).sort(neu);
+    },
+    async speichereFallbesprechung(f) {
+      const fe = root.Fall.pruefe(f, new Date().toLocaleDateString('sv-SE'));
+      if (fe.length) throw new Error(fe.join(' '));
+      const row = { kind: f.kind, datum: f.datum, beteiligte: f.beteiligte, beschluss: f.beschluss.trim(),
+        naechster_termin: f.naechster_termin || null, bereiche: f.bereiche || [] };
+      if (!online) {
+        mem.fallbesprechungen = (mem.fallbesprechungen || []).concat([Object.assign({ id: 'lokal-' + Date.now(), erstellt_von: 'lokal' }, row)]);
+        lsSave(); return;
+      }
+      const { error } = await sb.from('fallbesprechung').insert(row);
+      if (error) {
+        if (/bereiche/.test(error.message) && /column|find/i.test(error.message)) throw new Error('Für Fallbesprechungen fehlt in der Datenbank Migration 0004.');
+        if (error.code === '23514') throw new Error('Die Datenbank lehnt die Fallbesprechung ab: mindestens zwei Rollen, Beschluss ab 10 Zeichen, keine Namen, Folgetermin nach dem Datum.');
+        throw error;
+      }
+    },
+    /** Alle sichtbaren Förderstufen (für Zählungen). null = Tabelle fehlt. */
+    async alleFoerderstufen() {
+      if (!online) return JSON.parse(JSON.stringify(mem.foerderstufen || []));
+      try { return await alleZeilen('foerderstufe', 'kind,bereich,vorgeschlagen,bestaetigt,bestaetigt_am,begruendung', 'bestaetigt_am'); }
+      catch (e) { if (fehlt(e)) return null; throw e; }
     },
 
     /* ---------- lokal: Sicherung ---------- */

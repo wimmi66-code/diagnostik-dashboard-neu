@@ -527,6 +527,31 @@
   }
 
   /* ================= Förderliste ================= */
+  /* ---------- Anzahl Kinder je Förderstufe (B-44) ---------- */
+  let stufenCache = null;
+  /** kennungen: Kinder; bis: optionaler Filter für Tests (Stichtag). Liefert Empfehlung.zaehle(...) oder null ohne Daten. */
+  async function stufenZahl(kennungen, bis) {
+    if (!window.Empfehlung || !kennungen.length) return null;
+    if (stufenCache === null) {
+      try { stufenCache = (await S.alleFoerderstufen()) || []; }
+      catch (e) { meldung('Förderstufen für die Zählung nicht geladen: ' + e.message, true); stufenCache = []; }
+    }
+    const proKind = new Map();
+    for (const t of state.tests) {
+      if (bis && !bis(t)) continue;
+      for (const k of new Set(t.ergebnisse.map(e => e.kennung))) { if (!proKind.has(k)) proKind.set(k, []); proKind.get(k).push(t); }
+    }
+    const h = { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) };
+    return window.Empfehlung.zaehle(kennungen, (k) => proKind.get(k) || [], h, stufenCache);
+  }
+  /** Tabelle Bereich x Stufe 0–3; in Klammern: davon bestätigt */
+  function stufenTabelle(Z) {
+    const bk = ['lesen', 'rs', 'mathe'];
+    return `<div class="table-wrap"><table class="small"><thead><tr><th>Bereich</th><th class="r">getestet</th>${[0, 1, 2, 3].map(n => `<th class="r">Stufe ${n}</th>`).join('')}</tr></thead>
+      <tbody>${bk.map(k => { const z = Z[k]; return `<tr><td>${esc(z.bereich)}</td><td class="r num">${z.getestet}</td>${[0, 1, 2, 3].map(n =>
+        `<td class="r num">${z.stufen[n]}${z.bestaetigt[n] ? ` <span class="muted">(${z.bestaetigt[n]})</span>` : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  }
+
   function renderFoerder() {
     const el = $('#view-foerder'); const tests = gefiltert();
     el.innerHTML = `
@@ -538,6 +563,7 @@
         <button class="btn" id="fl-csv">CSV exportieren</button>
       </div>
       <div id="fl-empf"></div>
+      <div class="card" id="fl-stufen"><div class="card-head"><h2>Kinder je Förderstufe</h2></div><p class="muted small">Wird berechnet …</p></div>
       <div class="card"><div class="card-head"><h2>Förderliste</h2><span class="muted small">Kinder mit mindestens einem Bereich unter T 40 (≈ Prozentrang 16) · Zeile antippen: Kinderprofil</span></div><div id="fl-table"></div>
         ${tests.some(t => UMR[hauptskala(t)]) ? `<p class="muted small" style="margin:10px 0 0">† Umgerechnet: Für STOLLE (Prozentrang) und SLS (Lesequotient) wurden die Ergebnisse in T-Werte umgerechnet, damit sie mit HSP und LRP vergleichbar sind. T 40 entspricht etwa PR 16 bzw. LQ 85. Die Einstufung laut Testvorlage (Risikogruppe STOLLE ${esc(window.Regeln.text('STOLLE-PR'))}, SLS ${esc(window.Regeln.text('SLS-LQ'))}) zeigen die Klassenansicht und der Jahrgangsspiegel.</p>` : ''}</div>`;
     const q = (state.flQ || '').trim().toLowerCase();
@@ -565,6 +591,14 @@
     $('#fl-table').onclick = (ev) => { const p = ev.target.closest('button[data-profil]'); if (p) { oeffneProfil(p.dataset.profil); return; }
       const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung().then(() => $('#fl-empf') && $('#fl-empf').scrollIntoView({ behavior: 'smooth' })); };
     zeigeEmpfehlung();
+    const alleK = [...new Set(tests.flatMap(t => kennungen(t)))];
+    stufenZahl(alleK).then(Z => {
+      const box = $('#fl-stufen'); if (!box) return;
+      if (!Z) { box.innerHTML = '<div class="card-head"><h2>Kinder je Förderstufe</h2></div><p class="muted small">Keine Kinder im Filter.</p>'; return; }
+      box.innerHTML = `<div class="card-head"><h2>Kinder je Förderstufe</h2><span class="muted small">${alleK.length} Kinder im Filter oben · je Bereich der letzte Test des Kindes</span></div>
+        ${stufenTabelle(Z)}
+        <p class="muted small" style="margin:8px 0 0">Bestätigte Stufe der Lehrkraft, sonst Vorschlag aus Testergebnissen. In Klammern: davon bestätigt. Stufe 3 nur nach Fallbesprechung. Keine Diagnose.</p>`;
+    });
     const qi = $('#fl-q');
     qi.oninput = e => { state.flQ = e.target.value; const pos = e.target.selectionStart; renderFoerder(); const n = $('#fl-q'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#fl-mode').onchange = e => { state.flMode = e.target.value; renderFoerder(); };
@@ -668,7 +702,7 @@
       </div>
       ${E.bereiche.map(b => kpBereich(b, k, eigen)).join('')}
       <div class="card" id="kp-plan"><div class="card-head"><h2>Förderplan</h2></div><p class="muted small">Förderplan wird geladen …</p></div>
-      <div class="card"><div class="card-head"><h2>Fallbesprechung</h2></div><p class="muted small">Fallbesprechungen (Stufe 3) kommen mit B-45 (Iteration S7).</p></div>`;
+      <div class="card" id="kp-fall"><div class="card-head"><h2>Fallbesprechung</h2></div><p class="muted small">Fallbesprechungen werden geladen …</p></div>`;
 
     for (const b of E.bereiche.filter(x => x.getestet)) {
       const box = $(`#kp-chart-${b.key}`);
@@ -682,40 +716,94 @@
     $('#kp-druck').onclick = () => { $$('#view-kind details').forEach(d => d.open = true); window.print(); };
 
     // Förderstufen laden (asynchron) und Bestätigung anbieten
-    let stufen;
+    let stufen, faelle;
     try { stufen = await S.foerderstufen(k); } catch (e) { stufen = null; meldung('Förderstufen konnten nicht geladen werden: ' + e.message, true); }
+    try { faelle = await S.fallbesprechungen(k); } catch (e) { faelle = null; meldung('Fallbesprechungen konnten nicht geladen werden: ' + e.message, true); }
     if (lauf !== kindLauf) return;
     kpPlan(k, E, eigen, h, lauf);
+    kpFall(k, E, faelle);
+    const heute = heuteIso();
     if (stufen === null) $('#kp-stufen-hinweis').innerHTML = '<p class="muted small">Die Datenbank meldet keine Tabelle für Förderstufen. Ist Migration 0002 eingespielt, hilft im Supabase SQL Editor: <code>notify pgrst, \'reload schema\';</code></p>';
     for (const b of E.bereiche.filter(x => x.getestet)) {
       const box = $(`#kp-stufe-${b.key}`);
       const eintr = (stufen || []).filter(s => s.bereich === BEREICH_DB[b.key]);
       const akt = eintr[0];
       const darf = stufen !== null && !(S.online && state.session && state.session.rolle === 'fachkonferenz');
+      const fall3 = window.Fall.basisStufe3(faelle, BEREICH_DB[b.key], heute);
       box.innerHTML = `
         <p style="margin:0 0 4px"><b>Vorschlag: Stufe ${b.stufe}</b> · ${esc(b.stufeName)}</p>
         <ul class="small" style="margin:0 0 8px">${b.gruende.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
         <p class="small" style="margin:0 0 8px">${akt ? `<b>Bestätigt: Stufe ${akt.bestaetigt}</b> am ${datum((akt.bestaetigt_am || '').slice(0, 10))}${akt.bestaetigt !== akt.vorgeschlagen ? ` (Vorschlag war ${akt.vorgeschlagen})` : ''}${kpGrund(akt) ? ' · ' + esc(kpGrund(akt)) : ''}` : '<span class="muted">Noch keine Stufe bestätigt.</span>'}</p>
         ${darf ? `<div class="row kp-form">
-          <select data-sel="${b.key}" style="flex:none;width:auto" aria-label="Förderstufe ${esc(b.bereich)}">${[0, 1, 2].map(n => `<option value="${n}" ${n === (akt ? akt.bestaetigt : b.stufe) ? 'selected' : ''}>Stufe ${n}</option>`).join('')}<option disabled>Stufe 3 (Fallbesprechung)</option></select>
+          <select data-sel="${b.key}" style="flex:none;width:auto" aria-label="Förderstufe ${esc(b.bereich)}">${[0, 1, 2].map(n => `<option value="${n}" ${n === (akt ? akt.bestaetigt : b.stufe) ? 'selected' : ''}>Stufe ${n}</option>`).join('')}<option value="3" ${fall3 ? '' : 'disabled'} ${fall3 && akt && akt.bestaetigt === 3 ? 'selected' : ''}>Stufe 3 (Fallbesprechung)</option></select>
           <input type="text" data-grund="${b.key}" maxlength="300" placeholder="Begründung (Pflicht bei Abweichung)" style="flex:1 1 220px;min-width:0">
-          <button class="btn primary" data-ok="${b.key}">Bestätigen</button></div>` : ''}
+          <button class="btn primary" data-ok="${b.key}">Bestätigen</button></div>
+          <p class="muted small kp-form" style="margin:4px 0 0">${fall3 ? `Stufe 3 möglich: Fallbesprechung vom ${datum(fall3.datum)}.` : 'Stufe 3 erst nach einer Fallbesprechung für diesen Bereich (unten, höchstens ' + window.Fall.TAGE + ' Tage alt).'}</p>` : ''}
         ${eintr.length > 1 ? `<details class="small" style="margin-top:6px"><summary>Frühere Einträge (${eintr.length - 1})</summary><ul>${eintr.slice(1).map(s => `<li>${datum((s.bestaetigt_am || '').slice(0, 10))}: Stufe ${s.bestaetigt} (Vorschlag ${s.vorgeschlagen})${kpGrund(s) ? ' · ' + esc(kpGrund(s)) : ''}</li>`).join('')}</ul></details>` : ''}`;
       const ok = box.querySelector(`[data-ok="${b.key}"]`);
       if (ok) ok.onclick = async () => {
-        const st = +box.querySelector(`[data-sel="${b.key}"]`).value, grund = box.querySelector(`[data-grund="${b.key}"]`).value.trim();
+        const st = +box.querySelector(`[data-sel="${b.key}"]`).value;
+        let grund = box.querySelector(`[data-grund="${b.key}"]`).value.trim();
+        if (st === 3 && !fall3) { meldung('Stufe 3 erst nach dokumentierter Fallbesprechung für diesen Bereich.', true); return; }
+        if (st === 3 && !grund) grund = `Beschluss der Fallbesprechung vom ${datum(fall3.datum)}`;
         if (st !== b.stufe && !grund) { meldung('Bitte begründen, warum die Stufe vom Vorschlag abweicht.', true); return; }
         const begruendung = b.gruende.map(g => ({ art: 'regel', text: g })).concat(
+          [{ art: 'basis', test_id: b.basis.test_id, text: b.basis.test }],
           b.basis.ergebnisse.map(e => ({ art: 'befund', ergebnis_id: e.id, test_id: b.basis.test_id, skala: e.skala, text: e.befund })),
+          st === 3 ? [{ art: 'fallbesprechung', id: fall3.id, datum: fall3.datum }] : [],
           grund ? [{ art: 'lehrkraft', text: grund }] : []);
         ok.disabled = true;
         try {
           await S.speichereFoerderstufe({ kind: k, bereich: BEREICH_DB[b.key], vorgeschlagen: b.stufe, bestaetigt: st, begruendung, regelversion: window.Regeln.version() });
-          meldung(`${b.bereich}: Stufe ${st} für ${k} gespeichert.`); renderKind();
+          stufenCache = null; meldung(`${b.bereich}: Stufe ${st} für ${k} gespeichert.`); renderKind();
         } catch (e) { meldung(e.message, true); ok.disabled = false; }
       };
     }
   }
+  /* ---------- Fallbesprechung im Kinderprofil (B-45): nur Rollen, keine Namen ---------- */
+  function kpFall(k, E, faelle) {
+    const box = $('#kp-fall'); if (!box) return;
+    const F = window.Fall, heute = heuteIso();
+    const kopf = '<div class="card-head"><h2>Fallbesprechung</h2><span class="muted small">Rollen statt Namen · Voraussetzung für Förderstufe 3</span></div>';
+    if (faelle === null) { box.innerHTML = kopf + '<p class="muted small">Die Datenbank meldet keine Tabelle für Fallbesprechungen (Migration 0002 fehlt).</p>'; return; }
+    const darf = !(S.online && state.session && state.session.rolle === 'fachkonferenz');
+    const getestet = E.bereiche.filter(b => b.getestet).map(b => b.bereich);
+    const liste = faelle.length ? `<ol class="small fp-liste" style="margin:0 0 8px">${faelle.map(f => `<li style="margin-bottom:6px"><b>${datum(f.datum)}</b> · ${(f.beteiligte || []).map(r => esc(F.rolle(r))).join(', ')}
+        ${(f.bereiche || []).length ? `<br><b>Stufe 3 beschlossen:</b> ${(f.bereiche || []).map(esc).join(', ')}` : ''}
+        <br>${esc(f.beschluss)}${f.naechster_termin ? `<br><span class="muted">Nächster Termin: ${datum(f.naechster_termin)}</span>` : ''}</li>`).join('')}</ol>`
+      : '<p class="muted small">Noch keine Fallbesprechung dokumentiert.</p>';
+    const kreuz = (attr, wert, text, aus) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" ${attr}="${esc(wert)}" ${aus ? 'disabled' : ''}> ${esc(text)}</label>`;
+    box.innerHTML = kopf + liste + (darf ? `
+      <details class="kp-form" id="fb-form"><summary class="small"><b>Neue Fallbesprechung dokumentieren</b></summary>
+        <div class="msg small" style="margin:8px 0">Bitte keine Namen eintragen, nur Rollen. Beteiligt sein sollten mindestens Klassenleitung, Fachlehrkraft und Schulleitung (docs/13).</div>
+        <div class="filters" style="margin:0 0 8px">
+          <div class="field"><label for="fb-datum">Datum</label><input type="date" id="fb-datum" value="${heute}" max="${heute}"></div>
+          <div class="field"><label for="fb-termin">Nächster Termin</label><input type="date" id="fb-termin" min="${heute}"></div>
+        </div>
+        <fieldset class="small" style="border:0;padding:0;margin:0 0 8px"><legend><b>Beteiligte Rollen</b> (mindestens zwei)</legend>
+          <div class="row">${F.ROLLEN.map(([v, l]) => kreuz('data-fb-rolle', v, l, false)).join('')}</div></fieldset>
+        <fieldset class="small" style="border:0;padding:0;margin:0 0 8px"><legend><b>Stufe 3 beschlossen für</b> (leer lassen, wenn keine Stufe 3)</legend>
+          <div class="row">${F.BEREICHE.map(x => kreuz('data-fb-bereich', x, x, !getestet.includes(x))).join('')}</div></fieldset>
+        <div class="field" style="margin-bottom:8px"><label for="fb-beschluss">Beschluss</label>
+          <textarea id="fb-beschluss" rows="4" maxlength="2000" placeholder="z. B. Einzelförderung Lesen 4 × pro Woche, Elterngespräch, Beratungsstelle anfragen" style="width:100%;font:inherit"></textarea></div>
+        <button class="btn primary" id="fb-save">Fallbesprechung speichern</button>
+      </details>` : '');
+    const sv = $('#fb-save'); if (!sv) return;
+    sv.onclick = async () => {
+      const f = { kind: k, datum: $('#fb-datum').value, naechster_termin: $('#fb-termin').value || null, beschluss: $('#fb-beschluss').value,
+        beteiligte: [...box.querySelectorAll('[data-fb-rolle]')].filter(c => c.checked).map(c => c.dataset.fbRolle),
+        bereiche: [...box.querySelectorAll('[data-fb-bereich]')].filter(c => c.checked).map(c => c.dataset.fbBereich) };
+      const fe = F.pruefe(f, heuteIso());
+      if (fe.length) { meldung(fe.join(' '), true); return; }
+      sv.disabled = true;
+      try {
+        await S.speichereFallbesprechung(f);
+        meldung(`Fallbesprechung für ${k} gespeichert.` + (f.bereiche.length ? ' Stufe 3 kann jetzt oben im Bereich bestätigt werden.' : ''));
+        renderKind();
+      } catch (e) { meldung(e.message, true); sv.disabled = false; }
+    };
+  }
+
   /* ---------- Förderplan im Kinderprofil (B-25 Vorschlag, B-26 Bearbeiten und Freigeben) ---------- */
   const heuteIso = () => new Date().toLocaleDateString('sv-SE');
   function kpBefundText(b, eigen, h) {
@@ -1145,7 +1233,7 @@
     const t = $('#toast'); t.textContent = text; t.className = 'msg ' + (fehler ? 'err' : 'ok'); t.style.display = 'block';
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 4000);
   }
-  const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f) };
+  const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f), stufenZahl, stufenTabelle };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
   const RENDER = { analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin };
   function zeige(view) {
