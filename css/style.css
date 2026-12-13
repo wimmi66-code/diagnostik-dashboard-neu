@@ -199,10 +199,14 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   th, td { padding: 6px 8px; }
 }
 .nur-druck { display: none; }
+tr.kp-haupt td { font-weight: 600; }
+.kp-bereich .legend { margin-top: 6px; }
 @media print {
   .topbar, .filters, .btn, #tooltip { display: none !important; }
   .nur-druck { display: block; }
   body.druck-empfehlung #view-foerder > :not(#fl-empf) { display: none !important; }
+  .kp-kopf, .kp-form { display: none !important; }
+  .card { break-inside: avoid; }
   .view { display: none !important; } .view.active { display: block !important; }
   body { background: #fff; }
 }

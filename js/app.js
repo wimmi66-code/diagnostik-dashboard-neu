@@ -91,7 +91,7 @@
 
   /* ================= Zustand ================= */
   const state = { tests: [], session: null, filter: { schuljahr: '', fach: '' }, view: 'overview',
-    klasseTest: null, klasseWert: 'tw', stufe: { stufe: null, version: null, skala: null }, jg: { jahrgang: null } };
+    klasseTest: null, klasseWert: 'tw', kind: { kennung: null, klasse: null, teile: false }, stufe: { stufe: null, version: null, skala: null }, jg: { jahrgang: null } };
 
   const gefiltert = () => state.tests.filter(t =>
     (!state.filter.schuljahr || t.schuljahr === state.filter.schuljahr) && (!state.filter.fach || t.fach === state.filter.fach)).sort(sortTests);
@@ -183,6 +183,39 @@
         s += `<circle class="hit" cx="${p[0]}" cy="${p[1]}" r="14" data-tip="${esc(se.name)}<br>${esc(p[2].tip)}" />`;
       });
     });
+    return s + '</svg>';
+  }
+
+  /** Verlauf eines Kindes in einem Bereich (B-12): Zeitachse nach Testdatum, T-Werte 20–80.
+      series: [{ name, color, haupt, punkte: [{ datum, t, tip, umgerechnet }] }] */
+  function verlaufChart(series, cw) {
+    const w = Math.max(300, Math.round(cw || 560)), h = 240, l = 40, r = 20, t = 14, b = 34, lo = 20, hi = 80;
+    const ms = (d) => new Date(d + 'T00:00:00').getTime();
+    const daten = [...new Set(series.flatMap(s => s.punkte.map(p => p.datum)))].sort();
+    if (!daten.length) return '<p class="muted small">Keine T-Werte vorhanden.</p>';
+    const d0 = ms(daten[0]), d1 = ms(daten[daten.length - 1]), span = Math.max(d1 - d0, 1);
+    const pad = 28;
+    const X = (d) => daten.length === 1 ? (l + w - r) / 2 : l + pad + (ms(d) - d0) / span * (w - l - r - 2 * pad);
+    const Y = (v) => t + (hi - Math.min(Math.max(v, lo), hi)) / (hi - lo) * (h - t - b);
+    let s = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Verlauf T-Werte">`;
+    s += `<rect class="normband" x="${l}" y="${Y(60)}" width="${w - l - r}" height="${Y(40) - Y(60)}" />`;
+    s += '<g class="grid">';
+    for (let v = lo; v <= hi; v += 10) s += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" /><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    s += '</g>';
+    s += `<line x1="${l}" x2="${w - r}" y1="${Y(40)}" y2="${Y(40)}" stroke="var(--b-du)" stroke-dasharray="4 3" opacity="0.7" />`;
+    let letztesX = -99;
+    daten.forEach(d => { const x = X(d); if (x - letztesX < 40) return; letztesX = x;
+      s += `<text x="${x}" y="${h - b + 16}" text-anchor="middle">${d.slice(8, 10)}.${d.slice(5, 7)}.</text><text x="${x}" y="${h - b + 29}" text-anchor="middle">${d.slice(0, 4)}</text>`; });
+    for (const se of series.filter(x => !x.haupt).concat(series.filter(x => x.haupt))) {
+      const pts = se.punkte.slice().sort((a, b) => a.datum.localeCompare(b.datum)).map(p => [X(p.datum), Y(p.t), p]);
+      const sw = se.haupt ? 2.5 : 1.5, op = se.haupt ? 1 : 0.75;
+      if (pts.length > 1) s += `<polyline fill="none" stroke="${se.color}" stroke-width="${sw}" opacity="${op}" ${se.haupt ? '' : 'stroke-dasharray="5 3"'} points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" />`;
+      pts.forEach(p => {
+        s += p[2].umgerechnet ? `<circle cx="${p[0]}" cy="${p[1]}" r="${se.haupt ? 5 : 4}" fill="var(--surface)" stroke="${se.color}" stroke-width="2" />`
+          : `<circle cx="${p[0]}" cy="${p[1]}" r="${se.haupt ? 5 : 4}" fill="${se.color}" stroke="var(--surface)" stroke-width="2" opacity="${op}" />`;
+        s += `<circle class="hit" cx="${p[0]}" cy="${p[1]}" r="12" data-tip="${esc(se.name)}<br>${p[2].tip}" />`;
+      });
+    }
     return s + '</svg>';
   }
 
@@ -319,7 +352,7 @@
       ${umrechnungsHinweis(t)}
       ${leseVerlauf(t)}
       <div class="card">
-        <div class="card-head"><h2>Einzelergebnisse</h2><span class="muted small">Spaltenkopf sortiert · * = Hinweis (hochgerechnet, Grenzwert oder nicht auswertbar)</span></div>
+        <div class="card-head"><h2>Einzelergebnisse</h2><span class="muted small">Spaltenkopf sortiert · Zeile antippen: Kinderprofil · * = Hinweis (hochgerechnet, Grenzwert oder nicht auswertbar)</span></div>
         <div id="k-matrix"></div>
       </div>`;
     const kp = $('#k-profil');
@@ -345,7 +378,7 @@
       ...sks.map(sk => ({ key: sk, label: esc(sk), r: true, html: r => wertZelle(r.werte[sk], w),
         sort: r => { const e = r.werte[sk]; if (!e) return null; return w === 'tw' ? tWert(e) : w === 'ks' ? e.ks : e[w]; } })),
       { key: 'anzFoerder', label: 'Bereiche < T40', r: true, html: r => r.anzFoerder ? `<b>${r.anzFoerder}</b>` : '0' }
-    ], rows, { sortKey: hauptskala(t), dir: 1 });
+    ], rows, { sortKey: hauptskala(t), dir: 1, onRow: r => oeffneProfil(r.kennung) });
 
     $('#k-test').onchange = (e) => { state.klasseTest = +e.target.value || e.target.value; renderKlasse(); };
     $('#k-wert').onchange = (e) => { state.klasseWert = e.target.value; renderKlasse(); };
@@ -527,9 +560,10 @@
       { key: 'minT', label: 'niedrigster T', r: true, html: r => fmt(r.minT) },
       { key: 'anz', label: 'Bereiche < T40', r: true },
       { key: 'b', label: 'Betroffene Bereiche', sortable: false, html: r => r.schwach.map(e => `<span class="cell" style="margin-right:8px">${wertZelle(e)} <span class="muted small">${esc(e.skala)}${UMR[e.skala] ? ' †' : ''}</span></span>`).join('') },
-      { key: 'e', label: '', sortable: false, html: r => `<button class="btn small" data-empf="${esc(r.kennung)}">Empfehlung</button>` }
+      { key: 'e', label: '', sortable: false, html: r => `<span class="row" style="flex-wrap:nowrap"><button class="btn small" data-empf="${esc(r.kennung)}">Empfehlung</button><button class="btn small" data-profil="${esc(r.kennung)}">Profil</button></span>` }
     ], rows, { sortKey: 'minT', dir: 1, onRow: r => { state.klasseTest = r.t.id; zeige('klasse'); } });
-    $('#fl-table').onclick = (ev) => { const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung(); $('#fl-empf').scrollIntoView({ behavior: 'smooth' }); };
+    $('#fl-table').onclick = (ev) => { const p = ev.target.closest('button[data-profil]'); if (p) { oeffneProfil(p.dataset.profil); return; }
+      const b = ev.target.closest('button[data-empf]'); if (!b) return; state.flEmpf = b.dataset.empf; zeigeEmpfehlung().then(() => $('#fl-empf') && $('#fl-empf').scrollIntoView({ behavior: 'smooth' })); };
     zeigeEmpfehlung();
     const qi = $('#fl-q');
     qi.oninput = e => { state.flQ = e.target.value; const pos = e.target.selectionStart; renderFoerder(); const n = $('#fl-q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -542,10 +576,13 @@
   }
 
   /* Individuelle Förderempfehlung (B-49): regelbasiert, mit Befundbezug, Entwurf für die Lehrkraft */
-  function zeigeEmpfehlung() {
+  let empfLauf = 0;
+  async function zeigeEmpfehlung() {
     const box = $('#fl-empf'); if (!box) return;
     if (!state.flEmpf || !window.Empfehlung) { box.innerHTML = ''; return; }
-    const E = window.Empfehlung.erstelle(state.flEmpf, state.tests, { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) });
+    const lauf = ++empfLauf, tests = await testsFuerKind(state.flEmpf);
+    if (lauf !== empfLauf || !$('#fl-empf')) return;
+    const E = window.Empfehlung.erstelle(state.flEmpf, tests, { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) });
     const punkt = (r) => r ? '<i class="dot du" title="Risikobefund"></i>' : '';
     box.innerHTML = `<div class="card empfehlung">
       <div class="card-head"><h2>Förderempfehlung (Entwurf) · Kennung ${esc(E.kennung)}</h2>
@@ -561,14 +598,166 @@
         ${b.stufe > 0 ? `<p class="small" style="margin:4px 0"><b>Rahmen:</b> ${esc(b.rahmen.gruppe)} · ${esc(b.rahmen.haeufigkeit)} · Überprüfung: ${esc(b.rahmen.ueberpruefung)}</p>` : ''}`).join('')}
       <p class="muted small" style="margin-top:12px">${esc(E.stufe3Hinweis)}</p>
       <p class="small" style="margin-top:12px">Geprüft und angepasst durch die Lehrkraft am __________ · Kürzel ______</p>
-      <div class="row"><button class="btn" id="empf-druck">Drucken</button><button class="btn" id="empf-zu">Schließen</button></div>
+      <div class="row"><button class="btn" id="empf-druck">Drucken</button><button class="btn" id="empf-profil">Kinderprofil</button><button class="btn" id="empf-zu">Schließen</button></div>
     </div>`;
     $('#empf-zu').onclick = () => { state.flEmpf = null; zeigeEmpfehlung(); };
+    $('#empf-profil').onclick = () => oeffneProfil(E.kennung);
     $('#empf-druck').onclick = () => {
       document.body.classList.add('druck-empfehlung');
       window.addEventListener('afterprint', () => document.body.classList.remove('druck-empfehlung'), { once: true });
       window.print();
     };
+  }
+
+  /* ================= Kinderprofil (B-43) mit Verlauf (B-12) ================= */
+  /** Tests eines Kindes: geladene Tests plus frühere Klassen aus befund_v (online, E-03). */
+  async function testsFuerKind(k) {
+    const eigen = state.tests.filter(t => t.ergebnisse.some(e => e.kennung === k));
+    let extra = [];
+    try { extra = await S.befundeKind(k); } catch (e) { meldung('Verlauf aus früheren Klassen nicht geladen: ' + e.message, true); }
+    const ids = new Set(eigen.map(t => t.id));
+    return eigen.concat(extra.filter(t => !ids.has(t.id)));
+  }
+  function oeffneProfil(k) { state.kind.kennung = k; state.kind.klasse = null; zeige('kind'); }
+  const BEREICH_DB = { lesen: 'Lesen', rs: 'Rechtschreibung', mathe: 'Mathematik' };
+  const STUFE_NAME = ['Regelunterricht', 'Differenzierung im Klassenunterricht', 'Zusätzliche Förderung in der Kleingruppe', 'Intensive Förderung und Fallbesprechung'];
+  let kindLauf = 0;
+  async function renderKind() {
+    const el = $('#view-kind'); const lauf = ++kindLauf;
+    if (!state.tests.length) { el.innerHTML = leer('Noch keine Testergebnisse vorhanden.'); return; }
+    // Klassen (Schuljahr · Klasse) mit ihren Kindern, neueste zuerst
+    const klassen = new Map();
+    for (const t of state.tests) {
+      const key = t.schuljahr + '|' + t.klasse;
+      if (!klassen.has(key)) klassen.set(key, new Set());
+      t.ergebnisse.forEach(e => klassen.get(key).add(e.kennung));
+    }
+    const kl = [...klassen.keys()].sort((a, b) => b.localeCompare(a, 'de', { numeric: true }));
+    const ks = state.kind;
+    if (ks.kennung && !ks.klasse) {   // jüngste Klasse des Kindes
+      ks.klasse = kl.find(x => klassen.get(x).has(ks.kennung)) || null;
+      if (!ks.klasse) ks.kennung = null;
+    }
+    if (!ks.klasse) ks.klasse = kl[0];
+    const kinder = [...klassen.get(ks.klasse)].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    if (!ks.kennung || !kinder.includes(ks.kennung)) ks.kennung = kinder[0];
+    const k = ks.kennung, pos = kinder.indexOf(k);
+    const h = { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) };
+    if (!el.innerHTML.trim()) el.innerHTML = '<p class="muted">Kinderprofil wird geladen …</p>';
+    const eigen = await testsFuerKind(k);
+    if (lauf !== kindLauf) return;
+    const E = window.Empfehlung.erstelle(k, eigen, h);
+    const [sj, kla] = ks.klasse.split('|');
+
+    el.innerHTML = `
+      <div class="card kp-kopf">
+        <div class="filters" style="margin:0">
+          <div class="field"><label for="kp-klasse">Klasse</label><select id="kp-klasse">${kl.map(x => { const [a, b] = x.split('|'); return `<option value="${esc(x)}" ${x === ks.klasse ? 'selected' : ''}>${esc(b)} · ${esc(a)}</option>`; }).join('')}</select></div>
+          <div class="field"><label for="kp-kind">Kennung</label><select id="kp-kind">${kinder.map(x => `<option ${x === k ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+          <div class="field"><label>&nbsp;</label><div class="row"><button class="btn" id="kp-vor" ${pos <= 0 ? 'disabled' : ''} aria-label="voriges Kind">‹</button><button class="btn" id="kp-nach" ${pos >= kinder.length - 1 ? 'disabled' : ''} aria-label="nächstes Kind">›</button></div></div>
+          <div class="field"><label>&nbsp;</label><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kp-teile" ${ks.teile ? 'checked' : ''}> Teilbereiche im Diagramm</label></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" id="kp-druck">Drucken</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Kinderprofil · Kennung ${esc(k)}</h2>
+          <span class="muted small">jetzt ${esc(E.klasse || kla)} · ${esc(E.schuljahr || sj)} · ${eigen.length} Tests · alle Schuljahre, unabhängig vom Filter oben · ${esc(E.regelversion)}</span></div>
+        <p class="nur-druck small">Name: ______________________________ (nur auf dem Ausdruck eintragen)</p>
+        <div class="msg small">Vorschlag aus Testergebnissen, keine Diagnose. Entscheidung durch die Lehrkraft bzw. Schulleitung.</div>
+        <div id="kp-stufen-hinweis"></div>
+      </div>
+      ${E.bereiche.map(b => kpBereich(b, k, eigen)).join('')}
+      <div class="card">
+        <div class="card-head"><h2>Förderplan und Fallbesprechung</h2></div>
+        <p class="muted small">Förderpläne kommen mit B-25 (Iteration S6), Fallbesprechungen mit B-45 (S7). Bis dahin dient die Förderempfehlung in der Förderliste als Entwurf.</p>
+      </div>`;
+
+    for (const b of E.bereiche.filter(x => x.getestet)) {
+      const box = $(`#kp-chart-${b.key}`);
+      box.innerHTML = verlaufChart(kpSerien(b.key, k, eigen), box.clientWidth);
+    }
+    $('#kp-klasse').onchange = e => { ks.klasse = e.target.value; ks.kennung = null; renderKind(); };
+    $('#kp-kind').onchange = e => { ks.kennung = e.target.value; renderKind(); };
+    $('#kp-vor').onclick = () => { ks.kennung = kinder[pos - 1]; renderKind(); };
+    $('#kp-nach').onclick = () => { ks.kennung = kinder[pos + 1]; renderKind(); };
+    $('#kp-teile').onchange = e => { ks.teile = e.target.checked; renderKind(); };
+    $('#kp-druck').onclick = () => { $$('#view-kind details').forEach(d => d.open = true); window.print(); };
+
+    // Förderstufen laden (asynchron) und Bestätigung anbieten
+    let stufen;
+    try { stufen = await S.foerderstufen(k); } catch (e) { stufen = null; meldung('Förderstufen konnten nicht geladen werden: ' + e.message, true); }
+    if (lauf !== kindLauf) return;
+    if (stufen === null) $('#kp-stufen-hinweis').innerHTML = '<p class="muted small">Bestätigte Förderstufen werden gespeichert, sobald Migration 0002 eingespielt ist.</p>';
+    for (const b of E.bereiche.filter(x => x.getestet)) {
+      const box = $(`#kp-stufe-${b.key}`);
+      const eintr = (stufen || []).filter(s => s.bereich === BEREICH_DB[b.key]);
+      const akt = eintr[0];
+      const darf = stufen !== null && !(S.online && state.session && state.session.rolle === 'fachkonferenz');
+      box.innerHTML = `
+        <p style="margin:0 0 4px"><b>Vorschlag: Stufe ${b.stufe}</b> · ${esc(b.stufeName)}</p>
+        <ul class="small" style="margin:0 0 8px">${b.gruende.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+        <p class="small" style="margin:0 0 8px">${akt ? `<b>Bestätigt: Stufe ${akt.bestaetigt}</b> am ${datum((akt.bestaetigt_am || '').slice(0, 10))}${akt.bestaetigt !== akt.vorgeschlagen ? ` (Vorschlag war ${akt.vorgeschlagen})` : ''}${kpGrund(akt) ? ' · ' + esc(kpGrund(akt)) : ''}` : '<span class="muted">Noch keine Stufe bestätigt.</span>'}</p>
+        ${darf ? `<div class="row kp-form">
+          <select data-sel="${b.key}" style="flex:none;width:auto" aria-label="Förderstufe ${esc(b.bereich)}">${[0, 1, 2].map(n => `<option value="${n}" ${n === (akt ? akt.bestaetigt : b.stufe) ? 'selected' : ''}>Stufe ${n}</option>`).join('')}<option disabled>Stufe 3 (Fallbesprechung)</option></select>
+          <input type="text" data-grund="${b.key}" maxlength="300" placeholder="Begründung (Pflicht bei Abweichung)" style="flex:1 1 220px;min-width:0">
+          <button class="btn primary" data-ok="${b.key}">Bestätigen</button></div>` : ''}
+        ${eintr.length > 1 ? `<details class="small" style="margin-top:6px"><summary>Frühere Einträge (${eintr.length - 1})</summary><ul>${eintr.slice(1).map(s => `<li>${datum((s.bestaetigt_am || '').slice(0, 10))}: Stufe ${s.bestaetigt} (Vorschlag ${s.vorgeschlagen})${kpGrund(s) ? ' · ' + esc(kpGrund(s)) : ''}</li>`).join('')}</ul></details>` : ''}`;
+      const ok = box.querySelector(`[data-ok="${b.key}"]`);
+      if (ok) ok.onclick = async () => {
+        const st = +box.querySelector(`[data-sel="${b.key}"]`).value, grund = box.querySelector(`[data-grund="${b.key}"]`).value.trim();
+        if (st !== b.stufe && !grund) { meldung('Bitte begründen, warum die Stufe vom Vorschlag abweicht.', true); return; }
+        const begruendung = b.gruende.map(g => ({ art: 'regel', text: g })).concat(
+          b.basis.ergebnisse.map(e => ({ art: 'befund', ergebnis_id: e.id, test_id: b.basis.test_id, skala: e.skala, text: e.befund })),
+          grund ? [{ art: 'lehrkraft', text: grund }] : []);
+        ok.disabled = true;
+        try {
+          await S.speichereFoerderstufe({ kind: k, bereich: BEREICH_DB[b.key], vorgeschlagen: b.stufe, bestaetigt: st, begruendung, regelversion: window.Regeln.version() });
+          meldung(`${b.bereich}: Stufe ${st} für ${k} gespeichert.`); renderKind();
+        } catch (e) { meldung(e.message, true); ok.disabled = false; }
+      };
+    }
+  }
+  function kpGrund(s) { const l = (s.begruendung || []).find(x => x.art === 'lehrkraft'); return l ? l.text : ''; }
+  function kpSerien(bk, k, eigen) {
+    const m = new Map();
+    for (const t of eigen.filter(t => window.Spiegel.bereichVon(t) === bk)) {
+      const hs = hauptskala(t);
+      for (const e of t.ergebnisse.filter(e => e.kennung === k)) {
+        const tw = tWert(e); if (tw == null || !t.testdatum) continue;
+        const haupt = e.skala === hs;
+        if (!haupt && !state.kind.teile) continue;
+        const key = t.verfahren + ' ' + (e.skala_name || e.skala);
+        if (!m.has(key)) m.set(key, { name: key, haupt, punkte: [] });
+        const teile = [e.rw != null && t.verfahren === 'SLS' ? 'LQ ' + fmt(e.rw) : null, e.pr != null ? 'PR ' + fmt(e.pr) : null, 'T ' + fmt(tw)].filter(Boolean).join(' · ');
+        m.get(key).punkte.push({ datum: t.testdatum, t: tw, umgerechnet: e.tw == null,
+          tip: `${esc(t.testversion || t.verfahren)}<br>${datum(t.testdatum)} · ${esc(t.klasse)}<br>${teile}${e.tw == null ? '<br>T aus PR umgerechnet' : ''}${e.hinweis ? '<br>' + esc(e.hinweis) : ''}` });
+      }
+    }
+    const arr = [...m.values()].sort((a, b) => (b.haupt - a.haupt) || a.name.localeCompare(b.name, 'de'));
+    arr.forEach((s, i) => s.color = farbe(i));
+    return arr;
+  }
+  function kpBereich(b, k, eigen) {
+    if (!b.getestet) return `<div class="card"><div class="card-head"><h2>${esc(b.bereich)}</h2></div><p class="muted small">Kein Test in diesem Bereich.</p></div>`;
+    const serien = kpSerien(b.key, k, eigen);
+    const tests = eigen.filter(t => window.Spiegel.bereichVon(t) === b.key).sort((x, y) => String(y.testdatum).localeCompare(String(x.testdatum)));
+    const zeilen = tests.flatMap(t => t.ergebnisse.filter(e => e.kennung === k).map(e => `<tr${e.skala === hauptskala(t) ? ' class="kp-haupt"' : ''}>
+      <td>${datum(t.testdatum)}</td><td>${esc(t.testversion || t.verfahren)}</td><td>${esc(t.klasse)}</td><td>${esc(e.skala_name || e.skala)}</td>
+      <td class="r num">${fmt(e.rw)}</td><td class="r num">${fmt(e.pr)}</td><td class="r num">${wertZelle(e)}</td><td class="small muted">${esc(e.hinweis || '')}</td></tr>`)).join('');
+    return `<div class="card kp-bereich">
+      <div class="card-head"><h2>${esc(b.bereich)}</h2><span class="muted small">Vorschlag Förderstufe ${b.stufe}</span></div>
+      <div class="grid two">
+        <div><div id="kp-chart-${b.key}"></div>
+          <div class="legend small">${serien.map(s => `<span><i class="dot" style="background:${s.color}"></i>${esc(s.name)}${s.haupt ? '' : ' (Teilbereich)'}</span>`).join('')}
+          <span><i class="dot" style="background:var(--surface-2)"></i>Normbereich T 40–60</span><span>○ T aus PR umgerechnet</span></div>
+          <p class="muted small" style="margin:4px 0 0">Normierte Werte verschiedener Tests liegen auf derselben T-Skala, beruhen aber auf unterschiedlichen Normen.</p></div>
+        <div id="kp-stufe-${b.key}"><p class="muted small">Förderstufe wird geladen …</p></div>
+      </div>
+      ${b.empfehlungen.length ? `<h3 style="margin:14px 0 4px;font-size:1rem">Förderrichtungen</h3><ol class="small" style="margin:0">${b.empfehlungen.map(e => `<li><b>${esc(e.titel)}:</b> ${esc(e.text)}<br><span class="muted">Grundlage: ${esc(e.befund)}</span></li>`).join('')}</ol>` : ''}
+      <details class="kp-befunde" style="margin-top:12px"><summary>Alle Befunde (${tests.length} Tests)</summary>
+        <div class="table-wrap"><table class="small"><thead><tr><th>Datum</th><th>Test</th><th>Klasse</th><th>Skala</th><th class="r">RW/LQ</th><th class="r">PR</th><th class="r">T</th><th>Hinweis</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      </details>
+    </div>`;
   }
 
   /* ================= Import ================= */
@@ -858,7 +1047,7 @@
   }
   const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f) };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
-  const RENDER = { analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, import: renderImport, admin: renderAdmin };
+  const RENDER = { analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin };
   function zeige(view) {
     state.view = view;
     $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
@@ -871,7 +1060,7 @@
   $$('.tab').forEach(b => b.onclick = () => zeige(b.dataset.view));
   let rzT, rzW = window.innerWidth;
   window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => {
-    if (Math.abs(window.innerWidth - rzW) > 40 && ['klasse', 'stufe', 'jahrgang', 'analysen'].includes(state.view)) { rzW = window.innerWidth; RENDER[state.view](); }
+    if (Math.abs(window.innerWidth - rzW) > 40 && ['klasse', 'stufe', 'jahrgang', 'analysen', 'kind'].includes(state.view)) { rzW = window.innerWidth; RENDER[state.view](); }
   }, 250); });
 
   async function laden() {

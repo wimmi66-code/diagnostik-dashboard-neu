@@ -65,7 +65,7 @@
     async ladeAlles() {
       if (!online) return JSON.parse(JSON.stringify(mem.tests));
       const tests = await alleZeilen('test', '*', 'id');
-      const erg = await alleZeilen('ergebnis', 'test_id,kennung,skala,skala_name,rw,pr,tw,ks,fq,hinweis', 'id');
+      const erg = await alleZeilen('ergebnis', 'id,test_id,kennung,skala,skala_name,rw,pr,tw,ks,fq,hinweis', 'id');
       const byTest = new Map(tests.map(t => [t.id, Object.assign(t, { ergebnisse: [] })]));
       for (const e of erg) { const t = byTest.get(e.test_id); if (t) t.ergebnisse.push(e); }
       return tests;
@@ -189,6 +189,62 @@
         gueltig_ab: new Date().toISOString().slice(0, 10), freigegeben_von: data.session.user.id, freigegeben_am: new Date().toISOString() });
       if (error) {
         if (/regelversion/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Die Datenbank kennt noch keine Regelversionen (Migration 0002 fehlt).');
+        throw error;
+      }
+    },
+
+    /* ---------- Verlauf je Kind (B-12, E-03): Sicht befund_v zeigt auch frühere Klassen der eigenen Kinder ---------- */
+    /** Zeilen aus befund_v (eine je Wertart) zu Tests mit Ergebnissen zusammenführen. */
+    befundZuTests(rows) {
+      const tests = new Map();
+      for (const r of rows) {
+        if (!tests.has(r.test_id)) tests.set(r.test_id, { id: r.test_id, verfahren: r.verfahren, schuljahr: r.schuljahr, klasse: r.klasse,
+          testdatum: r.datum, testversion: null, fach: null, aus_befund: true, ergebnisse: [] });
+        const t = tests.get(r.test_id);
+        let e = t.ergebnisse.find(x => x.id === r.ergebnis_id);
+        if (!e) { e = { id: r.ergebnis_id, kennung: r.kennung, skala: r.skala, skala_name: r.teilbereich, rw: null, pr: null, tw: null, hinweis: r.hinweis }; t.ergebnisse.push(e); }
+        if (r.wertart === 'PR') e.pr = r.wert; else if (r.wertart === 'T') e.tw = r.wert; else if (r.wertart === 'LQ') e.rw = r.wert;
+      }
+      return [...tests.values()];
+    },
+    async befundeKind(kennung) {
+      if (!online) return [];
+      const { data, error } = await sb.from('befund_v')
+        .select('ergebnis_id,kennung,test_id,schuljahr,datum,verfahren,klasse,skala,teilbereich,wertart,wert,hinweis').eq('kennung', kennung);
+      if (error) { if (/befund_v/.test(error.message)) return []; throw error; }   // ohne Migration 0002
+      return this.befundZuTests(data);
+    },
+
+    /* ---------- Förderstufen (B-43): online Tabelle foerderstufe aus Migration 0002 ---------- */
+    /** Alle Stufen-Einträge eines Kindes, neueste zuerst. null = Tabelle fehlt (Migration 0002 nicht eingespielt). */
+    async foerderstufen(kennung) {
+      const neu = (a, b) => String(b.bestaetigt_am || '').localeCompare(String(a.bestaetigt_am || ''));
+      if (!online) return (mem.foerderstufen || []).filter(x => x.kind === kennung).sort(neu);
+      const { data, error } = await sb.from('foerderstufe').select('*').eq('kind', kennung);
+      if (error) { if (/foerderstufe/.test(error.message)) return null; throw error; }
+      return data.sort(neu);
+    },
+    async speichereFoerderstufe(r) {
+      const jetzt = new Date().toISOString();
+      const row = { kind: r.kind, bereich: r.bereich, vorgeschlagen: r.vorgeschlagen, bestaetigt: r.bestaetigt,
+        begruendung: r.begruendung || [], regelversion: r.regelversion, datum: jetzt.slice(0, 10) };
+      if (!online) {
+        mem.foerderstufen = mem.foerderstufen || [];
+        mem.foerderstufen.push(Object.assign({ id: 'lokal-' + Date.now(), bestaetigt_am: jetzt, bestaetigt_von: 'lokal' }, row));
+        lsSave(); return;
+      }
+      const { data } = await sb.auth.getSession();
+      const ins = () => sb.from('foerderstufe').insert(Object.assign({}, row, { bestaetigt_von: data.session.user.id, bestaetigt_am: jetzt }));
+      let { error } = await ins();
+      if (error && error.code === '23503' && /regelversion/.test(error.message + (error.details || ''))) {
+        // Regelversion noch nicht in der Datenbank: die Schulleitung legt die aktive Version an (RLS: nur Leitung)
+        const rw = root.Regeln.aktiv(); delete rw.quelle;
+        try { await this.speichereRegelversion(rw); }
+        catch (e) { throw new Error(`Die Regelversion ${row.regelversion} ist noch nicht in der Datenbank. Sie wird gespeichert, sobald die Schulleitung einmal eine Förderstufe bestätigt.`); }
+        ({ error } = await ins());
+      }
+      if (error) {
+        if (/foerderstufe/.test(error.message) && /exist|find/i.test(error.message)) throw new Error('Förderstufen gibt es in der Datenbank erst nach Migration 0002.');
         throw error;
       }
     },
