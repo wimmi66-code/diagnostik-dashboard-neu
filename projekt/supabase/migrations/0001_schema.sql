@@ -1,6 +1,6 @@
 -- dfg-nrw Schema v1 (Entwurf). Nur pseudonyme Kennungen. Rechte per Row Level Security.
--- ZIELBILD-ENTWURF, nicht im Supabase-Projekt ausführen. Wird in B-02/B-05 als additive Migration auf
--- supabase/schema.sql des Bestands (profile, zuordnung, test, ergebnis, spiegel_notiz) umgeschrieben.
+-- ZIELBILD-ENTWURF, nicht im Supabase-Projekt ausführen. Umgesetzt wird 0002_additiv.sql auf dem Bestandsschema
+-- (ADR-004); diese Datei bleibt Referenz für das fachliche Zielbild und ihre Tests T1–T8.
 
 create type rolle_t as enum ('schulleitung', 'lehrkraft', 'fachkonferenz');
 create type wertart_t as enum ('PR', 'T', 'LQ', 'Rohwert', 'Loesungsquote');

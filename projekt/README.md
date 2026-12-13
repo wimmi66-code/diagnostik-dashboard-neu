@@ -41,6 +41,7 @@ Das System erweitert das bestehende Diagnostik-Dashboard (PWA auf GitHub Pages, 
 | 12 | [docs/12_av_vertrag_checkliste.md](docs/12_av_vertrag_checkliste.md) | Schritte AV-Vertrag Supabase | offen |
 | 13 | [docs/13_einzelfall_foerderstufen.md](docs/13_einzelfall_foerderstufen.md) | Einzelfall, Förderstufen, Intensivierung | Entwurf, Beschluss Fachkonferenzen |
 | 14 | [docs/14_ist_datenmodell.md](docs/14_ist_datenmodell.md) | Ist-Datenmodell, Rechte, Befunde, Abgleich Zielschema | Stand S2 |
+| 15 | [docs/15_beschlussvorlage_fachkonferenz.md](docs/15_beschlussvorlage_fachkonferenz.md) | Beschlussvorlage Kompetenzmodell und Förderstufen | zur Beschlussfassung |
 | ADR | [docs/adr/](docs/adr/) | Architekturentscheidungen | lebend |
 
 ## Verzeichnisse

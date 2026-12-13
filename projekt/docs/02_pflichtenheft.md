@@ -28,10 +28,10 @@ Entscheidungen: ADR-001 (Plattform beibehalten), ADR-002 (Kinder ohne Konto), AD
 - Frontend: Vanilla JavaScript ohne Build-Schritt (js/app.js, parser.js, store.js, analysen.js, spiegel.js, tabellen.js,
   iserv-export.js). Neue Module als eigene Dateien in js/ und eigene Reiter, eingebracht nur per Pull Request.
 - Bestandsschema (supabase/schema.sql): Tabellen profile, zuordnung, test, ergebnis, spiegel_notiz mit RLS; Rollen
-  'leitung' und Lehrkraft. Der Entwurf projekt/supabase/migrations/0001_schema.sql ist ein eigenständiges Zielbild und
-  wird in B-02/B-05 in eine additive Migration auf dieses Schema umgeschrieben (keine Neuanlage vorhandener Tabellen).
-- Tarif: nur Supabase Free und GitHub Free (A-01). Verfügbarkeit von pg_cron und Edge Functions im Free-Tarif wird in S3
-  geprüft [INFORMATION FEHLT]; Ersatz ohne Edge Function: Sitzungscodes über eine Postgres-Funktion (security definer). PDF-/xlsx-Parsing bleibt im Browser, damit Rohdateien die Schule nicht verlassen; gespeichert werden nur
+  'leitung' und Lehrkraft. Erweiterung als additive Migration projekt/supabase/migrations/0002_additiv.sql
+  (ADR-004, docs/14); 0001_schema.sql bleibt Zielbild-Referenz. Kurzaufgaben folgen in 0003.
+- Tarif: nur Supabase Free und GitHub Free (A-01). Edge Functions sind im Free-Tarif enthalten (500.000 Aufrufe
+  je Monat laut Supabase-Preisseite, Stand 12/2026); pg_cron: im Projekt unter Database › Extensions prüfen [INFORMATION FEHLT, I-17]; Ersatz ohne Edge Function: Sitzungscodes über eine Postgres-Funktion (security definer). PDF-/xlsx-Parsing bleibt im Browser, damit Rohdateien die Schule nicht verlassen; gespeichert werden nur
   extrahierte Werte.
 - Offline: Kurzaufgaben laufen nach Sitzungsstart ohne Netz weiter; Antworten werden lokal gepuffert (IndexedDB)
   und beim nächsten Netzkontakt übertragen. Puffer wird nach erfolgreicher Übertragung gelöscht.
@@ -131,6 +131,8 @@ verständlichen Hinweis statt eines leeren Bildschirms.
 | Regelversion freigeben | ja | nein | nein |
 | Benutzer verwalten | ja | nein | nein |
 
+Verlauf (E-03, [ANNAHME A-28]): Die Lehrkraft sieht alle Befunde der Kinder, die im jüngsten Schuljahr mit Daten in
+ihrer Klasse sind, auch aus früheren Klassen; Kinder, die ihre Klasse verlassen haben, sieht sie nicht mehr.
 Durchgesetzt per Row Level Security in Postgres, nicht nur im Frontend. Rollennamen werden an den Bestand angepasst ('leitung').
 
 ### 4.8 Löschung (LH-D4)

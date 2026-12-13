@@ -56,12 +56,12 @@ Der Entwurf `supabase/migrations/0001_schema.sql` legt parallele Tabellen an (be
 | Ist | Ziel | Weg |
 |---|---|---|
 | profile.rolle `leitung`/`lehrkraft` | benutzer.rolle `schulleitung`/`lehrkraft`/`fachkonferenz` | `profile` bleibt; Rolle `fachkonferenz` per `check` ergänzen; `benutzer` entfällt |
-| zuordnung (Text) | klasse + lehrkraft_klasse | `klasse` aus `distinct (schuljahr, klasse)` füllen; `zuordnung` bleibt Quelle der Rechte |
+| zuordnung (Text) | klasse + lehrkraft_klasse | entfällt vorerst: `zuordnung` bleibt Quelle der Rechte; Tabelle `klasse` erst, wenn Sitzungen (0003) sie brauchen |
 | ergebnis.kennung | kind | `kind` aus `distinct kennung` mit letzter Klasse; Kennungsprüfung vorher |
 | test (verfahren, testdatum) | messzeitpunkt | Spalte `messzeitpunkt` in `test` ergänzen, aus Datum und Halbjahr vorbelegen |
-| ergebnis | befund | **Sicht** (View) `befund_v` über `test` und `ergebnis` statt Kopie; Bereich aus `kompetenzmodell/zuordnung.yaml`, Wertart aus belegter Spalte |
+| ergebnis | befund | **Sicht** `befund_v` über `test` und `ergebnis` statt Kopie; Bereich aus Tabelle `skala_bereich` (= `kompetenzmodell/zuordnung.yaml`), je belegtem Wert eine Zeile mit Wertart PR, T oder LQ |
 | spiegel_notiz | unverändert | bleibt |
 | – | regelversion, kompetenz, aufgabe, sitzung, antwort, massnahme, foerderplan, foerderziel, foerderziel_befund, foerderstufe, fallbesprechung, protokoll | neu, additiv |
 
 `foerderziel_befund` verweist dann auf (`test_id`, `kennung`, `skala`) bzw. auf `ergebnis.id`, nicht auf eine kopierte Befundzeile.
-Umsetzung als `0002_additiv.sql` in B-05 (S3); `0001_schema.sql` bleibt Zielbild.
+Umgesetzt in `supabase/migrations/0002_additiv.sql` (S3, B-05/B-07) und lokal geprüft: Bestand + 104 Demotests + 0002, 27 Tests M1–M6, R1–R8, I1, F1–F4, S1–S3, K1–K2, L1–L3. `0001_schema.sql` bleibt als Zielbild-Referenz; Kurzaufgaben folgen als `0003`.

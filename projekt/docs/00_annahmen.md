@@ -32,6 +32,8 @@ Jede Annahme gilt, bis der Auftraggeber sie bestätigt oder ersetzt. Geänderte 
 | A-24 | Demodaten bleiben für Vorführungen und Tests im Repo (fiktiv, mit Generator). Nach der Migration werden sie im Schulprojekt nicht geladen. | Veranschaulichung, Abnahmetests ohne echte Daten. | B-39 | Projektverantwortlicher | offen |
 | A-25 | Förderstufen 0–3 mit den Schwellen und Intensivierungsmerkmalen aus docs/13 und config/foerderstufen.json. | Mehrebenenmodell (RIM), LRS-Erlass NRW, AO-GS § 4; Schwellenwerte selbst sind nicht belegt und müssen von den Fachkonferenzen beschlossen werden. | B-42–B-46 | Fachkonferenzen | offen |
 | A-26 | Bereichsnamen im Kompetenzmodell v0.2 und Zuordnung der Bestandsskalen (HSP → Rechtschreiben, SLS/STOLLE → Lesen, LRP → Zahlen und Operationen); Pilotumfang höchstens 6 Kompetenzen (D-LES 2, D-RS 2, M-ZO 2). | Lehrplantext war aus der Projektumgebung nicht abrufbar; Namen nach Kenntnis der Projektleitung, nicht wörtlich geprüft. | B-15, B-16, ADR-004 | Fachkonferenzen Deutsch und Mathematik | offen |
+| A-27 | Ein Schuljahr läuft vom 01.08. bis 31.07.; Grundlage für Halbjahr und Löschfrist. | übliche Regelung in NRW, Rechtsgrundlage nicht geprüft [INFORMATION FEHLT: Fundstelle SchulG NRW] | 0002 schuljahr_sichern, loeschen_faellig | Schulleitung | offen |
+| A-28 | Lehrkraft sieht den gesamten Verlauf der Kinder, die jetzt in ihrer Klasse sind, nicht aber Kinder, die früher in ihrer Klasse waren (E-03). | LH-B2 verlangt Verlauf über alle Zeitpunkte, LH-D2 begrenzt auf eigene Klassen; Datenminimierung. | 0002 hat_kind, befund_v, Pflichtenheft 4.7 | Projektverantwortlicher, DSB | offen |
 | A-20 | Rostocker Rechentest wird zunächst nicht importiert, bis Bezeichnung, Verlag und Ergebnisformat feststehen. | Angaben fehlen im Auftrag. | Backlog E2 | Schulleitung | offen |
 
 ## Offene Informationen
@@ -53,4 +55,5 @@ Jede Annahme gilt, bis der Auftraggeber sie bestätigt oder ersetzt. Geänderte 
 | I-14 | Aktuelle Fassung des LRS-Erlasses (BASS 14-01 Nr. 1) geprüft? (in S2 nicht abrufbar, Host gesperrt) | docs/13 | S3 | Projektleitung |
 | I-15 | Wie viele Förderstunden/Förderlehrkräfte stehen je Jahrgang zur Verfügung? | Schwellen B-46, R-21 | S2 | Schulleitung |
 | I-16 | Tragen die Kinder in HSP, LRP, SLS und STOLLE dieselbe Kennung? Wenn nein: wer führt die Zuordnung und wo? | Verlauf je Kind B-12, Kinderprofil B-43, D-03 in docs/14, R-23 | S4 | Schulleitung |
+| I-17 | Ist pg_cron im Supabase-Projekt verfügbar (Database › Extensions)? Sonst ruft ein geplanter GitHub-Workflow die Löschroutine auf. | Löschung B-30, Pflichtenheft 4.8 | S4 | Projektverantwortlicher |
 | I-10 | Gilt die Verschiebung der KI-VO-Hochrisikopflichten (Anhang III) laut Amtsblatt? Nur Sekundärquellen geprüft. | ADR-003 | S4 | Projektverantwortlicher |
