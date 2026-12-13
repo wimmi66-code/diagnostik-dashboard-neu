@@ -3,7 +3,7 @@
 from collections import defaultdict
 from pathlib import Path
 
-KAP = {f"S{i}": 8 for i in range(1, 14)} | {"S1": 6, "S2": 4, "S8": 4, "S13": 6}
+KAP = {f"S{i}": 8 for i in range(1, 15)} | {"S1": 6, "S2": 4, "S8": 4, "S13": 6}
 KAPAZITAET = sum(KAP.values())
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
@@ -32,8 +32,11 @@ def main():
     geplant = sum(sum(v.values()) for k, v in sp.items() if k[1:].isdigit())
     print(f"In Iterationen geplant: {geplant} SP von {KAPAZITAET} SP Kapazität (1 SP ≈ 2 Std.)")
     for it in order:
-        if it in KAP and sum(sp[it].values()) > KAP[it] + 1:
-            print(f"  WARNUNG {it}: {sum(sp[it].values())} SP > Kapazität {KAP[it]} SP")
+        offen = sum(v for k, v in sp[it].items() if k != "fertig")
+        if it in KAP and offen > KAP[it] + 1:
+            print(f"  WARNUNG {it}: {offen} SP offen > Kapazität {KAP[it]} SP")
+        elif it in KAP and sum(sp[it].values()) > KAP[it] + 1:
+            print(f"  Hinweis {it}: {sum(sp[it].values())} SP, davon über Kapazität nur bereits erledigte Arbeit")
     print(f"Muss-Fortschritt: {muss_fertig}/{muss_ges} SP ({(muss_fertig/muss_ges*100 if muss_ges else 0):.0f} %)")
 
     risiken = tabelle("05_risikoregister.md", "R-")

@@ -1,7 +1,7 @@
 # 04 Backlog
 
 Status: offen · in Arbeit · fertig · blockiert. SP = Storypoints (1 SP ≈ 2 Std., A-07). Prio: M/S/K wie Lastenheft.
-Kapazität je Iteration: 8 SP, S1 6, S2 4, S8 4, S13 6 → 92 SP. Muss = 81 SP. Soll-Stories mit „nach G4“ passen nicht in die Kapazität (Entscheidung E-01).
+Kapazität je Iteration: 8 SP, S1 6, S2 4, S8 4, S13 6, S14 8 → 100 SP (E-02). Muss = 81 SP. Soll-Stories mit „nach G4“ passen nicht in die Kapazität (Entscheidung E-01).
 `python3 tools/status.py` wertet diese Tabelle aus. Spaltenformat nicht ändern.
 
 ## Epics
@@ -19,41 +19,41 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | offen |
 | B-07 | E2 | Als Lehrkraft will ich jeden Import einem Messzeitpunkt zuordnen. | M | 2 | S3 | offen |
 | B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | offen |
-| B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S13 | offen |
+| B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S14 | offen |
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
 | B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | offen |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | offen |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
-| B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S7 | offen |
+| B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
 | B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | offen |
-| B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S8 | offen |
-| B-17 | E4 | Als Kind will ich am iPad Aufgaben mit Vorlesefunktion bearbeiten. | M | 5 | S9 | offen |
+| B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | offen |
+| B-17 | E4 | Als Kind will ich am iPad Aufgaben mit Vorlesefunktion bearbeiten. | M | 5 | S10 | offen |
 | B-18 | E4 | Als Kurzaufgaben-Engine will ich Antworten offline puffern und nachsenden. | M | 3 | S9 | offen |
-| B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S10 | offen |
+| B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S11 | offen |
 | B-20 | E4 | Als Lehrkraft will ich Lösungsquote und Stufe je Kompetenz sehen. | M | 3 | S10 | offen |
 | B-21 | E4 | Als Fachkonferenz will ich Aufgabensets Rechtschreibung Kl. 1–4 anlegen. | S | 4 | nach G4 | offen |
 | B-22 | E4 | Als Lehrkraft will ich Freitextantworten manuell bewerten. | S | 3 | nach G4 | offen |
 | B-23 | E4 | Als Fachkonferenz will ich Aufgabensets Sprachgebrauch Kl. 2–4 anlegen. | S | 4 | nach G4 | offen |
-| B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S5 | offen |
+| B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S6 | offen |
 | B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | offen |
 | B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S7 | offen |
-| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S12 | offen |
+| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S13 | offen |
 | B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. | S | 2 | nach G4 | offen |
-| B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S3 | offen |
-| B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S11 | offen |
-| B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S11 | offen |
-| B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export. | M | 2 | S7 | offen |
-| B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S12 | offen |
-| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S6 | offen |
-| B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S11 | offen |
-| B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S12 | offen |
+| B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
+| B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | offen |
+| B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S12 | offen |
+| B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export. | M | 2 | S8 | offen |
+| B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | offen |
+| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S8 | offen |
+| B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | offen |
+| B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S14 | offen |
 | B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
 | B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | offen |
-| B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S13 | offen |
+| B-41 | E2 | Als Entwickler will ich die Demodaten um eigene Kurzaufgaben-Ergebnisse und Förderpläne ergänzen, sobald diese Funktionen stehen. | M | 2 | S12 | offen |
 | B-42 | E5 | Als Lehrkraft will ich je Kind und Bereich eine vorgeschlagene Förderstufe mit Begründung erhalten (Regel-Engine). | M | 2 | S1 | fertig |
-| B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | offen-E02 | offen |
-| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | offen-E02 | offen |
-| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | offen-E02 | offen |
-| B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S2 | offen |
+| B-43 | E5 | Als Lehrkraft will ich ein Kinderprofil mit Befunden, Verlauf, Förderstufe und Förderplan sehen und die Stufe bestätigen oder ändern. | M | 4 | S5 | offen |
+| B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | offen |
+| B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | offen |
+| B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | offen |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
