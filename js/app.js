@@ -1,6 +1,18 @@
 /* Diagnostik-Dashboard – Oberfläche */
 (function () {
   'use strict';
+
+  /* Beispieldaten (ca. 1 MB) nur bei Bedarf laden: im Online-Betrieb nie (B-40). */
+  function demoDatenLaden() {
+    if (window.DEMO_DATA) return Promise.resolve(window.DEMO_DATA);
+    return new Promise((ok, fehler) => {
+      const s = document.createElement('script');
+      s.src = 'js/demo-data.js';
+      s.onload = () => ok(window.DEMO_DATA || []);
+      s.onerror = () => fehler(new Error('Beispieldaten konnten nicht geladen werden.'));
+      document.head.appendChild(s);
+    });
+  }
   const P = window.KlettParser, S = window.Store;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -561,6 +573,8 @@
       'ELFE;Deutsch;ELFE II;2a;2;2026/27;15.10.2026;ab12c;LV;Leseverständnis;14;35;46;;\n', 'text/csv');
     const demo = $('#imp-demo');
     if (demo) demo.onclick = async () => {
+      demo.disabled = true; demo.textContent = 'Beispieldaten werden geladen …';
+      try { await demoDatenLaden(); } catch (e) { meldung(e.message, true); demo.disabled = false; demo.textContent = 'Beispieldaten laden'; return; }
       for (const t of (window.DEMO_DATA || [])) {
         try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { console.error(e); }
       }
@@ -860,8 +874,9 @@
     try { const rv = await S.regelversion(); if (rv) window.Regeln.setze(rv.regeln, rv.quelle); }
     catch (e) { console.warn('Regelversion nicht geladen, Standard gilt:', e.message); }
     await laden();
-    if (!S.online && !state.tests.length && (window.APP_CONFIG || {}).AUTO_DEMO && window.DEMO_DATA) {
-      for (const t of window.DEMO_DATA) { try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { /* weiter */ } }
+    if (!S.online && !state.tests.length && (window.APP_CONFIG || {}).AUTO_DEMO) {
+      try { await demoDatenLaden(); } catch (e) { /* ohne Beispieldaten weiter */ }
+      for (const t of (window.DEMO_DATA || [])) { try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { /* weiter */ } }
       await laden();
     }
     const h = location.hash.slice(1);
