@@ -97,53 +97,104 @@
     if (alt) $('#k-weiter').onclick = () => { S = alt; zeigeKinder(); };
   }
 
+  const kleine = () => S && S.set && S.set.jahrgang <= 2;          // Klasse 1–2: automatisch vorlesen (NF-2)
+  function karte(k, gross) {
+    const s = K.symbol(k);
+    return `<span class="sym${gross ? ' gross' : ''}" style="color:${s.farbe}" aria-hidden="true">${s.form}</span><span class="kenn">${esc(k)}</span>`;
+  }
+
   function zeigeKinder() {
     if (!S || Date.parse(S.gueltig_bis) <= Date.now()) { S = null; localStorage.removeItem(SITZ_KEY); zeigeCode('Die Sitzung ist beendet.'); return; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
     $('#k-main').innerHTML = `<p class="k-gross">Tippe auf deine Karte.</p>
-      <div class="k-raster">${S.kinder.map(k => { const s = K.symbol(k), f = S.fertig.includes(k);
+      <div class="k-raster">${S.kinder.map(k => { const f = S.fertig.includes(k);
         return `<button class="k-btn k-kind ${f ? 'fertig' : ''}" data-k="${esc(k)}" ${f ? 'disabled' : ''} aria-label="Karte ${esc(k)}${f ? ', fertig' : ''}">
-          <span class="sym" style="color:${s.farbe}" aria-hidden="true">${s.form}</span><span>${esc(k)}</span>${f ? '<span style="font-size:15px">fertig ✓</span>' : ''}</button>`; }).join('')}</div>
+          ${karte(k)}${f ? '<span class="k-klein">fertig ✓</span>' : ''}</button>`; }).join('')}</div>
       <div class="k-zeile"><span class="k-fort">${esc(S.set ? S.set.titel : '')} · ${S.aufgaben.length} Aufgaben · bis ${new Date(S.gueltig_bis).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</span></div>`;
-    document.querySelectorAll('.k-kind[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; nr = 0; zeigeAufgabe(); });
+    document.querySelectorAll('.k-kind[data-k]').forEach(b => { b.onclick = () => bestaetigen(b.dataset.k); });
     status();
   }
 
+  /** R-27: Rückfrage, damit kein Kind versehentlich unter fremder Kennung arbeitet */
+  function bestaetigen(k) {
+    $('#k-main').innerHTML = `<p class="k-gross">Bist du das?</p>
+      <div class="k-ich">${karte(k, true)}</div>
+      <div class="k-zeile"><button class="k-btn primary" id="k-ja">Ja, das bin ich</button><button class="k-btn" id="k-nein">Nein, zurück</button></div>`;
+    if (kleine()) vorlesen('Bist du das?');
+    $('#k-ja').onclick = () => { kind = k; nr = 0; zeigeAufgabe(); };
+    $('#k-nein').onclick = zeigeKinder;
+  }
+
   function vorlesen(text) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.9; speechSynthesis.speak(u);
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.85; speechSynthesis.speak(u);
   }
 
   function zeigeAufgabe() {
     const a = S.aufgaben[nr];
     if (!a) { S.fertig.push(kind); merken(); fertig(); return; }
     const i = a.inhalt || {};
-    let feld = '';
-    if (a.typ === 'auswahl') feld = `<div class="k-optionen">${(i.optionen || []).map((o, j) => `<button class="k-btn" data-o="${j}">${esc(o)}</button>`).join('')}</div>`;
+    let feld = '', wert = null;
+    if (a.typ === 'auswahl') feld = `<div class="k-optionen">${(i.optionen || []).map((o, j) => `<button class="k-btn k-opt" data-o="${j}">${esc(o)}</button>`).join('')}</div>`;
     else if (a.typ === 'zahl') feld = `<input class="k-eingabe" id="k-wert" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Antwort">`;
     else if (a.typ === 'freitext') feld = `<textarea class="k-eingabe" id="k-wert" rows="3" aria-label="Antwort"></textarea>`;
-    else feld = '<p class="k-fort">Diese Aufgabenart kommt später. Tippe auf „Weiter“.</p>';
-    $('#k-main').innerHTML = `<div class="k-fort">Karte ${esc(kind)} · Aufgabe ${nr + 1} von ${S.aufgaben.length}</div>
+    else if (a.typ === 'zuordnen') {
+      const rechts = K.mische(i.rechts || [], a.id);
+      feld = `<div class="k-zuordnen">${(i.links || []).map((l, j) => `<div class="k-paar" data-l="${j}"><span class="k-links">${esc(l)}</span><span class="k-pfeil" aria-hidden="true">→</span>
+        <span class="k-rechts" role="group" aria-label="${esc(l)}">${rechts.map(r => `<button class="k-btn k-opt" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</span></div>`).join('')}</div>`;
+    } else if (a.typ === 'legen') {
+      const teile = K.mische(i.bausteine || [], a.id);
+      feld = `<div class="k-wort" id="k-wort" aria-live="polite"><span class="k-klein">Tippe die Teile in der richtigen Reihenfolge an.</span></div>
+        <div class="k-optionen" id="k-teile">${teile.map((t, j) => `<button class="k-btn k-teil" data-t="${j}">${esc(t)}</button>`).join('')}</div>
+        <div class="k-zeile"><button class="k-btn" id="k-neu">↺ Neu legen</button></div>`;
+    } else feld = '<p class="k-fort">Diese Aufgabe kann hier nicht angezeigt werden. Tippe auf „Weiter“.</p>';
+    const punkte = S.aufgaben.map((_, j) => `<span class="${j < nr ? 'ok' : j === nr ? 'jetzt' : ''}"></span>`).join('');
+    $('#k-main').innerHTML = `<div class="k-kopfzeile"><span class="k-mini">${karte(kind)}</span><span class="k-punkte" role="img" aria-label="Aufgabe ${nr + 1} von ${S.aufgaben.length}">${punkte}</span></div>
       <p class="k-gross">${esc(i.frage)}</p>
       ${feld}
       <div class="k-zeile">${'speechSynthesis' in window ? '<button class="k-btn" id="k-vor" aria-label="Vorlesen">🔊 Vorlesen</button>' : ''}
-        <button class="k-btn primary" id="k-ok" ${a.typ === 'auswahl' ? 'disabled' : ''}>Weiter</button></div>`;
-    let wahl = null;
-    document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+        <button class="k-btn primary" id="k-ok" ${['auswahl', 'zuordnen', 'legen'].includes(a.typ) ? 'disabled' : ''}>Weiter</button></div>`;
+    const ok = $('#k-ok');
+    const text = [i.frage].concat(a.typ === 'auswahl' ? i.optionen || [] : a.typ === 'zuordnen' ? i.links || [] : [])
+      .map(t => String(t || '').trim()).filter(Boolean).map(t => /[.!?…“"]$/.test(t) ? t : t + '.').join(' ');
+    const vb = $('#k-vor'); if (vb) vb.onclick = () => vorlesen(text);
+    if (kleine()) vorlesen(text);
+
+    if (a.typ === 'auswahl') document.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => {
       document.querySelectorAll('[data-o]').forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt');
-      wahl = i.optionen[+b.dataset.o]; $('#k-ok').disabled = false; });
-    const vb = $('#k-vor'); if (vb) vb.onclick = () => vorlesen([i.frage].concat(a.typ === 'auswahl' ? i.optionen || [] : []).join('. '));
-    const feldEl = $('#k-wert'); if (feldEl) feldEl.focus();
-    $('#k-ok').onclick = async () => {
-      let wert = null;
-      if (a.typ === 'auswahl') wert = wahl;
-      else if (a.typ === 'zahl') { const v = feldEl.value.trim(); if (v === '') return; wert = /^-?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : v; }
+      wert = i.optionen[+b.dataset.o]; ok.disabled = false; }; });
+    if (a.typ === 'zuordnen') {
+      const wahl = {};
+      document.querySelectorAll('.k-paar').forEach(p => p.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
+        p.querySelectorAll('[data-r]').forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt');
+        wahl[i.links[+p.dataset.l]] = b.dataset.r;
+        if (Object.keys(wahl).length === i.links.length) { wert = Object.assign({}, wahl); ok.disabled = false; }
+      }; }));
+    }
+    if (a.typ === 'legen') {
+      const gelegt = [], teile = K.mische(i.bausteine || [], a.id);
+      const zeichne = () => {
+        $('#k-wort').innerHTML = gelegt.length ? gelegt.map(j => `<span class="k-gelegt">${esc(teile[j])}</span>`).join('')
+          : '<span class="k-klein">Tippe die Teile in der richtigen Reihenfolge an.</span>';
+        document.querySelectorAll('[data-t]').forEach(b => { b.disabled = gelegt.includes(+b.dataset.t); });
+        wert = gelegt.length ? gelegt.map(j => teile[j]).join('') : null;
+        ok.disabled = gelegt.length !== teile.length;
+      };
+      document.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { gelegt.push(+b.dataset.t); zeichne(); }; });
+      $('#k-neu').onclick = () => { gelegt.length = 0; zeichne(); };
+    }
+    const feldEl = $('#k-wert'); if (feldEl && !kleine()) feldEl.focus();
+    ok.onclick = async () => {
+      if (a.typ === 'zahl') { const v = feldEl.value.trim(); if (v === '') return; wert = /^-?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : v; }
       else if (a.typ === 'freitext') { wert = feldEl.value.trim(); if (!wert) return; }
+      ok.disabled = true;
       if (wert !== null) await P.ablegen({ id: uuid(), code: S.code, kind, aufgabe: a.id, antwort: { wert }, zeit: new Date().toISOString() });
       nr++; status(); uebertragen(); zeigeAufgabe();
     };
   }
 
   function fertig() {
+    if (kleine()) vorlesen('Geschafft! Danke. Gib das iPad jetzt weiter.');
     $('#k-main').innerHTML = `<p class="k-gross">Geschafft! Danke.</p><p class="k-fort">Gib das iPad jetzt weiter.</p>
       <div class="k-zeile"><button class="k-btn primary" id="k-zur">Zu den Karten</button></div>`;
     $('#k-zur').onclick = zeigeKinder;

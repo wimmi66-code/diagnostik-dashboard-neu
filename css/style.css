@@ -243,3 +243,4 @@ tr.kp-haupt td { font-weight: 600; }
 .si-codebox { margin-top: 16px; padding: 16px; border: 2px solid var(--accent); border-radius: var(--radius); text-align: center; }
 .si-code { font: 700 2.6rem/1.2 ui-monospace, monospace; letter-spacing: 0.3em; margin: 4px 0; }
 .si-aktion { white-space: nowrap; }
+#si-detail h3 { margin: 20px 0 8px; }

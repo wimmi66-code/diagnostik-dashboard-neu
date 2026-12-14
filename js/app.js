@@ -1359,7 +1359,27 @@
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
     const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
   }
-  /* ================= Testsitzung mit Kurzaufgaben (B-16, B-18) ================= */
+  /* ================= Testsitzung mit Kurzaufgaben (B-16, B-18, B-20) ================= */
+  const STUFE_KLASSE = { erreicht: 'gruen', teilweise: 'gelb', 'noch nicht': 'rot' };
+  const lqText = (w) => !w || !w.bewertet ? '–' : Math.round(w.lq * 100) + ' %';
+  const stufeText = (w) => !w || !w.bewertet ? '' : w.stufe ? `<span class="ampel ${STUFE_KLASSE[w.stufe]}">${w.stufe}</span>` : '<span class="muted small" title="weniger als ' + Kurz.KRITERIEN.mindestanzahl + ' bewertete Aufgaben">zu wenige</span>';
+  /** B-20: Lösungsquote und Stufe je Kompetenz, für die Sitzung und je Kennung */
+  function kompetenzTabelle(x, r, namen) {
+    if (!r.kompetenzen.length) return '<p class="muted small">Noch keine Antworten.</p>';
+    const n = (k) => namen.get(k) ? `${esc(k)} <span class="muted small">${esc(namen.get(k))}</span>` : esc(k);
+    const anzahl = (k, st) => [...r.kinder.values()].filter(m => m.get(k) && m.get(k).stufe === st).length;
+    return `<h3>Lösungsquote je Kompetenz</h3>
+      <div class="table-wrap"><table><thead><tr><th>Kompetenz</th><th class="num">Antworten bewertet</th><th class="num">Lösungsquote</th><th class="num">erreicht</th><th class="num">teilweise</th><th class="num">noch nicht</th><th class="num">offen (Freitext)</th></tr></thead><tbody>
+      ${r.kompetenzen.map(k => { const g = r.gesamt.get(k);
+        return `<tr><td>${n(k)}</td><td class="num">${g.bewertet}</td><td class="num">${lqText(g)}</td><td class="num">${anzahl(k, 'erreicht')}</td><td class="num">${anzahl(k, 'teilweise')}</td><td class="num">${anzahl(k, 'noch nicht')}</td><td class="num">${g.offen}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Kennung</th>${r.kompetenzen.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>
+      ${x.kinder.map(kind => { const m = r.kinder.get(kind) || new Map();
+        return `<tr><td>${esc(kind)}</td>${r.kompetenzen.map(k => { const w = m.get(k);
+          return `<td>${w ? `${lqText(w)} ${stufeText(w)} <span class="muted small">(${w ? w.richtig + '/' + w.bewertet : ''})</span>` : '<span class="muted">nicht bearbeitet</span>'}</td>`; }).join('')}</tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="muted small">Stufe ab ${Kurz.KRITERIEN.mindestanzahl} bewerteten Aufgaben je Kompetenz: ab 80 % erreicht, ab 50 % teilweise, darunter noch nicht (A-10, Vorschlag, Bestätigung durch die Fachkonferenzen offen). Freitext zählt erst nach Bewertung durch die Lehrkraft.</p>`;
+  }
   function darfSitzung() { return !S.online || (state.session && state.session.rolle !== 'fachkonferenz'); }
   let sitzungTimer = null;
   async function renderSitzung() {
@@ -1395,6 +1415,7 @@
         </div>
         <fieldset class="si-kinder"><legend class="small">Kinder <button class="btn small" id="si-alle" type="button">alle</button> <button class="btn small" id="si-keine" type="button">keine</button></legend><div id="si-kinder" class="si-raster"></div></fieldset>
         <button class="btn primary" id="si-start" type="button" ${!sets.length || !klassen.length ? 'disabled' : ''}>Sitzung starten</button>
+        <button class="btn" id="si-kaertchen" type="button" ${!klassen.length ? 'disabled' : ''}>Kennungskärtchen drucken</button>
         <div id="si-code"></div>
       </div>
       <div class="card"><h2>Letzte Sitzungen <button class="btn small" id="si-neu" type="button">Aktualisieren</button></h2>
@@ -1410,6 +1431,21 @@
       $('#si-kinder').innerHTML = (k ? kinderVon(k) : []).map(x => `<label class="si-kind"><input type="checkbox" value="${esc(x)}" checked> ${esc(x)}</label>`).join('') || '<span class="muted small">keine Kinder</span>';
     };
     if (klassen.length) { $('#si-klasse').onchange = kinderZeigen; kinderZeigen(); }
+    $('#si-kaertchen').onclick = () => {
+      const kinder = $$('#si-kinder input:checked').map(c => c.value);
+      if (!kinder.length) { meldung('Bitte mindestens ein Kind auswählen.', true); return; }
+      const w = window.open('', '_blank');
+      if (!w) { meldung('Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.', true); return; }
+      w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kennungskärtchen</title><style>
+        body { font-family: system-ui, sans-serif; margin: 10mm; } .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+        .k { border: 1px dashed #999; border-radius: 4mm; height: 38mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm; break-inside: avoid; }
+        .s { font-size: 44px; line-height: 1; } .t { font-size: 22px; font-weight: 600; letter-spacing: .05em; }
+        p { font-size: 11px; color: #555; } @media print { p { display: none; } }</style></head><body>
+        <p>Ausschneiden und vor der Sitzung austeilen. Die Zuordnung Kennung – Kind bleibt bei der Lehrkraft. Kärtchen nach der Sitzung einsammeln.</p>
+        <div class="g">${kinder.map(k => { const s = Kurz.symbol(k); return `<div class="k"><span class="s" style="color:${s.farbe}">${s.form}</span><span class="t">${esc(k)}</span></div>`; }).join('')}</div>
+        <script>setTimeout(() => print(), 300);<\/script></body></html>`);
+      w.document.close();
+    };
     $('#si-alle').onclick = () => $$('#si-kinder input').forEach(c => { c.checked = true; });
     $('#si-keine').onclick = () => $$('#si-kinder input').forEach(c => { c.checked = false; });
     $('#si-start').onclick = async () => {
@@ -1429,15 +1465,18 @@
       try { await S.sitzungBeenden(b.dataset.ende); meldung('Sitzung beendet. Antworten aus dem Offline-Puffer werden noch 24 Stunden angenommen.'); renderSitzung(); }
       catch (e) { meldung('Fehler: ' + e.message, true); }
     }; });
-    $$('[data-zeig]').forEach(b => { b.onclick = () => {
+    $$('[data-zeig]').forEach(b => { b.onclick = async () => {
       const x = liste.find(y => y.id === b.dataset.zeig), m = Kurz.auswertung(x.antworten);
+      let kom = null;
+      try { kom = await S.kurzKompetenzen(); } catch (e) { meldung('Kompetenzen nicht geladen: ' + e.message, true); }
       const anz = (sets.find(y => y.id === x.aufgabenset) || {}).anzahl;
       $('#si-detail').innerHTML = `<h3>Sitzung ${esc(x.code)} · ${esc(x.klasse)} · ${tag(x.gestartet_am)}</h3>
         <div class="table-wrap"><table><thead><tr><th>Kennung</th><th class="num">beantwortet${anz ? ' (von ' + anz + ')' : ''}</th><th class="num">richtig</th><th class="num">automatisch bewertet</th><th class="num">offen (Freitext)</th></tr></thead><tbody>
         ${x.kinder.map(k => { const z = m.get(k) || { richtig: 0, bewertet: 0, offen: 0, gesamt: 0 };
           return `<tr><td>${esc(k)}</td><td class="num">${z.gesamt}</td><td class="num">${z.richtig}</td><td class="num">${z.bewertet}</td><td class="num">${z.offen}</td></tr>`; }).join('')}
         </tbody></table></div>
-        <p class="muted small">Rohwerte aus eigenen Kurzaufgaben, kriteriumsorientiert, ohne Prozentrang oder Norm. Keine Diagnose.</p>`;
+        <p class="muted small">Rohwerte aus eigenen Kurzaufgaben, kriteriumsorientiert, ohne Prozentrang oder Norm. Keine Diagnose.</p>
+        ${kom ? kompetenzTabelle(x, Kurz.kompetenzAuswertung(x.antworten, kom.kompetenzVon), kom.namen) : ''}`;
     }; });
     // Antwortzahlen nachladen, solange die Ansicht offen ist und keine Einzelauswertung angezeigt wird
     sitzungTimer = setInterval(() => { if (state.view === 'sitzung' && !document.hidden && !$('#si-detail').innerHTML && !$('#si-code').innerHTML) renderSitzung(); }, 20000);

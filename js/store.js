@@ -408,6 +408,14 @@
       }
       return data.map(s => Object.assign(s, { antworten: antw.filter(a => a.sitzung === s.id) }));
     },
+    /** Für B-20: Map Aufgabe → Kompetenz und Map Kompetenz → Beschreibung */
+    async kurzKompetenzen() {
+      if (!online) return { kompetenzVon: new Map(Kurz.DEMO_SETS.flatMap(s => s.aufgaben.map(a => [a.id, a.kompetenz]))), namen: new Map(Object.entries(Kurz.DEMO_KOMPETENZ)) };
+      const [{ data: auf, error: e1 }, { data: kom, error: e2 }] = await Promise.all([
+        sb.from('aufgabe').select('id,kompetenz'), sb.from('kompetenz').select('id,beschreibung')]);
+      if (e1) throw e1; if (e2 && !fehlt(e2)) throw e2;
+      return { kompetenzVon: new Map(auf.map(a => [a.id, a.kompetenz])), namen: new Map((kom || []).map(k => [k.id, k.beschreibung])) };
+    },
     async sitzungBeenden(id) {
       const jetzt = new Date().toISOString();
       if (!online) { (mem.sitzungen || []).forEach(s => { if (s.id === id && !s.beendet_am) s.beendet_am = jetzt; }); lsSave(); return; }
