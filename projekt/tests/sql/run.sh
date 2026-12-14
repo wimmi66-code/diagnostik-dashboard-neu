@@ -72,6 +72,14 @@ K0006="$($PE -f "$ROOT/supabase/migrations/0006_schuljahr_loeschung.sql" 2>&1 | 
 if [ "$K0006" = "t|t|t|t|t" ]; then echo "OK SJ0 Kontrollabfrage 0006"; else echo "FEHLER SJ0 $K0006"; VF="FEHLER"; fi
 OUT8="$($PE -f "$ROOT/tests/sql/70_schuljahr_test.sql" 2>&1 || true)"
 echo "$OUT8" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+# Migration 0007: Überprüfung freigegebener Förderpläne (auf 0006)
+K0007="$($PE -f "$ROOT/supabase/migrations/0007_ueberpruefung.sql" 2>&1 | tail -1)"
+if [ "$K0007" = "t|t|t" ]; then echo "OK UE0 Kontrollabfrage 0007"; else echo "FEHLER UE0 $K0007"; VF="FEHLER"; fi
+OUT10="$($PE -f "$ROOT/tests/sql/75_ueberpruefung_test.sql" 2>&1 || true)"
+echo "$OUT10" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+$PE -f "$ROOT/supabase/migrations/0007_rueckbau.sql" >/dev/null
+RB7="$($PE -c "select (to_regprocedure('public.foerderplan_ueberpruefen(uuid, jsonb)') is null)::int")"
+if [ "$RB7" = "1" ]; then echo "OK UE8 Rückbau 0007 entfernt die Funktion"; else echo "FEHLER UE8 $RB7"; VF="FEHLER"; fi
 N6="$($PE -c "select count(*) from public.kind")"
 $PE -f "$ROOT/supabase/migrations/0006_rueckbau.sql" >/dev/null
 RB6="$($PE -c "select (to_regclass('public.klassenzuordnung') is null)::int || '|' || (to_regprocedure('public.loeschen_vorschau()') is null)::int || '|' || (select count(*) from public.kind) || '|' || (select count(*) > 0 from public.kind where abgang = '2027-07-31')")"
@@ -99,4 +107,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7$OUT8$OUT9" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7$OUT8$OUT9$OUT10" | grep -qE 'FEHLER|ERROR\b' 

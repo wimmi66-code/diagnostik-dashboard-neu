@@ -23,7 +23,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
 | B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | fertig |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | fertig |
-| B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
+| B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. PR #19. | S | 3 | S15 | Review |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | fertig |
 | B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | Prüfung FK |
 | B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | fertig |
@@ -32,13 +32,13 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S11 | Prüfung FK |
 | B-20 | E4 | Als Lehrkraft will ich Lösungsquote und Stufe je Kompetenz sehen. | M | 3 | S10 | fertig |
 | B-21 | E4 | Als Fachkonferenz will ich Aufgabensets Rechtschreibung Kl. 1–4 anlegen. | S | 4 | nach G4 | offen |
-| B-22 | E4 | Als Lehrkraft will ich Freitextantworten manuell bewerten. | S | 3 | nach G4 | offen |
+| B-22 | E4 | Als Lehrkraft will ich Freitextantworten manuell bewerten. Erledigt durch B-55 (Ä-30). | S | 3 | nach G4 | fertig |
 | B-23 | E4 | Als Fachkonferenz will ich Aufgabensets Sprachgebrauch Kl. 2–4 anlegen. | S | 4 | nach G4 | offen |
 | B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S7 | blockiert |
 | B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | fertig |
 | B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S6 | fertig |
-| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | nach G4 | offen |
-| B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. | S | 2 | nach G4 | offen |
+| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. Braucht Migration 0007 (freigegebene Pläne sind sonst unveränderlich). PR #19. | S | 3 | S15 | Review |
+| B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. PR #19. | S | 2 | S15 | Review |
 | B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
 | B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | fertig |
 | B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S12 | fertig |

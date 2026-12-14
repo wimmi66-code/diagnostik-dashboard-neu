@@ -14,6 +14,8 @@
 - „Förderplan-Vorschlag erstellen“ legt einen Entwurf an (höchstens 3 Ziele, jedes mit Befund).
 - Ziele, Maßnahmen und Zeitraum anpassen › „Entwurf speichern“.
 - „Freigeben“ erst, wenn Sie den Plan verantworten. Ohne Ihre Freigabe gilt kein Plan. Danach ist er unveränderlich, Änderungen nur über „Neue Version erstellen“. Einen Entwurf können Sie verwerfen.
+- Zum Überprüfungstermin (die Startseite erinnert 7 Tage vorher): je Ziel „erreicht“, „teilweise“ oder „nicht erreicht“ wählen › „Überprüfung speichern“. Für den nächsten Zeitraum „Neue Version erstellen“.
+- „Förderplan drucken“ druckt nur den Plan, ohne Namen. Den Namen tragen Sie auf dem Papier ein.
 
 **Ergebnisse selbst importieren** · Startseite › „Testergebnisse importieren“ › Datei ablegen › „Alle speichern“. Gespeichert werden nur Tests Ihrer Klassen; die App zeigt oben „Ihre Klassen“ und sperrt andere.
 
