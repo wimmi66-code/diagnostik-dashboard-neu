@@ -136,6 +136,23 @@ function server() {
       pruefe(/104/.test(await p.$eval('#imp-sammel', e => e.innerText).catch(() => '')), 'B16 Import: TESTDATEN-Datei mit 104 Tests erkannt');
     } else fehler('B16 demo/TESTDATEN_Demo_2025-27.csv fehlt');
 
+    // 7 Rückspielen in der App (B-54): Probedatei entschlüsseln, SQL-Teile erzeugen
+    const probe = path.join(__dirname, '..', '..', 'werkzeuge', 'probe-demodaten.dfgbak');
+    if (!fs.existsSync(path.join(APP, 'js', 'rueckspielen.js'))) console.log('-- B18 übersprungen: App-Stand ohne B-54');
+    else {
+      await oeffne('admin');
+      await p.click('#a-sich details summary').catch(() => {});
+      await p.setInputFiles('#s-datei', probe); await p.fill('#s-pw3', 'Probe-Passwort-2026!');
+      await p.click('#s-pruef'); await p.waitForSelector('#rs-los', { timeout: 20000 }).catch(() => {});
+      await p.click('#rs-los').catch(() => {}); await warte(1500);
+      const sql = await p.$$eval('[data-rs-sql]', l => l.map(t => t.value)).catch(() => []);
+      const node = require(path.join(APP, 'js', 'rueckspielen.js'));
+      pruefe(sql.length >= 2 && /^-- dfg-nrw Rückspielen, Teil 1 von /.test(sql[0]) && sql.some(x => x.includes('insert into public.kind'))
+        && /Prüfung nach dem Rückspielen/.test(sql[sql.length - 1]) && node.REIHENFOLGE.length === 21,
+        'B18 Rückspielen: Probesicherung entschlüsselt, SQL-Teile und Prüfabfrage erzeugt', sql.map(x => x.slice(0, 40)));
+      pruefe(await p.$eval('#s-pw3', e => e.value === '').catch(() => false), 'B18a Passwortfeld nach dem Prüfen geleert');
+    }
+
     pruefe(skriptfehler.length === 0, 'B17 keine Skriptfehler', skriptfehler.slice(0, 3));
   } catch (e) {
     fehler('Abbruch: ' + e.message.split('\n')[0]);

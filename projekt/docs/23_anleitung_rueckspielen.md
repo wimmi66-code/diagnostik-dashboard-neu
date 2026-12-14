@@ -15,17 +15,17 @@ Wer: Schulleitung mit der Projektleitung. Dauer etwa 45 Minuten, davon 20 Minute
 Die Konten im neuen Projekt sind neu. Wo die Sicherung auf eine Person verweist (importiert von, freigegeben von, bestätigt von, bewertet von, gestartet von), steht danach das erste Leitungskonto. Datum und Inhalt bleiben, nur der Name der handelnden Person geht verloren. Das Protokoll erhält einen Eintrag „rueckspielen“ mit dem Datum der Sicherung.
 
 ## Ablauf
-1. **Neues Projekt einrichten** wie in README.md, Abschnitt 1, Schritte 1–4 (Frankfurt, `supabase/schema.sql`). Danach die Migrationen 0002 bis 0006 in dieser Reihenfolge nach den Anleitungen docs/16 bis docs/19 ausführen. Jede Kontrollabfrage muss passen, bevor die nächste Migration folgt.
+1. **Neues Projekt einrichten** wie in README.md, Abschnitt 1, Schritte 1–4 (Frankfurt, `supabase/schema.sql`). Danach die Migrationen 0002 bis 0007 in dieser Reihenfolge nach den Anleitungen docs/16 bis docs/19 und docs/25 ausführen. Jede Kontrollabfrage muss passen, bevor die nächste Migration folgt.
 2. **App umstellen**: Projekt-URL und anon-Schlüssel des neuen Projekts in `js/config.js` eintragen. Das erledigt die verantwortliche Person selbst; die Datei kommt nie ins Repo.
 3. **Leitungskonto**: Sich selbst einladen, einmal anmelden, dann im SQL Editor `update public.profile set rolle = 'leitung' where email = '…';` ausführen (README.md, Abschnitt 3). Ohne Leitungskonto bricht jeder Teil mit „Kein Leitungskonto im Zielprojekt“ ab, und es wird nichts geschrieben.
-4. **Werkzeug öffnen**: `projekt/werkzeuge/rueckspielen.html` auf den Rechner laden (GitHub, Branch `projekt-dfg`, „Download raw file“) und per Doppelklick im Browser öffnen. Es arbeitet ohne Netz; Datei und Passwort verlassen den Rechner nicht.
-5. **Entschlüsseln**: Sicherungsdatei aus der IServ-Wolke wählen, Passwort eingeben, „Entschlüsseln und SQL erzeugen“. Das Werkzeug zeigt die Zeilen je Tabelle und erzeugt nummerierte Teile.
+4. **In der App öffnen** (ab PR #21, B-54): Mit dem Leitungskonto anmelden, Verwaltung › Verschlüsselte Sicherung › „Sicherung prüfen“. Ohne App (z. B. wenn sie noch auf das alte Projekt zeigt) geht dasselbe mit `projekt/werkzeuge/rueckspielen.html`: auf den Rechner laden (GitHub, Branch `projekt-dfg`, „Download raw file“) und per Doppelklick öffnen; es arbeitet ohne Netz. Beide erzeugen dieselben Teile. Datei und Passwort verlassen den Rechner in keinem Fall.
+5. **Entschlüsseln**: Sicherungsdatei aus der IServ-Wolke wählen, Passwort eingeben, „Prüfen“, dann „SQL-Teile erzeugen“ (im Werkzeug: „Entschlüsseln und SQL erzeugen“). Angezeigt werden die Zeilen je Tabelle und nummerierte Teile.
 6. **Teile ausführen**: Im SQL Editor für jeden Teil der Reihe nach „New query“, mit „Kopieren“ einfügen, „Run“. Erwartet: „Success. No rows returned“. Jeder Teil läuft ganz oder gar nicht; bricht einer ab, diesen Teil nach Behebung der Ursache erneut ausführen. Ein Teil, der zweimal läuft, fügt nichts doppelt ein.
 7. **Prüfen**: Die „Prüfabfrage“ ausführen. In jeder Zeile muss `befund = ok` stehen.
 8. **Nacharbeit**: Lehrkräfte einladen, in der Verwaltung ihre Klassen zuordnen, Keep-alive-Secrets in GitHub auf das neue Projekt umstellen (Betriebshandbuch, Abschnitt 4), danach sofort eine neue Sicherung herunterladen.
 9. **Kopie löschen**: Die heruntergeladene Datei und Kopien im Browser-Verlauf entfernen. Die SQL-Teile enthalten die Daten im Klartext und dürfen nirgends gespeichert werden.
 
-Ist ein Teil für den SQL Editor zu groß, im Werkzeug die „Höchstgröße je Teil“ von 400 auf 200 KB senken und neu erzeugen. Wo die Grenze des SQL Editors liegt, ist nicht geprüft [INFORMATION FEHLT].
+Ist ein Teil für den SQL Editor zu groß, im Werkzeug die „Höchstgröße je Teil“ von 400 auf 200 KB senken und neu erzeugen (die App erzeugt fest 400 KB). Wo die Grenze des SQL Editors liegt, ist nicht geprüft [INFORMATION FEHLT].
 
 ## Wie das Werkzeug schreibt
 - Reihenfolge nach Fremdschlüsseln: schuljahr, messzeitpunkt, regelversion, skala_bereich, kompetenz, massnahme, test, kind, ergebnis, spiegel_notiz, fallbesprechung, foerderstufe, foerderplan, foerderziel, foerderziel_befund, aufgabe, aufgabenset, aufgabenset_aufgabe, sitzung, antwort, klassenzuordnung. Förderpläne mit Vorgänger kommen nach ihrem Vorgänger.
