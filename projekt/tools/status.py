@@ -3,7 +3,7 @@
 from collections import defaultdict
 from pathlib import Path
 
-KAP = {f"S{i}": 8 for i in range(1, 16)} | {"S1": 6, "S2": 4, "S8": 4, "S13": 6}
+KAP = {f"S{i}": 8 for i in range(1, 17)} | {"S1": 6, "S2": 4, "S8": 4, "S13": 6}
 KAPAZITAET = sum(KAP.values())
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 

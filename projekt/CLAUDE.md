@@ -17,7 +17,7 @@ Dann `cd projekt && python3 tools/status.py`.
 
 ## Ablauf „Starte Iteration SX“
 1. Stories der Iteration aus dem Backlog nehmen, Kapazität beachten (tools/status.py warnt).
-2. Umsetzen, Tests ergänzen. `npm test` und `tests/sql/run.sh` müssen grün sein.
+2. Umsetzen, Tests ergänzen. `npm test`, `tests/sql/run.sh` und `npm run test:browser -- <Pfad zum App-Stand>` müssen grün sein (Browsertest gegen den Feature-Branch bzw. main; liest js/config.js nie).
 3. Backlog-Status, Risiken, Annahmen aktualisieren; Planänderungen ins Änderungsprotokoll (docs/06).
 4. Statusbericht docs/statusberichte/SXX.md nach Vorlage in docs/06.
 5. Unterlagen: Commit auf `projekt-dfg`. App-Code: Feature-Branch + Pull Request, nicht mergen.
