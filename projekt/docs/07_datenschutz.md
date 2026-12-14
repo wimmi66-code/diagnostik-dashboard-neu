@@ -28,10 +28,10 @@ Siehe Pflichtenheft 4.7. Konten nur für Erwachsene; Kinder über Sitzungscode (
 ## 6 Löschkonzept
 | Daten | Frist | Mechanismus |
 |---|---|---|
-| Befunde, Antworten, Förderpläne | Ende des Schuljahres nach Abgang [ANNAHME A-14; Frist nach VO-DV I: INFORMATION FEHLT] | pg_cron monatlich |
-| Sitzungsdaten ohne Antworten | 30 Tage | pg_cron |
+| Kind mit Befunden, Förderstufen, Förderplänen, Fallbesprechungen, Antworten, Klassenzuordnungen | Ende des Schuljahres nach Abgang [ANNAHME A-14; Frist nach VO-DV I: INFORMATION FEHLT] | Funktion loeschen_faellig (Migration 0006): pg_cron monatlich (I-17) oder Schulleitung in der App; Abgang setzt der Schuljahreswechsel (Klasse 4) oder die Schulleitung von Hand |
+| Sitzungen ohne Antworten | 30 Tage | im selben Löschlauf |
 | Lehrkraftkonto | 3 Monate nach Ausscheiden [ANNAHME] | manuell, Schulleitung |
-| Protokoll | 1 Jahr [ANNAHME] | pg_cron |
+| Protokoll | 1 Jahr [ANNAHME] | im selben Löschlauf |
 | Backups | rollierend 8 Wochen [ANNAHME] | Action |
 
 ## 7 Technische und organisatorische Maßnahmen (Auszug)

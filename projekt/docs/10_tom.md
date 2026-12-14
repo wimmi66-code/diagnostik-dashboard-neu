@@ -12,10 +12,10 @@ Stand 13.12.2026 · B-03. Spalte „Stand“: umgesetzt (im Bestand vorhanden un
 | Speicherort | Supabase-Region Frankfurt | umgesetzt laut Einrichtung; im Projekt prüfen |
 | Schlüssel | im Frontend nur der öffentliche anon-Schlüssel; Service-Schlüssel nie im Repo, nur als GitHub-Secret | organisatorisch, R-17 |
 | Öffentliches Repo | keine echten Ergebnisse, Namen oder Geheimnisse im Repo; Beispieldaten nur erfunden | organisatorisch; Bereinigung B-38 |
-| Integrität/Nachvollziehbarkeit | Protokoll von Importen, Freigaben, Löschungen; Regelversion an jeder Auswertung | geplant B-11, B-26, B-30 |
+| Integrität/Nachvollziehbarkeit | Protokoll von Importen, Freigaben, Schuljahreswechsel und Löschläufen (Schulleitung liest es in der Verwaltung); Regelversion an jeder Auswertung | umgesetzt B-11, B-26; B-30 in Review (PR #16) |
 | Verfügbarkeit | Keep-alive gegen Pausierung (Supabase Free, Workflow montags und donnerstags, Issue bei Fehler); verschlüsselte Sicherung durch die Schulleitung; Wiederherstellungsanleitung | B-32 umgesetzt (PR #12), B-33 geplant |
 | Belastbarkeit/Wiederherstellung | wöchentlicher JSON-Export durch Schulleitung, verschlüsselt in der IServ-Wolke; Wiederherstellungstest je Halbjahr | geplant B-32 |
-| Löschung | Löschroutine nach Frist mit Protokoll | geplant B-30 |
+| Löschung | Löschlauf nach Frist (A-14) mit Protokoll, Vorschau für die Schulleitung; monatlich über pg_cron oder von Hand | Migration 0006, Tests SJ8, SJ9; PR #16 in Review |
 | Kein Tracking | keine Analyse- oder Drittskripte | umgesetzt laut Bestand [im Code zu prüfen, B-02] |
 | Endgeräte | Bildschirmsperre an Schul-PCs und iPads; keine Ergebnisexporte auf privaten Geräten | organisatorisch [Regelung der Schule: INFORMATION FEHLT] |
 | Kinderseite (iPad) | ohne Anmeldung, nur mit Sitzungscode; zeigt nur Kennungen; Antworten liegen bis zur Übertragung im Browser-Speicher des iPads (IndexedDB) und werden danach gelöscht; keine Lösungen auf dem Gerät | umgesetzt B-16, B-18 (PR #13 gemergt), Tests KA0–KA14 |

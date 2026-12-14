@@ -65,6 +65,15 @@ sed -n 's/^-- \(begin;\|delete \|commit;\)/\1/p' "$ROOT/supabase/abfragen/demo_a
 DSW="$($PE -c "select count(*) from public.aufgabe where kompetenz = 'M-ZO-90'")|$($PE -c "select count(*) from public.kompetenz where id = 'M-ZO-90'")"
 if [ "$DS" = "Demo Mathematik Klasse 2|5" ] && [ "$DS2" = "$DS" ] && [ "$DSW" = "0|0" ]; then echo "OK KA14 Demo-Aufgabenset anlegen, wiederholen, entfernen"
 else echo "FEHLER KA14 $DS / $DS2 / $DSW"; VF="FEHLER"; fi
+# Migration 0006: Schuljahreswechsel und Löschung (auf 0005)
+K0006="$($PE -f "$ROOT/supabase/migrations/0006_schuljahr_loeschung.sql" 2>&1 | tail -1)"
+if [ "$K0006" = "t|t|t|t|t" ]; then echo "OK SJ0 Kontrollabfrage 0006"; else echo "FEHLER SJ0 $K0006"; VF="FEHLER"; fi
+OUT8="$($PE -f "$ROOT/tests/sql/70_schuljahr_test.sql" 2>&1 || true)"
+echo "$OUT8" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+N6="$($PE -c "select count(*) from public.kind")"
+$PE -f "$ROOT/supabase/migrations/0006_rueckbau.sql" >/dev/null
+RB6="$($PE -c "select (to_regclass('public.klassenzuordnung') is null)::int || '|' || (to_regprocedure('public.loeschen_vorschau()') is null)::int || '|' || (select count(*) from public.kind) || '|' || (select count(*) > 0 from public.kind where abgang = '2027-07-31')")"
+if [ "$RB6" = "1|1|$N6|true" ]; then echo "OK SJ10 Rückbau 0006 entfernt Klassenzuordnung und Funktionen, Kinder und Abgänge bleiben"; else echo "FEHLER SJ10 $RB6"; VF="FEHLER"; fi
 $PE -f "$ROOT/supabase/migrations/0005_rueckbau.sql" >/dev/null
 RB5="$($PE -c "select (to_regclass('public.sitzung') is null)::int || '|' || (select count(*) from public.test where verfahren <> 'XTEST')")"
 if [ "$RB5" = "1|104" ]; then echo "OK KA13 Rückbau 0005 entfernt Kurzaufgaben, Bestand bleibt (104 Tests)"; else echo "FEHLER KA13 $RB5"; VF="FEHLER"; fi
@@ -88,4 +97,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7$OUT8" | grep -qE 'FEHLER|ERROR\b' 
