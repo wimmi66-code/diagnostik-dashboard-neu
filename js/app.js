@@ -1305,7 +1305,36 @@
         const zeilen = d.quelle === 'lokal' && d.tabellen.lokal ? [{ name: 'Tests (lokal)', zeilen: (d.tabellen.lokal[0].tests || []).length }] : u.tabellen;
         box.innerHTML = `<div class="msg ok small">Sicherung lesbar: erstellt ${esc(new Date(u.erstellt).toLocaleString('de-DE'))}, Quelle ${esc(u.quelle)}.</div>
           <div class="table-wrap"><table class="small"><thead><tr><th>Tabelle</th><th class="r">Zeilen</th></tr></thead><tbody>${zeilen.map(x => `<tr><td>${esc(x.name)}</td><td class="r num">${x.zeilen.toLocaleString('de-DE')}</td></tr>`).join('')}</tbody></table></div>`;
+        $('#s-pw3').value = '';
+        if (d.quelle === 'online' && window.Rueckspielen) rueckspielenBox(box, d);
       } catch (e) { box.innerHTML = `<div class="msg err small">${esc(e.message)}</div>`; }
+    };
+  }
+
+  /* ---------- Rückspielen in ein neues Projekt (B-54): erzeugt SQL für den SQL Editor, schreibt selbst nichts ---------- */
+  function rueckspielenBox(box, d) {
+    const R = window.Rueckspielen, t = d.tabellen || {};
+    const hinweise = Object.keys(R.AUSGELASSEN).filter(n => (t[n] || []).length).map(n => `${esc(n)} (${t[n].length} Zeilen) bleibt aus: ${esc(R.AUSGELASSEN[n])}.`)
+      .concat(Object.keys(t).filter(n => !R.REIHENFOLGE.includes(n) && !R.AUSGELASSEN[n]).map(n => `Unbekannte Tabelle ${esc(n)} wird nicht zurückgespielt.`));
+    box.insertAdjacentHTML('beforeend', `<div id="rs-box" style="margin-top:12px"><h3 style="margin:0 0 4px">In ein neues Supabase-Projekt zurückspielen</h3>
+      <p class="muted">Nur nach Datenverlust oder Umzug. Die App erzeugt SQL-Teile; Sie führen sie der Reihe nach im SQL Editor des <b>neuen</b> Projekts aus (Anleitung projekt/docs/23, ab Schritt 4). Die Teile enthalten die Daten unverschlüsselt: nur kopieren, nicht als Datei speichern, nicht weitergeben.</p>
+      ${hinweise.length ? `<div class="msg small">${hinweise.join('<br>')}</div>` : ''}
+      <button class="btn" id="rs-los">SQL-Teile erzeugen</button><div id="rs-teile"></div></div>`);
+    $('#rs-los').onclick = () => {
+      const ziel = $('#rs-teile');
+      let teile;
+      try { teile = R.erzeugeTeile(d, 400 * 1024); } catch (e) { ziel.innerHTML = `<div class="msg err small">${esc(e.message)}</div>`; return; }
+      const liste = teile.map((sql, i) => [`Teil ${i + 1} von ${teile.length}`, sql]).concat([['Prüfabfrage (zum Schluss)', R.pruefabfrage(d)]]);
+      ziel.innerHTML = liste.map(([titel, sql], i) => `<div class="rs-teil" style="margin-top:8px"><b>${esc(titel)}</b> <span class="muted">(${Math.ceil(sql.length / 1024)} KB)</span>
+        <button class="btn" data-rs-kopie="${i}">Kopieren</button> <span class="muted" data-rs-ok="${i}"></span>
+        <textarea readonly rows="3" style="width:100%;font-family:monospace;font-size:11px" data-rs-sql="${i}"></textarea></div>`).join('');
+      liste.forEach(([, sql], i) => { ziel.querySelector(`[data-rs-sql="${i}"]`).value = sql; });
+      ziel.querySelectorAll('[data-rs-kopie]').forEach(b => b.onclick = async () => {
+        const i = b.dataset.rsKopie, ta = ziel.querySelector(`[data-rs-sql="${i}"]`);
+        try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+        ziel.querySelector(`[data-rs-ok="${i}"]`).textContent = 'kopiert ' + new Date().toLocaleTimeString('de-DE');
+      });
+      $('#rs-los').disabled = true;
     };
   }
 
