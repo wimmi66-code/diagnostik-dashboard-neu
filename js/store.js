@@ -401,12 +401,41 @@
       const ids = data.map(s => s.id), antw = [];
       if (ids.length) {
         for (let from = 0; ; from += 1000) {
-          const { data: a, error: e2 } = await sb.from('antwort').select('sitzung,kind,aufgabe,korrekt').in('sitzung', ids).range(from, from + 999);
+          const { data: a, error: e2 } = await sb.from('antwort').select('id,sitzung,kind,aufgabe,korrekt').in('sitzung', ids).range(from, from + 999);
           if (e2) throw e2;
           antw.push(...a); if (a.length < 1000) break;
         }
       }
       return data.map(s => Object.assign(s, { antworten: antw.filter(a => a.sitzung === s.id) }));
+    },
+    /** B-55: Freitext-Antworten einer Sitzung mit Frage und Antworttext */
+    async freitextAntworten(sitzung) {
+      const set = await this.aufgabenset(sitzung.aufgabenset);
+      const frei = new Map(((set && set.aufgaben) || []).filter(a => a.typ === 'freitext').map(a => [a.id, a.inhalt.frage]));
+      if (!frei.size) return [];
+      let rows;
+      if (!online) {
+        try { rows = (JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []).filter(a => a.sitzung === sitzung.id); } catch (e) { rows = []; }
+      } else {
+        const { data, error } = await sb.from('antwort').select('id,kind,aufgabe,antwort,korrekt,bewertet_von').eq('sitzung', sitzung.id).in('aufgabe', [...frei.keys()]);
+        if (error) throw error; rows = data;
+      }
+      return rows.filter(a => frei.has(a.aufgabe)).map(a => ({ id: a.id, kind: a.kind, aufgabe: a.aufgabe, frage: frei.get(a.aufgabe),
+        text: String((a.antwort || {}).wert ?? ''), korrekt: a.korrekt ?? null }))
+        .sort((a, b) => a.kind.localeCompare(b.kind, 'de', { numeric: true }) || a.frage.localeCompare(b.frage));
+    },
+    /** B-55: Lehrkraft bewertet eine Freitext-Antwort (RLS antwort_bewerten: nur Kinder der eigenen Klasse) */
+    async bewerteAntwort(id, korrekt) {
+      if (!online) {
+        let alle; try { alle = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { alle = []; }
+        const a = alle.find(x => x.id === id); if (!a) throw new Error('Antwort nicht gefunden.');
+        a.korrekt = korrekt; a.bewertet_von = 'lokal';
+        localStorage.setItem('dfg-lokal-antworten', JSON.stringify(alle)); return;
+      }
+      const { data: ses } = await sb.auth.getSession();
+      const { data, error } = await sb.from('antwort').update({ korrekt, bewertet_von: ses.session.user.id }).eq('id', id).select('id');
+      if (error) throw error;
+      if (!data.length) throw new Error('Keine Berechtigung für diese Antwort.');
     },
     /** Für B-20: Map Aufgabe → Kompetenz und Map Kompetenz → Beschreibung */
     async kurzKompetenzen() {
@@ -633,7 +662,7 @@
         mem.sitzungen = (mem.sitzungen || []).concat([s]);
         kinder.forEach((k, ki) => set.aufgaben.forEach((a, ai) => {
           const quote = ki % 5 === 0 ? 3 : 8, richtig = (ki * 7 + ai * 3 + si) % 10 < quote;
-          const wert = a.typ === 'freitext' ? 'Ich habe erst bis 10 gerechnet.' : (richtig ? a.loesung.wert : falsch(a));
+          const wert = a.typ === 'freitext' ? ['Ich habe erst bis 10 gerechnet.', '15 − 5 = 10, dann noch 3 weg, also 7.', 'Ich habe es gewusst.', 'mit den Fingern'][ki % 4] : (richtig ? a.loesung.wert : falsch(a));
           const zeit = new Date(beginn + (5 + ai * 3) * 6e4).toISOString();
           antw.push({ id: `demo-${si}-${ki}-${ai}`, sitzung: s.id, kind: k, aufgabe: a.id, antwort: { wert }, zeit, eingegangen: zeit, korrekt: Kurz.bewerte(a, { wert }) });
           n++;
