@@ -23,7 +23,7 @@ Alle Punkte, die die Projektleitung nicht selbst erledigen kann: Sie brauchen Zu
 |---|---|---|---|---|
 | 6 | **Annahmen bestätigen** A-31 bis A-39 | docs/00, je Zeile „bestätigt“ oder Änderungswunsch. | 30 Min | Status in docs/00 |
 | 7 | **G0 Projektauftrag** | Lastenheft (docs/01) freigeben, offene Annahmen aus Nr. 6. | 30 Min | Vermerk im Änderungsprotokoll docs/06 |
-| 8 | **Fachkonferenz einladen** (B-15, B-46, B-19, B-24) | Text unten (Vorlage 1). Konten: Supabase › Authentication › Users › „Invite user“, nach der ersten Anmeldung im SQL Editor `update public.profile set rolle = 'fachkonferenz' where email = '…';` | 15 Min + Sitzung 90 Min | Termin 05.01.2027, Konferenzraum [ANNAHME: Jahr 2027, genannt war 05.01.2026]; Konten bis 04.01.2027 angelegt |
+| 8 | **Fachkonferenz einladen** (B-15, B-46, B-19, B-24) | Text unten (Vorlage 1). Konten: Supabase › Authentication › Users › „Invite user“, nach der ersten Anmeldung im SQL Editor `update public.profile set rolle = 'fachkonferenz' where email = '…';` | 15 Min + Sitzung 90 Min | Termin 05.01.2027, 14:00, Konferenzraum (Ferien) [ANNAHME: Jahr 2027, genannt war 05.01.2026]; Konten bis 04.01.2027 angelegt |
 
 ## D Vor dem Echtbetrieb und dem Pilot
 
@@ -52,7 +52,7 @@ für das Diagnose- und Förderdashboard brauchen wir Ihre fachliche Entscheidung
 3. Je ein Aufgabenset Lesen und Mathematik für Klasse 1 bis 4 festlegen (8 Sets, nur eigene, kriteriumsorientierte Aufgaben, keine Aufgaben aus HSP, SLS, STOLLE oder LRP).
 4. Maßnahmenkatalog: je Kompetenz Maßnahme, Jahrgang, Material, Lizenz.
 
-Termin: Dienstag, 05.01.2027, Konferenzraum, Beginn [INFORMATION FEHLT: Uhrzeit], 90 Minuten. Tagesordnung und Vorlagen: docs/27 und docs/15. Vorher erhalten Sie einen Zugang zur App mit der Rolle Fachkonferenz; Ergebnisse einzelner Kinder sehen Sie damit nicht.
+Termin: Dienstag, 05.01.2027, Konferenzraum, Beginn 14:00 Uhr, 90 Minuten (in den Weihnachtsferien, Teilnahme freiwillig [INFORMATION FEHLT: Beschlussfähigkeit klären]). Tagesordnung und Vorlagen: docs/27 und docs/15. Vorher erhalten Sie einen Zugang zur App mit der Rolle Fachkonferenz; Ergebnisse einzelner Kinder sehen Sie damit nicht.
 
 ## Vorlage 2: Einladung Usability-Test
 

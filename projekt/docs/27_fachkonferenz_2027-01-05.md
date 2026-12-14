@@ -1,6 +1,6 @@
 # Sitzungsunterlage Fachkonferenz Deutsch und Mathematik, 05.01.2027
 
-Ort: Konferenzraum. Beginn [INFORMATION FEHLT: Uhrzeit], 90 Minuten. Leitung: Schulleitung, fachlich vorbereitet von der Projektleitung.
+Ort: Konferenzraum. Beginn 14:00 Uhr, 90 Minuten (in den Weihnachtsferien, Teilnahme freiwillig [INFORMATION FEHLT: Beschlussfähigkeit klären]). Leitung: Schulleitung, fachlich vorbereitet von der Projektleitung.
 Ziel: Beschlüsse zu B-15, B-46, B-19 und B-24, damit Kompetenzmodell, Förderstufen, Aufgabensets und Maßnahmenkatalog bis zur Demo D1 (22.02.2027) stehen.
 
 ## Vorbereitung (Schulleitung, bis 04.01.2027)
