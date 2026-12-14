@@ -131,3 +131,29 @@ do $$ declare n int := 0; v bigint; begin
   else raise notice 'FEHLER KA12 %', n; end if;
 end $$;
 reset role;
+
+-- KA15 Aufgabentypen Zuordnen und Legen (B-17): Bewertung in der Datenbank, Reihenfolge der Paare egal
+insert into aufgabe (id, kompetenz, jahrgang, niveau, typ, inhalt, loesung, eigenentwicklung_bestaetigt_von) values
+  ('a0000000-0000-0000-0000-000000000005', 'M-ZO-99', 3, 1, 'zuordnen', '{"frage":"Ordne zu.","links":["3 + 4","2 + 6"],"rechts":["8","7"]}', '{"wert":{"3 + 4":"7","2 + 6":"8"}}', '00000000-0000-0000-0000-00000000000c'),
+  ('a0000000-0000-0000-0000-000000000006', 'M-ZO-99', 3, 1, 'legen', '{"frage":"Lege das Wort Sonne.","bausteine":["ne","Son"]}', '{"wert":"Sonne"}', '00000000-0000-0000-0000-00000000000c');
+insert into aufgabenset (id, titel, jahrgang, bereich) values ('5e700000-0000-0000-0000-000000000002', 'Typen Test (fiktiv)', 3, 'Mathematik');
+insert into aufgabenset_aufgabe (set_id, aufgabe, pos) values
+  ('5e700000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000005', 1),
+  ('5e700000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000006', 2);
+create temp table s2 (id uuid, code text); grant all on s2 to authenticated, anon;
+set role authenticated;
+select set_config('test.uid', '00000000-0000-0000-0000-00000000000a', false);
+insert into s2 select id, code from sitzung_starten('3a', '2026/27', '5e700000-0000-0000-0000-000000000002', (select array_agg(kennung) from k3a2), 30);
+set role anon; select set_config('test.uid', '', false);
+create temp table r4 as select antworten_senden((select code from s2), jsonb_build_array(
+  jsonb_build_object('id', 'c0000000-0000-0000-0000-000000000001', 'kind', (select min(kennung) from k3a2), 'aufgabe', 'a0000000-0000-0000-0000-000000000005', 'antwort', '{"wert":{"2 + 6":"8","3 + 4":"7"}}'::jsonb),
+  jsonb_build_object('id', 'c0000000-0000-0000-0000-000000000002', 'kind', (select min(kennung) from k3a2), 'aufgabe', 'a0000000-0000-0000-0000-000000000006', 'antwort', '{"wert":"Sonne"}'::jsonb),
+  jsonb_build_object('id', 'c0000000-0000-0000-0000-000000000003', 'kind', (select max(kennung) from k3a2), 'aufgabe', 'a0000000-0000-0000-0000-000000000005', 'antwort', '{"wert":{"2 + 6":"7","3 + 4":"8"}}'::jsonb),
+  jsonb_build_object('id', 'c0000000-0000-0000-0000-000000000004', 'kind', (select max(kennung) from k3a2), 'aufgabe', 'a0000000-0000-0000-0000-000000000006', 'antwort', '{"wert":"neSon"}'::jsonb))) as j;
+create temp table o2 as select sitzung_oeffnen((select code from s2)) as j;
+reset role;
+select case when (select j from r4) = '{"neu":4,"schon_da":0,"abgelehnt":0}'::jsonb
+  and (select array_agg(korrekt order by id)::text from antwort where id::text like 'c0000000%') = '{t,t,f,f}'
+  and (select j from o2)::text !~ 'loesung' and (select j from o2)::text ~ 'bausteine'
+  then 'OK KA15 Zuordnen und Legen: richtig unabhängig von der Reihenfolge der Paare, falsch erkannt, keine Lösung auf dem iPad'
+  else 'FEHLER KA15 ' || (select j from r4)::text end;

@@ -63,7 +63,7 @@ DS="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
 DS2="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
 sed -n 's/^-- \(begin;\|delete \|commit;\)/\1/p' "$ROOT/supabase/abfragen/demo_aufgabenset.sql" | $PE >/dev/null
 DSW="$($PE -c "select count(*) from public.aufgabe where kompetenz = 'M-ZO-90'")|$($PE -c "select count(*) from public.kompetenz where id = 'M-ZO-90'")"
-if [ "$DS" = "Demo Mathematik Klasse 2|4" ] && [ "$DS2" = "$DS" ] && [ "$DSW" = "0|0" ]; then echo "OK KA14 Demo-Aufgabenset anlegen, wiederholen, entfernen"
+if [ "$DS" = "Demo Mathematik Klasse 2|5" ] && [ "$DS2" = "$DS" ] && [ "$DSW" = "0|0" ]; then echo "OK KA14 Demo-Aufgabenset anlegen, wiederholen, entfernen"
 else echo "FEHLER KA14 $DS / $DS2 / $DSW"; VF="FEHLER"; fi
 $PE -f "$ROOT/supabase/migrations/0005_rueckbau.sql" >/dev/null
 RB5="$($PE -c "select (to_regclass('public.sitzung') is null)::int || '|' || (select count(*) from public.test where verfahren <> 'XTEST')")"

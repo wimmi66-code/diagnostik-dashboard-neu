@@ -1,7 +1,7 @@
 -- Demo-Aufgabenset für den ersten Test der Testsitzung (Migration 0005 muss eingespielt sein).
 -- Eigene, einfache Beispielaufgaben der Projektleitung, nicht fachlich geprüft, nicht aus geschützten Tests.
 -- Die echten Sets legt die Fachkonferenz an (B-19). Entfernen: Block am Ende.
--- Im SQL Editor von Supabase ausführen. Ergebnis: eine Zeile „Demo Mathematik Klasse 2 | 4“.
+-- Im SQL Editor von Supabase ausführen. Ergebnis: eine Zeile „Demo Mathematik Klasse 2 | 5“.
 
 begin;
 
@@ -16,6 +16,7 @@ from (values
   ('00000000-0000-4000-8000-0000000d0201', 'zahl',     '{"frage": "7 + 5 = ?", "vorlesen": true}',                                   '{"wert": 12}'),
   ('00000000-0000-4000-8000-0000000d0202', 'zahl',     '{"frage": "15 − 8 = ?", "vorlesen": true}',                                  '{"wert": 7}'),
   ('00000000-0000-4000-8000-0000000d0203', 'auswahl',  '{"frage": "Welche Zahl ist größer?", "optionen": ["47", "74"], "vorlesen": true}', '{"wert": "74"}'),
+  ('00000000-0000-4000-8000-0000000d0205', 'zuordnen', '{"frage": "Welches Ergebnis gehört zu welcher Aufgabe?", "links": ["3 + 4", "2 + 6", "5 + 4"], "rechts": ["8", "9", "7"], "vorlesen": true}', '{"wert": {"3 + 4": "7", "2 + 6": "8", "5 + 4": "9"}}'),
   ('00000000-0000-4000-8000-0000000d0204', 'freitext', '{"frage": "Wie hast du 15 − 8 gerechnet? Schreibe es auf.", "vorlesen": true}', null)
 ) as v(id, typ, inhalt, loesung)
 on conflict (id) do nothing;
@@ -25,7 +26,7 @@ values ('00000000-0000-4000-8000-0000000d0200', 'Demo Mathematik Klasse 2', 2, '
 on conflict (id) do nothing;
 
 insert into public.aufgabenset_aufgabe (set_id, aufgabe, pos)
-select '00000000-0000-4000-8000-0000000d0200', a.id, row_number() over (order by a.id)
+select '00000000-0000-4000-8000-0000000d0200', a.id, row_number() over (order by a.typ = 'freitext', a.id)
 from public.aufgabe a where a.kompetenz = 'M-ZO-90'
 on conflict do nothing;
 

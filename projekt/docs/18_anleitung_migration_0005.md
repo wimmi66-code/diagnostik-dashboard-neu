@@ -24,9 +24,9 @@ Die Spalten bedeuten: Tabellen angelegt; das iPad darf eine Sitzung öffnen und 
 ## 2 Demo-Aufgabenset (optional, für den ersten Versuch)
 Noch gibt es keine echten Aufgabensets (B-19, Fachkonferenz). Zum Ausprobieren:
 1. Neue Abfrage, Inhalt von `projekt/supabase/abfragen/demo_aufgabenset.sql` einfügen, Run.
-2. Erwartet: `Demo Mathematik Klasse 2 | 4`.
+2. Erwartet: `Demo Mathematik Klasse 2 | 5`.
 
-Die vier Aufgaben sind eigene Beispiele der Projektleitung (Kompetenz `M-ZO-90`, als DEMO gekennzeichnet). Entfernen: der auskommentierte Block am Ende derselben Datei, ohne die Zeichen `--` ausführen.
+Die fünf Aufgaben sind eigene Beispiele der Projektleitung (Kompetenz `M-ZO-90`, als DEMO gekennzeichnet). Entfernen: der auskommentierte Block am Ende derselben Datei, ohne die Zeichen `--` ausführen.
 
 ## 3 Prüfen in der App (nach Merge von PR #13)
 1. App neu laden, Startseite › „Testsitzung starten“.
