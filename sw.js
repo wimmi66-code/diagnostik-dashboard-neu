@@ -1,7 +1,7 @@
 /* Service Worker: App-Hülle offline verfügbar; Daten kommen immer frisch aus der Datenbank. */
-const CACHE = 'diagnostik-v22';
+const CACHE = 'diagnostik-v23';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/regeln.js', 'js/empfehlung.js', 'js/foerderplan.js', 'js/fallbesprechung.js', 'js/sicherung.js', 'js/importpruefung.js', 'js/store.js', 'js/parser.js', 'js/spiegel.js', 'js/tabellen.js', 'js/analysen.js', 'js/config.js', 'js/fflate.min.js', 'js/iserv-export.js', 'icon.svg', 'manifest.webmanifest',
-  'kind.html', 'js/kind.js', 'js/puffer.js', 'js/kurzaufgaben.js'];
+  'kind.html', 'js/kind.js', 'js/puffer.js', 'js/kurzaufgaben.js', 'js/schuljahr.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
