@@ -21,7 +21,7 @@ Erwartet: `fallbesprechung`. Steht dort NULL, fehlt 0002 in diesem Projekt (sieh
 1. App neu laden. Ein Kinderprofil öffnen und unter „Fallbesprechung“ eine fiktive Besprechung mit zwei Rollen und „Stufe 3 beschlossen für: Lesen“ speichern.
 2. Im Bereich Lesen lässt sich jetzt „Stufe 3 (Fallbesprechung)“ auswählen und bestätigen. In Mathematik bleibt Stufe 3 gesperrt.
 3. Förderliste und Jahrgangsspiegel zeigen die Karte „Kinder je Förderstufe“.
-4. Testeintrag danach wieder löschen: Table Editor › `fallbesprechung` bzw. `foerderstufe` › Zeile löschen.
+4. Testeintrag löschen ist nicht nötig, das Projekt enthält nur Demodaten (A-22). Wer ihn entfernen will: im SQL Editor `delete from public.foerderstufe where kind = 'KENNUNG' and bestaetigt = 3;` und `delete from public.fallbesprechung where kind = 'KENNUNG';` (KENNUNG ersetzen).
 
 ## 3 Falls etwas nicht stimmt
 Inhalt von `projekt/supabase/migrations/0004_rueckbau.sql` ausführen. Fallbesprechungen und Förderstufen bleiben erhalten, nur die Spalte `bereiche` und die Prüfungen entfallen (Test FB8).

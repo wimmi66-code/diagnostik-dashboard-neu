@@ -13,7 +13,7 @@ Stand 13.12.2026 · B-03. Spalte „Stand“: umgesetzt (im Bestand vorhanden un
 | Schlüssel | im Frontend nur der öffentliche anon-Schlüssel; Service-Schlüssel nie im Repo, nur als GitHub-Secret | organisatorisch, R-17 |
 | Öffentliches Repo | keine echten Ergebnisse, Namen oder Geheimnisse im Repo; Beispieldaten nur erfunden | organisatorisch; Bereinigung B-38 |
 | Integrität/Nachvollziehbarkeit | Protokoll von Importen, Freigaben, Löschungen; Regelversion an jeder Auswertung | geplant B-11, B-26, B-30 |
-| Verfügbarkeit | Keep-alive gegen Pausierung (Supabase Free); Wiederherstellungsanleitung | geplant B-32, B-33 |
+| Verfügbarkeit | Keep-alive gegen Pausierung (Supabase Free, Workflow montags und donnerstags, Issue bei Fehler); verschlüsselte Sicherung durch die Schulleitung; Wiederherstellungsanleitung | B-32 umgesetzt (PR #12), B-33 geplant |
 | Belastbarkeit/Wiederherstellung | wöchentlicher JSON-Export durch Schulleitung, verschlüsselt in der IServ-Wolke; Wiederherstellungstest je Halbjahr | geplant B-32 |
 | Löschung | Löschroutine nach Frist mit Protokoll | geplant B-30 |
 | Kein Tracking | keine Analyse- oder Drittskripte | umgesetzt laut Bestand [im Code zu prüfen, B-02] |
