@@ -1238,17 +1238,18 @@
     }
     sicherungKarte(el);
     el.insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-head"><h2>Für IServ exportieren</h2>
-        <span class="muted small">Erzeugt die Arbeitsmappe für die IServ-Wolke mit allen ${state.tests.length} Tests, Jahrgangsspiegel, Übersicht und Analysen</span></div>
+        <span class="muted small">Erzeugt die Arbeitsmappe für die IServ-Wolke mit allen ${state.tests.length} Tests, Jahrgangsspiegel, Übersicht, Analysen, Verlauf je Kennung und freigegebenen Förderplänen</span></div>
       <p class="small">Die Datei in IServ unter Dateien › Wolke › Diagnostik hochladen und die alte Fassung ersetzen. Sie enthält nur Kennungen, keine Namen. Was in IServ von Hand nachgetragen wurde, steht nicht in der neuen Datei.</p>
       <div class="row"><button class="btn primary" id="a-iserv" ${state.tests.length ? '' : 'disabled'}>IServ-Datei herunterladen</button><span class="small" id="a-iserv-info"></span></div></div>`);
     $('#a-iserv').onclick = async () => {
       const info = $('#a-iserv-info'); info.textContent = 'Wird erstellt …';
       try {
         let notizen = []; try { notizen = await S.notizen(); } catch (e) { /* ohne Notizen */ }
-        const r = await window.IServExport.erstelle(state.tests, notizen);
+        let plaene = []; try { plaene = await S.freigegebenePlaene(); } catch (e) { meldung('Förderpläne nicht geladen, Export ohne Förderpläne: ' + e.message, true); }
+        const r = await window.IServExport.erstelle(state.tests, notizen, plaene);
         const heute = new Date().toISOString().slice(0, 10);
         download(`Diagnostik_Sonnenschule_${heute}.xlsx`, r.blob, r.blob.type);
-        info.innerHTML = `${r.anzahl.toLocaleString('de-DE')} Zeilen exportiert (Schuljahre ${esc(r.schuljahre.join(', '))}).` +
+        info.innerHTML = `${r.anzahl.toLocaleString('de-DE')} Zeilen exportiert (Schuljahre ${esc(r.schuljahre.join(', '))}), Blatt „Verlauf“, ${r.plaene === 1 ? '1 freigegebener Förderplan' : r.plaene + ' freigegebene Förderpläne'}.` +
           (r.ohneHalbjahr.length ? `<div class="msg err small" style="margin-top:6px">Halbjahr unbekannt, bitte in IServ in Spalte B nachtragen: ${r.ohneHalbjahr.map(esc).join('; ')}</div>` : '');
       } catch (e) { info.textContent = ''; meldung('Export fehlgeschlagen: ' + e.message, true); }
     };
@@ -1287,7 +1288,7 @@
   }
   const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f), stufenZahl, stufenTabelle };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
-  const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin, sitzung: renderSitzung };
+  const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin, sitzung: renderSitzung, aufgaben: renderAufgaben };
   /* ================= Startseite und Arbeitsbereiche (B-52) ================= */
   const BEREICH_NAME = { auswerten: 'Auswerten', einzelfall: 'Einzelfall', daten: 'Daten', sitzung: 'Kurzaufgaben' };
   const BEREICH_START = { auswerten: 'overview', einzelfall: 'kind', daten: 'import', sitzung: 'sitzung' };
@@ -1305,6 +1306,7 @@
       let sichtbar = b.includes('alle') ? !inStart : !inStart && b.includes(state.bereich);
       if (t.dataset.view === 'admin' && !darfDaten()) sichtbar = false;
       if (t.dataset.view === 'sitzung' && !darfSitzung()) sichtbar = false;
+      if (t.dataset.view === 'aufgaben' && !darfAufgaben()) sichtbar = false;
       t.classList.toggle('aus', !sichtbar);
     });
     $('#tab-bereich').textContent = inStart ? '' : BEREICH_NAME[state.bereich] || '';
@@ -1340,7 +1342,7 @@
           </div>
         </div>
       </div>
-      ${darfSitzung() ? `<div class="start-daten small"><span class="muted">Kurzaufgaben am iPad:</span><button class="btn small" id="st-sitzung" type="button">Testsitzung starten</button></div>` : ''}
+      ${darfSitzung() || darfAufgaben() ? `<div class="start-daten small"><span class="muted">Kurzaufgaben am iPad:</span>${darfSitzung() ? '<button class="btn small" id="st-sitzung" type="button">Testsitzung starten</button>' : ''}${darfAufgaben() ? '<button class="btn small" id="st-aufgaben" type="button">Aufgaben pflegen</button>' : ''}</div>` : ''}
       ${S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7) ? `<div class="msg small" style="margin-top:16px">Letzte verschlüsselte Sicherung von diesem Gerät: ${letzteSicherung() ? 'vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'noch keine'}. Bitte wöchentlich unter Verwaltung › Verschlüsselte Sicherung sichern.</div>` : ''}
       ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
         : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
@@ -1358,7 +1360,149 @@
     $('#st-import').onclick = () => zeige('import');
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
     const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
+    const au = $('#st-aufgaben'); if (au) au.onclick = () => zeige('aufgaben');
   }
+  /* ================= Aufgabenpflege (B-19): Schulleitung und Fachkonferenz ================= */
+  function darfAufgaben() { return !S.online || (state.session && ['leitung', 'fachkonferenz'].includes(state.session.rolle)); }
+  const KOMP_BEREICH = { 'D-LES': 'Lesen', 'D-RS': 'Rechtschreibung', 'D-SPR': 'Sprachgebrauch', 'M-ZO': 'Mathematik', 'M-RF': 'Mathematik', 'M-GM': 'Mathematik', 'M-DW': 'Mathematik' };
+  const KURZ_BEREICHE = ['Lesen', 'Rechtschreibung', 'Sprachgebrauch', 'Mathematik'];
+  let aufSet = null;   // gewähltes Set
+  async function renderAufgaben() {
+    const el = $('#view-aufgaben');
+    if (!darfAufgaben()) { el.innerHTML = '<div class="card"><p>Aufgaben pflegen Schulleitung und Fachkonferenz.</p></div>'; return; }
+    el.innerHTML = '<div class="card"><p class="muted">Lade …</p></div>';
+    let sets, komp, set = null;
+    try {
+      [sets, komp] = await Promise.all([S.aufgabensets(), S.kompetenzen()]);
+      if (sets && aufSet && sets.some(x => x.id === aufSet)) set = await S.aufgabenset(aufSet);
+    } catch (e) { el.innerHTML = `<div class="card"><p class="msg err">Aufgaben konnten nicht geladen werden: ${esc(e.message)}</p></div>`; return; }
+    if (sets === null) { el.innerHTML = '<div class="card"><h2>Aufgaben</h2><p class="msg">In der Datenbank fehlt Migration 0005 (Kurzaufgaben).</p></div>'; return; }
+    const kompName = new Map(komp.map(k => [k.id, k.beschreibung]));
+    const eigen = (x) => !x.demo;
+    el.innerHTML = `
+      <div class="card"><h2>Aufgabensets</h2>
+        <p class="muted small">Nur eigene Aufgaben der Schule, kriteriumsorientiert. Keine Aufgaben, Wortlisten oder Bilder aus geschützten Tests (HSP, SLS, STOLLE, LRP …). Je Kompetenz mindestens ${Kurz.KRITERIEN.mindestanzahl} Aufgaben, sonst zeigt die Auswertung keine Stufe.</p>
+        ${sets.length ? `<div class="table-wrap"><table><thead><tr><th>Titel</th><th>Klasse</th><th>Bereich</th><th class="num">Aufgaben</th><th></th></tr></thead><tbody>
+          ${sets.map(x => `<tr${x.id === aufSet ? ' class="gewaehlt"' : ''}><td>${esc(x.titel)}${x.demo ? ' <span class="badge">Demo</span>' : ''}</td><td>${x.jahrgang}</td><td>${esc(x.bereich)}</td><td class="num">${x.anzahl}</td>
+            <td class="si-aktion"><button class="btn small" data-set="${esc(x.id)}" type="button">${eigen(x) ? 'Bearbeiten' : 'Ansehen'}</button></td></tr>`).join('')}
+          </tbody></table></div>` : '<p class="muted">Noch keine Sets.</p>'}
+        <h3>Neues Set</h3>
+        <div class="si-zeile">
+          <div class="field" style="flex:1 1 240px"><label for="as-titel">Titel</label><input type="text" id="as-titel" maxlength="80" placeholder="z. B. Mathematik Klasse 2, Herbst"></div>
+          <div class="field"><label for="as-jg">Klasse</label><select id="as-jg">${[1, 2, 3, 4].map(j => `<option>${j}</option>`).join('')}</select></div>
+          <div class="field"><label for="as-ber">Bereich</label><select id="as-ber">${KURZ_BEREICHE.map(b => `<option>${b}</option>`).join('')}</select></div>
+          <button class="btn primary" id="as-neu" type="button">Set anlegen</button>
+        </div>
+      </div>
+      ${set ? setKarte(set, komp, kompName) : ''}
+      <div class="card"><h2>Kompetenzen <span class="muted small">${komp.length}</span></h2>
+        ${komp.length ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Bereich</th><th>Beschreibung</th></tr></thead><tbody>
+          ${komp.map(k => `<tr><td><code>${esc(k.id)}</code></td><td>${esc(k.bereich)}</td><td>${esc(k.beschreibung)}</td></tr>`).join('')}</tbody></table></div>`
+          : '<p class="msg">Noch keine Kompetenzen. Das Kompetenzmodell beschließt die Fachkonferenz (B-15, Vorlage kompetenzmodell.yaml). Ohne Kompetenz lässt sich keine Aufgabe speichern.</p>'}
+        <details${komp.length ? '' : ' open'}><summary>Kompetenz anlegen</summary>
+          <div class="si-zeile">
+            <div class="field"><label for="kp-ber">Bereich</label><select id="kp-ber">${Object.entries(KOMP_BEREICH).map(([p, b]) => `<option value="${p}">${p} · ${b}</option>`).join('')}</select></div>
+            <div class="field"><label for="kp-bis">Erwartung bis Ende</label><select id="kp-bis"><option value="2">Klasse 2</option><option value="4">Klasse 4</option></select></div>
+            <div class="field" style="flex:1 1 260px"><label for="kp-text">Beschreibung</label><input type="text" id="kp-text" maxlength="200" placeholder="z. B. Zahlen bis 100 darstellen und vergleichen"></div>
+          </div>
+          <div class="si-zeile">
+            <div class="field" style="flex:1 1 260px"><label for="kp-ziel">Förderziel-Vorlage</label><input type="text" id="kp-ziel" maxlength="200" placeholder="Das Kind kann …"></div>
+            <div class="field" style="flex:1 1 260px"><label for="kp-quelle">Quelle</label><input type="text" id="kp-quelle" maxlength="120" placeholder="Lehrplan Mathematik NRW 2021, S. … oder Beschluss Fachkonferenz"></div>
+            <button class="btn" id="kp-neu" type="button">Kompetenz speichern</button>
+          </div>
+        </details>
+      </div>`;
+    $$('[data-set]').forEach(b => { b.onclick = () => { aufSet = b.dataset.set; renderAufgaben(); }; });
+    $('#as-neu').onclick = async () => {
+      const titel = $('#as-titel').value.trim();
+      if (titel.length < 3) { meldung('Titel mit mindestens 3 Zeichen.', true); return; }
+      try { aufSet = await S.speichereAufgabenset({ titel, jahrgang: +$('#as-jg').value, bereich: $('#as-ber').value }); meldung('Set angelegt.'); renderAufgaben(); }
+      catch (e) { meldung('Set nicht angelegt: ' + e.message, true); }
+    };
+    $('#kp-neu').onclick = async () => {
+      const pre = $('#kp-ber').value, text = $('#kp-text').value.trim(), ziel = $('#kp-ziel').value.trim(), quelle = $('#kp-quelle').value.trim();
+      if (text.length < 5 || ziel.length < 5 || quelle.length < 3) { meldung('Beschreibung, Förderziel-Vorlage und Quelle ausfüllen.', true); return; }
+      const nr = Math.max(0, ...komp.filter(k => k.id.startsWith(pre + '-')).map(k => +k.id.slice(-2))) + 1;
+      if (nr > 99) { meldung('Keine freie Nummer mehr.', true); return; }
+      const id = pre + '-' + String(nr).padStart(2, '0');
+      try { await S.speichereKompetenz({ id, bereich: KOMP_BEREICH[pre], jahrgang_bis_ende: +$('#kp-bis').value, beschreibung: text, foerderziel_vorlage: ziel, quelle }); meldung(`Kompetenz ${id} gespeichert.`); renderAufgaben(); }
+      catch (e) { meldung('Kompetenz nicht gespeichert: ' + e.message, true); }
+    };
+    if (set) setAktionen(set, komp);
+  }
+
+  function aufgabeKurz(a) {
+    const i = a.inhalt || {}, l = a.loesung && a.loesung.wert;
+    const loes = a.typ === 'freitext' ? '<span class="muted">Lehrkraft bewertet</span>'
+      : a.typ === 'zuordnen' ? Object.entries(l || {}).map(([x, y]) => esc(x) + ' → ' + esc(y)).join(', ')
+      : a.typ === 'legen' ? (i.bausteine || []).map(esc).join(' | ') + ' → ' + esc(l)
+      : a.typ === 'auswahl' ? (i.optionen || []).map(o => o === l ? `<b>${esc(o)}</b>` : esc(o)).join(' / ')
+      : esc(l);
+    return `${esc(i.frage)}<div class="muted small">${esc(Kurz.TYPEN[a.typ] || a.typ)} · ${loes}</div>`;
+  }
+  function setKarte(set, komp, kompName) {
+    const fest = !!set.demo || String(set.id).startsWith('demo-');
+    const passend = komp.filter(k => k.bereich === set.bereich);
+    const jeKomp = {}; set.aufgaben.filter(a => a.typ !== 'freitext').forEach(a => { jeKomp[a.kompetenz] = (jeKomp[a.kompetenz] || 0) + 1; });
+    const zuWenig = Object.entries(jeKomp).filter(([, n]) => n < Kurz.KRITERIEN.mindestanzahl);
+    return `<div class="card" id="as-karte"><h2>${esc(set.titel)} <span class="muted small">Klasse ${set.jahrgang} · ${esc(set.bereich)}${set.genutzt ? ` · in ${set.genutzt} Sitzungen genutzt` : ''}</span></h2>
+      ${fest ? '<p class="msg">Demo-Set: nur zum Ansehen.</p>' : ''}
+      ${zuWenig.length ? `<p class="msg small">Weniger als ${Kurz.KRITERIEN.mindestanzahl} automatisch bewertete Aufgaben: ${zuWenig.map(([k, n]) => esc(k) + ' (' + n + ')').join(', ')}. Die Auswertung zeigt dafür keine Stufe.</p>` : ''}
+      ${set.aufgaben.length ? `<div class="table-wrap"><table><thead><tr><th class="num">Nr.</th><th>Aufgabe</th><th>Kompetenz</th><th class="num">Niveau</th>${fest ? '' : '<th></th>'}</tr></thead><tbody>
+        ${set.aufgaben.map((a, j) => `<tr><td class="num">${j + 1}</td><td>${aufgabeKurz(a)}</td><td title="${esc(kompName.get(a.kompetenz) || '')}"><code>${esc(a.kompetenz)}</code></td><td class="num">${a.niveau || ''}</td>
+          ${fest ? '' : `<td class="si-aktion"><button class="btn small" data-hoch="${j}" type="button" ${j ? '' : 'disabled'} aria-label="nach oben">↑</button> <button class="btn small" data-runter="${j}" type="button" ${j < set.aufgaben.length - 1 ? '' : 'disabled'} aria-label="nach unten">↓</button> <button class="btn small" data-raus="${j}" type="button">Entfernen</button></td>`}</tr>`).join('')}
+        </tbody></table></div>` : '<p class="muted">Noch keine Aufgaben.</p>'}
+      ${fest ? '' : `
+      <h3>Aufgabe hinzufügen</h3>
+      ${passend.length ? '' : `<p class="msg">Für ${esc(set.bereich)} gibt es noch keine Kompetenz. Bitte unten zuerst eine anlegen.</p>`}
+      <div class="si-zeile">
+        <div class="field" style="flex:1 1 220px"><label for="af-komp">Kompetenz</label><select id="af-komp">${passend.map(k => `<option value="${esc(k.id)}">${esc(k.id)} · ${esc(k.beschreibung)}</option>`).join('')}</select></div>
+        <div class="field"><label for="af-typ">Typ</label><select id="af-typ">${Object.entries(Kurz.TYPEN).map(([t, n]) => `<option value="${t}">${esc(n)}</option>`).join('')}</select></div>
+        <div class="field"><label for="af-niv">Niveau</label><select id="af-niv"><option>1</option><option>2</option><option>3</option></select></div>
+      </div>
+      <div class="field"><label for="af-frage">Frage (wird vorgelesen)</label><input type="text" id="af-frage" maxlength="300"></div>
+      <div id="af-extra" style="margin-top:10px"></div>
+      <label class="small af-eigen"><input type="checkbox" id="af-eigen"> Eigenentwicklung: Die Aufgabe stammt nicht aus einem geschützten Testverfahren oder Testheft.</label>
+      <div class="si-zeile"><button class="btn primary" id="af-speichern" type="button" ${passend.length ? '' : 'disabled'}>Aufgabe speichern</button>
+        ${set.genutzt ? '' : '<button class="btn" id="as-loeschen" type="button">Set löschen</button>'}</div>
+      <div id="af-fehler" class="msg err small hidden"></div>`}
+    </div>`;
+  }
+  function setAktionen(set, komp) {
+    const ids = set.aufgaben.map(a => a.id);
+    const ordne = async (neu) => { try { await S.ordneAufgaben(set.id, neu); renderAufgaben(); } catch (e) { meldung('Fehler: ' + e.message, true); } };
+    $$('[data-hoch]').forEach(b => { b.onclick = () => { const j = +b.dataset.hoch, n = ids.slice(); [n[j - 1], n[j]] = [n[j], n[j - 1]]; ordne(n); }; });
+    $$('[data-runter]').forEach(b => { b.onclick = () => { const j = +b.dataset.runter, n = ids.slice(); [n[j + 1], n[j]] = [n[j], n[j + 1]]; ordne(n); }; });
+    $$('[data-raus]').forEach(b => { b.onclick = () => { if (confirm('Aufgabe aus dem Set entfernen? Ergebnisse früherer Sitzungen bleiben erhalten.')) ordne(ids.filter((_, j) => j !== +b.dataset.raus)); }; });
+    const typ = $('#af-typ'); if (!typ) return;
+    const extra = () => {
+      const t = typ.value, ta = (id, ph, hilfe) => `<div class="field"><label for="${id}">${hilfe}</label><textarea id="${id}" rows="4" placeholder="${ph}"></textarea></div>`;
+      $('#af-extra').innerHTML = t === 'auswahl' ? ta('af-opt', '47\n74', 'Antworten, eine je Zeile') + '<div class="field" style="max-width:260px"><label for="af-richtig">Richtige Antwort</label><select id="af-richtig"></select></div>'
+        : t === 'zahl' ? '<div class="field" style="max-width:200px"><label for="af-zahl">Lösung (Zahl)</label><input type="text" id="af-zahl" inputmode="decimal"></div>'
+        : t === 'zuordnen' ? ta('af-paare', '3 + 4 = 7\n2 + 6 = 8', 'Paare, je Zeile „links = rechts“ (rechts wird beim Kind gemischt)')
+        : t === 'legen' ? '<div class="field"><label for="af-baus">Bausteine in richtiger Reihenfolge, getrennt durch |</label><input type="text" id="af-baus" placeholder="Son | ne"></div>'
+        : '<p class="muted small">Freitext bewertet die Lehrkraft. Er zählt erst danach in der Lösungsquote.</p>';
+      const opt = $('#af-opt');
+      if (opt) opt.oninput = () => { const o = opt.value.split('\n').map(x => x.trim()).filter(Boolean); $('#af-richtig').innerHTML = o.map((x, j) => `<option value="${j}">${esc(x)}</option>`).join(''); };
+    };
+    typ.onchange = extra; extra();
+    $('#af-speichern').onclick = async () => {
+      const v = (id) => { const e = $('#' + id); return e ? e.value : ''; };
+      const a = Kurz.ausMaske({ kompetenz: v('af-komp'), jahrgang: set.jahrgang, niveau: v('af-niv'), typ: typ.value, frage: v('af-frage'),
+        optionen: v('af-opt'), richtig: v('af-richtig'), zahl: v('af-zahl'), paare: v('af-paare'), bausteine: v('af-baus'), eigenentwicklung: $('#af-eigen').checked });
+      const f = Kurz.pruefeAufgabe(a), box = $('#af-fehler');
+      if (f.length) { box.innerHTML = f.map(esc).join('<br>'); box.classList.remove('hidden'); return; }
+      box.classList.add('hidden');
+      try { await S.speichereAufgabe(set.id, a); meldung('Aufgabe gespeichert.'); await renderAufgaben(); const k = $('#as-karte'); if (k) k.scrollIntoView(); }
+      catch (e) { meldung('Aufgabe nicht gespeichert: ' + e.message, true); }
+    };
+    const del = $('#as-loeschen');
+    if (del) del.onclick = async () => {
+      if (!confirm(`Set „${set.titel}“ löschen? Die Aufgaben bleiben in der Datenbank.`)) return;
+      try { await S.loescheAufgabenset(set.id); aufSet = null; meldung('Set gelöscht.'); renderAufgaben(); } catch (e) { meldung(e.message, true); }
+    };
+  }
+
   /* ================= Testsitzung mit Kurzaufgaben (B-16, B-18, B-20) ================= */
   const STUFE_KLASSE = { erreicht: 'gruen', teilweise: 'gelb', 'noch nicht': 'rot' };
   const lqText = (w) => !w || !w.bewertet ? '–' : Math.round(w.lq * 100) + ' %';
@@ -1553,7 +1697,7 @@
       await laden();
     }
     const h = location.hash.slice(1);
-    zeige(RENDER[h] && !(h === 'admin' && !darfDaten()) ? h : 'start');
+    zeige(RENDER[h] && !(h === 'admin' && !darfDaten()) && !(h === 'aufgaben' && !darfAufgaben()) ? h : 'start');
   }
   if (S.online) S.sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !state.session) start(); });
   start();

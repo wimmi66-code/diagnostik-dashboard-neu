@@ -244,3 +244,11 @@ tr.kp-haupt td { font-weight: 600; }
 .si-code { font: 700 2.6rem/1.2 ui-monospace, monospace; letter-spacing: 0.3em; margin: 4px 0; }
 .si-aktion { white-space: nowrap; }
 #si-detail h3 { margin: 20px 0 8px; }
+/* Aufgabenpflege (B-19) */
+#view-aufgaben .card + .card { margin-top: 16px; }
+#view-aufgaben h3 { margin: 18px 0 6px; }
+#view-aufgaben tr.gewaehlt td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+#view-aufgaben textarea { width: 100%; font: inherit; }
+#view-aufgaben details { margin-top: 12px; }
+#view-aufgaben summary { cursor: pointer; font-weight: 600; }
+.af-eigen { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; }

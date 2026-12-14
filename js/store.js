@@ -372,7 +372,7 @@
     /* ---------- Kurzaufgaben und Testsitzung (B-16, Migration 0005) ---------- */
     /** Aufgabensets mit Aufgabenzahl; null, wenn Migration 0005 fehlt */
     async aufgabensets() {
-      if (!online) return Kurz.DEMO_SETS.map(s => ({ id: s.id, titel: s.titel, jahrgang: s.jahrgang, bereich: s.bereich, anzahl: s.aufgaben.length, demo: true }));
+      if (!online) return Kurz.DEMO_SETS.concat(mem.aufgabensets || []).map(s => ({ id: s.id, titel: s.titel, jahrgang: s.jahrgang, bereich: s.bereich, anzahl: s.aufgaben.length, demo: !!s.demo }));
       const { data, error } = await sb.from('aufgabenset').select('id,titel,jahrgang,bereich,aufgabenset_aufgabe(count)').order('jahrgang').order('titel');
       if (error) { if (fehlt(error)) return null; throw error; }
       return data.map(s => ({ id: s.id, titel: s.titel, jahrgang: s.jahrgang, bereich: s.bereich, anzahl: (s.aufgabenset_aufgabe[0] || {}).count || 0 }));
@@ -410,12 +410,101 @@
     },
     /** Für B-20: Map Aufgabe → Kompetenz und Map Kompetenz → Beschreibung */
     async kurzKompetenzen() {
-      if (!online) return { kompetenzVon: new Map(Kurz.DEMO_SETS.flatMap(s => s.aufgaben.map(a => [a.id, a.kompetenz]))), namen: new Map(Object.entries(Kurz.DEMO_KOMPETENZ)) };
+      if (!online) return { kompetenzVon: new Map(Kurz.DEMO_SETS.concat(mem.aufgabensets || []).flatMap(s => s.aufgaben.map(a => [a.id, a.kompetenz]))),
+        namen: new Map(Object.entries(Kurz.DEMO_KOMPETENZ).map(([k, v]) => [k, v.name]).concat((mem.kompetenzen || []).map(k => [k.id, k.beschreibung]))) };
       const [{ data: auf, error: e1 }, { data: kom, error: e2 }] = await Promise.all([
         sb.from('aufgabe').select('id,kompetenz'), sb.from('kompetenz').select('id,beschreibung')]);
       if (e1) throw e1; if (e2 && !fehlt(e2)) throw e2;
       return { kompetenzVon: new Map(auf.map(a => [a.id, a.kompetenz])), namen: new Map((kom || []).map(k => [k.id, k.beschreibung])) };
     },
+    /* ---------- Aufgabenpflege (B-19): Schulleitung und Fachkonferenz; RLS aus Migration 0005 ---------- */
+    /** Kompetenzen [{ id, bereich, beschreibung }]; leer, solange das Kompetenzmodell fehlt (B-15) */
+    async kompetenzen() {
+      if (!online) return Object.entries(Kurz.DEMO_KOMPETENZ).map(([id, v]) => ({ id, bereich: v.bereich, beschreibung: v.name })).concat(mem.kompetenzen || []);
+      const { data, error } = await sb.from('kompetenz').select('id,bereich,beschreibung').order('id');
+      if (error) { if (fehlt(error)) return []; throw error; }
+      return data;
+    },
+    async speichereKompetenz(k) {
+      if (!/^[DM]-[A-Z]{2,3}-[0-9]{2}$/.test(k.id)) throw new Error('Kompetenz-ID ungültig.');
+      if (!online) { mem.kompetenzen = (mem.kompetenzen || []).concat([k]); lsSave(); return; }
+      const { error } = await sb.from('kompetenz').insert(k);
+      if (error) { if (error.code === '23505') throw new Error(`Kompetenz ${k.id} gibt es schon.`); throw error; }
+    },
+    /** Ein Set mit allen Aufgaben in Reihenfolge, Lösungen eingeschlossen (nur für Pflegende lesbar über RLS: angemeldet) */
+    async aufgabenset(id) {
+      if (!online) { const s = Kurz.DEMO_SETS.concat(mem.aufgabensets || []).find(x => x.id === id); return s ? JSON.parse(JSON.stringify(s)) : null; }
+      const { data: st, error } = await sb.from('aufgabenset').select('id,titel,jahrgang,bereich').eq('id', id).maybeSingle();
+      if (error) throw error; if (!st) return null;
+      const { data: sa, error: e2 } = await sb.from('aufgabenset_aufgabe').select('pos, aufgabe(id,kompetenz,jahrgang,niveau,typ,inhalt,loesung)').eq('set_id', id).order('pos');
+      if (e2) throw e2;
+      const { count, error: e3 } = await sb.from('sitzung').select('id', { count: 'exact', head: true }).eq('aufgabenset', id);
+      return Object.assign(st, { aufgaben: sa.map(x => x.aufgabe), genutzt: e3 ? null : count });
+    },
+    async speichereAufgabenset({ titel, jahrgang, bereich }) {
+      if (!online) {
+        const s = { id: 'set-' + Date.now().toString(36), titel, jahrgang, bereich, aufgaben: [] };
+        mem.aufgabensets = (mem.aufgabensets || []).concat([s]); lsSave(); return s.id;
+      }
+      const { data, error } = await sb.from('aufgabenset').insert({ titel, jahrgang, bereich }).select('id').single();
+      if (error) throw error; return data.id;
+    },
+    /** Set löschen; nicht möglich, solange Sitzungen darauf verweisen */
+    async loescheAufgabenset(id) {
+      if (!online) {
+        if ((mem.sitzungen || []).some(x => x.aufgabenset === id)) throw new Error('Mit diesem Set wurden schon Sitzungen durchgeführt. Es bleibt erhalten, damit Ergebnisse lesbar bleiben.');
+        mem.aufgabensets = (mem.aufgabensets || []).filter(x => x.id !== id); lsSave(); return;
+      }
+      const { error } = await sb.from('aufgabenset').delete().eq('id', id);
+      if (error) { if (error.code === '23503') throw new Error('Mit diesem Set wurden schon Sitzungen durchgeführt. Es bleibt erhalten, damit Ergebnisse lesbar bleiben.'); throw error; }
+    },
+    /** Neue Aufgabe anlegen und ans Ende des Sets hängen */
+    async speichereAufgabe(setId, a) {
+      const zeile = { kompetenz: a.kompetenz, jahrgang: a.jahrgang, niveau: a.niveau, typ: a.typ, inhalt: a.inhalt, loesung: a.loesung };
+      if (!online) {
+        const s = (mem.aufgabensets || []).find(x => x.id === setId);
+        if (!s) throw new Error('Demo-Sets lassen sich nicht ändern. Bitte ein eigenes Set anlegen.');
+        s.aufgaben.push(Object.assign({ id: 'auf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, zeile)); lsSave(); return;
+      }
+      const { data: sess } = await sb.auth.getSession();
+      const { data, error } = await sb.from('aufgabe').insert(Object.assign({ eigenentwicklung_bestaetigt_von: sess.session.user.id }, zeile)).select('id').single();
+      if (error) throw error;
+      const { data: max } = await sb.from('aufgabenset_aufgabe').select('pos').eq('set_id', setId).order('pos', { ascending: false }).limit(1);
+      const { error: e2 } = await sb.from('aufgabenset_aufgabe').insert({ set_id: setId, aufgabe: data.id, pos: ((max && max[0] && max[0].pos) || 0) + 1 });
+      if (e2) { await sb.from('aufgabe').delete().eq('id', data.id); throw e2; }
+    },
+    /** Reihenfolge setzen: ids in neuer Reihenfolge; fehlende IDs werden aus dem Set entfernt */
+    async ordneAufgaben(setId, ids) {
+      if (!online) {
+        const s = (mem.aufgabensets || []).find(x => x.id === setId); if (!s) return;
+        s.aufgaben = ids.map(id => s.aufgaben.find(a => a.id === id)).filter(Boolean); lsSave(); return;
+      }
+      const { data: alt, error } = await sb.from('aufgabenset_aufgabe').select('aufgabe').eq('set_id', setId);
+      if (error) throw error;
+      const weg = alt.map(x => x.aufgabe).filter(a => !ids.includes(a));
+      if (weg.length) { const { error: e } = await sb.from('aufgabenset_aufgabe').delete().eq('set_id', setId).in('aufgabe', weg); if (e) throw e; }
+      for (const [i, id] of ids.entries()) {
+        const { error: e } = await sb.from('aufgabenset_aufgabe').update({ pos: i + 1 }).eq('set_id', setId).eq('aufgabe', id);
+        if (e) throw e;
+      }
+    },
+
+    /* ---------- Export (B-14): freigegebene Förderpläne aller sichtbaren Kinder ---------- */
+    async freigegebenePlaene() {
+      if (!online) return JSON.parse(JSON.stringify((mem.foerderplaene || []).filter(p => p.freigegeben_am)));
+      const { data: pl, error } = await sb.from('foerderplan').select('*').not('freigegeben_am', 'is', null).order('kind');
+      if (error) { if (fehlt(error)) return []; throw error; }
+      const zi = [];
+      for (let i = 0; i < pl.length; i += 200) {
+        const { data, error: e2 } = await sb.from('foerderziel').select('*').in('plan', pl.slice(i, i + 200).map(p => p.id));
+        if (e2) throw e2; zi.push(...data);
+      }
+      const mz = (m) => Array.isArray(m) ? { nr: 99, liste: m } : (m || { liste: [] });
+      return pl.map(p => Object.assign(p, { ziele: zi.filter(z => z.plan === p.id).map(z => { const m = mz(z.massnahmen);
+        return { nr: m.nr, bereich: m.bereich || '', kompetenz: z.kompetenz, ziel: z.ziel, massnahmen: m.liste || [], begruendung: m.begruendung || '', material: z.material || '' }; })
+        .sort((a, b) => a.nr - b.nr) }));
+    },
+
     async sitzungBeenden(id) {
       const jetzt = new Date().toISOString();
       if (!online) { (mem.sitzungen || []).forEach(s => { if (s.id === id && !s.beendet_am) s.beendet_am = jetzt; }); lsSave(); return; }
