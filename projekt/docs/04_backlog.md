@@ -43,9 +43,9 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | fertig |
 | B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S12 | fertig |
 | B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export (PR #12, gemergt 14.12.2026: Workflow, verschlüsselte Sicherung in der Verwaltung). | M | 2 | S8 | fertig |
-| B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | offen |
-| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S13 | offen |
-| B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | offen |
+| B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | Review |
+| B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S13 | Review |
+| B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | Durchführung offen |
 | B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S14 | offen |
 | B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
@@ -61,3 +61,5 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, gemergt 13.12.2026). | S | 2 | S5 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
 | B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11, gemergt 13.12.2026). | M | 3 | S8 | fertig |
+| B-54 | E6 | Als Schulleitung will ich eine verschlüsselte Sicherung nach Datenverlust in ein neues Supabase-Projekt zurückspielen können (Anleitung und Werkzeug, Probe mit Demodaten). Vorschlag aus S13 zu R-11. | S | 3 | – | offen |
+| B-55 | E4 | Als Lehrkraft will ich Freitext-Antworten einer Sitzung lesen und als richtig oder nicht richtig bewerten; die Lösungsquote zählt sie danach mit. Vorschlag aus S13 (docs/22, Abschnitt 5). | S | 2 | – | offen |
