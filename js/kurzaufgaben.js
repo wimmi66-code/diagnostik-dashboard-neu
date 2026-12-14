@@ -26,7 +26,60 @@
   ];
 
   /** Namen der Demo-Kompetenzen; online kommen sie aus der Tabelle kompetenz (B-15) */
-  const DEMO_KOMPETENZ = { 'M-ZO-01': 'Zahlen bis 100 (Demo)', 'D-LES-01': 'Wörter und Sätze lesen (Demo)' };
+  const DEMO_KOMPETENZ = {
+    'D-LES-01': { bereich: 'Lesen', name: 'Wörter und Sätze lesen (Demo)' },
+    'D-RS-01': { bereich: 'Rechtschreibung', name: 'Lautgetreu schreiben (Demo)' },
+    'D-SG-01': { bereich: 'Sprachgebrauch', name: 'Wortarten erkennen (Demo)' },
+    'M-ZO-01': { bereich: 'Mathematik', name: 'Zahlen bis 100 (Demo)' } };
+  const TYPEN = { auswahl: 'Auswahl', zahl: 'Zahl eingeben', zuordnen: 'Zuordnen', legen: 'Wort legen', freitext: 'Freitext (Lehrkraft bewertet)' };
+  /** Namen geschützter Verfahren: Hinweis, wenn eine Aufgabe sie nennt (R-05, keine Übernahme aus Testheften) */
+  const GESCHUETZT = /\b(HSP|SLS|STOLLE|LRP|ELFE|DEMAT|HRT|Hamburger Schreib|Salzburger Lese|Stolperw)/i;
+
+  /** Prüft eine Aufgabe vor dem Speichern; Ergebnis: Liste von Fehlertexten (leer = gültig) */
+  function pruefeAufgabe(a) {
+    const f = [], i = a.inhalt || {}, l = a.loesung && a.loesung.wert;
+    if (!a.kompetenz) f.push('Kompetenz fehlt.');
+    if (!TYPEN[a.typ]) f.push('Aufgabentyp unbekannt.');
+    if (!(a.niveau >= 1 && a.niveau <= 3)) f.push('Niveau 1 bis 3.');
+    if (!(a.jahrgang >= 1 && a.jahrgang <= 4)) f.push('Jahrgang 1 bis 4.');
+    const frage = String(i.frage || '').trim();
+    if (frage.length < 2 || frage.length > 300) f.push('Frage mit 2 bis 300 Zeichen.');
+    if (GESCHUETZT.test(JSON.stringify(i))) f.push('Die Aufgabe nennt ein geschütztes Testverfahren. Bitte nur eigene Aufgaben.');
+    if (!a.eigenentwicklung) f.push('Bitte bestätigen, dass die Aufgabe eine Eigenentwicklung ist.');
+    if (a.typ === 'auswahl') {
+      const o = i.optionen || [];
+      if (o.length < 2 || o.length > 6) f.push('Auswahl: 2 bis 6 Antworten.');
+      if (new Set(o).size !== o.length) f.push('Auswahl: Antworten doppelt.');
+      if (!o.includes(l)) f.push('Auswahl: richtige Antwort wählen.');
+    } else if (a.typ === 'zahl') {
+      if (typeof l !== 'number' || !Number.isFinite(l)) f.push('Zahl: Lösung muss eine Zahl sein.');
+    } else if (a.typ === 'zuordnen') {
+      const li = i.links || [], re = i.rechts || [];
+      if (li.length < 2 || li.length > 6) f.push('Zuordnen: 2 bis 6 Paare.');
+      if (new Set(li).size !== li.length) f.push('Zuordnen: linke Seite doppelt.');
+      if (!l || typeof l !== 'object' || li.some(x => !l[x] || !re.includes(l[x]))) f.push('Zuordnen: jedes Paar braucht eine rechte Seite.');
+    } else if (a.typ === 'legen') {
+      const b = i.bausteine || [];
+      if (b.length < 2 || b.length > 12) f.push('Legen: 2 bis 12 Bausteine.');
+      if (b.join('') !== l) f.push('Legen: Bausteine in richtiger Reihenfolge eingeben.');
+    } else if (a.typ === 'freitext' && a.loesung) f.push('Freitext hat keine Lösung.');
+    return f;
+  }
+  /** Eingaben der Maske in eine Aufgabe übersetzen. Zuordnen: Zeilen „links = rechts“; Legen: Bausteine durch | getrennt. */
+  function ausMaske(m) {
+    const zeilen = (t) => String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean);
+    const a = { kompetenz: m.kompetenz, jahrgang: +m.jahrgang, niveau: +m.niveau, typ: m.typ, eigenentwicklung: !!m.eigenentwicklung,
+      inhalt: { frage: String(m.frage || '').trim(), vorlesen: true }, loesung: null };
+    if (m.typ === 'auswahl') { a.inhalt.optionen = zeilen(m.optionen); a.loesung = { wert: a.inhalt.optionen[+m.richtig] }; }
+    if (m.typ === 'zahl') { const v = String(m.zahl || '').trim().replace(',', '.'); a.loesung = { wert: v === '' ? null : Number(v) }; }
+    if (m.typ === 'zuordnen') {
+      const p = zeilen(m.paare).map(z => z.split('=').map(x => x.trim()));
+      a.inhalt.links = p.map(x => x[0]); a.inhalt.rechts = [...new Set(p.map(x => x[1] || ''))];
+      a.loesung = { wert: Object.fromEntries(p.map(x => [x[0], x[1] || ''])) };
+    }
+    if (m.typ === 'legen') { a.inhalt.bausteine = String(m.bausteine || '').split('|').map(x => x.trim()).filter(Boolean); a.loesung = { wert: a.inhalt.bausteine.join('') }; }
+    return a;
+  }
   /** Schwellen für eigene Aufgaben, wie config/kriterien.json (A-10, Bestätigung durch die Fachkonferenzen offen) */
   const KRITERIEN = { stufen: [['erreicht', 0.8], ['teilweise', 0.5], ['noch nicht', 0]], mindestanzahl: 4 };
 
@@ -98,7 +151,7 @@
     return a;
   }
 
-  const Kurz = { DEMO_SETS, DEMO_KOMPETENZ, KRITERIEN, CODE_RE, NACHSENDEN_STUNDEN, bewerte, neuerCode, symbol, auswertung, stufe, kompetenzAuswertung, mische };
+  const Kurz = { TYPEN, pruefeAufgabe, ausMaske, DEMO_SETS, DEMO_KOMPETENZ, KRITERIEN, CODE_RE, NACHSENDEN_STUNDEN, bewerte, neuerCode, symbol, auswertung, stufe, kompetenzAuswertung, mische };
   root.Kurz = Kurz;
   if (typeof module !== 'undefined') module.exports = Kurz;
 })(typeof window !== 'undefined' ? window : globalThis);

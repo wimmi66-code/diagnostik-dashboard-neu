@@ -61,7 +61,46 @@
     return (t[1] || t[2]).replace(/^\//, '');
   }
 
-  async function erstelle(tests, notizen) {
+  /** B-14: Verlauf je Kennung (eine Zeile je Kennung, Verfahren und Halbjahr), aus den Zeilen des Blatts „Eingabe“ */
+  function verlauf(z, tests) {
+    const fach = new Map(tests.map(t => [t.verfahren, t.fach]));
+    return z.map(r => [r[5], fach.get(r[4]) || null, r[4], r[0], r[1], r[3], r[6], r[7], r[8]])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'de', { numeric: true }) || String(a[2]).localeCompare(String(b[2])) ||
+        String(a[3]).localeCompare(String(b[3])) || (a[4] || 0) - (b[4] || 0));
+  }
+  /** B-14, LH-C4: nur freigegebene Förderpläne (freigegeben_am gesetzt), je Ziel eine Zeile */
+  function planZeilen(plaene) {
+    const d = (x) => x ? String(x).slice(0, 10) : null;
+    const STATUS = { freigegeben: 'freigegeben', ueberprueft: 'überprüft', fortgeschrieben: 'fortgeschrieben' };
+    const out = [];
+    for (const p of [...(plaene || [])].filter(p => p.freigegeben_am)
+      .sort((a, b) => String(a.kind).localeCompare(String(b.kind), 'de', { numeric: true }) || a.version - b.version)) {
+      const ziele = p.ziele && p.ziele.length ? p.ziele : [{}];
+      ziele.forEach((z, i) => out.push([p.kind, p.version, STATUS[p.status] || p.status, d(p.beginn), d(p.ueberpruefung), d(p.freigegeben_am),
+        z.ziel ? i + 1 : null, z.bereich || null, z.ziel || null, (z.massnahmen || []).join('; ') || null, z.begruendung || null]));
+    }
+    return out;
+  }
+  const SPALTE = (n) => String.fromCharCode(65 + n);
+  /** Neues Blatt am Ende der Mappe; Kopfzeile im Stil der Kopfzeile von „Eingabe“, erste Zeile fixiert */
+  function neuesBlatt(dateien, dec, enc, name, kopf, daten, breiten, kopfStil) {
+    const nr = Object.keys(dateien).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).map(n => +n.match(/(\d+)\.xml$/)[1]).reduce((a, b) => Math.max(a, b), 0) + 1;
+    const zeile = (r, werte, stil) => `<row r="${r}">${werte.map((w, j) => zelle(SPALTE(j) + r, stil, w)).join('')}</row>`;
+    dateien[`xl/worksheets/sheet${nr}.xml`] = enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      `<cols>${breiten.map((b, j) => `<col min="${j + 1}" max="${j + 1}" width="${b}" customWidth="1"/>`).join('')}</cols>` +
+      `<sheetData>${zeile(1, kopf, kopfStil)}${daten.map((r, i) => zeile(i + 2, r, 0)).join('')}</sheetData></worksheet>`);
+    let wb = dec(dateien['xl/workbook.xml']), rels = dec(dateien['xl/_rels/workbook.xml.rels']), ct = dec(dateien['[Content_Types].xml']);
+    const ids = [...rels.matchAll(/Id="rId(\d+)"/g)].map(m => +m[1]), rid = 'rId' + (Math.max(0, ...ids) + 1);
+    const sid = Math.max(0, ...[...wb.matchAll(/sheetId="(\d+)"/g)].map(m => +m[1])) + 1;
+    wb = wb.replace('</sheets>', `<sheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" name="${xml(name)}" sheetId="${sid}" state="visible" r:id="${rid}"/></sheets>`);
+    rels = rels.replace('</Relationships>', `<Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="/xl/worksheets/sheet${nr}.xml" Id="${rid}"/></Relationships>`);
+    ct = ct.replace('</Types>', `<Override PartName="/xl/worksheets/sheet${nr}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+    dateien['xl/workbook.xml'] = enc(wb); dateien['xl/_rels/workbook.xml.rels'] = enc(rels); dateien['[Content_Types].xml'] = enc(ct);
+  }
+
+  async function erstelle(tests, notizen, plaene) {
     const F = root.fflate; if (!F) throw new Error('Zip-Bibliothek fehlt (js/fflate.min.js).');
     const { zeilen: z, ohneHalbjahr } = zeilen(tests);
     if (!z.length) throw new Error('Keine Ergebnisse für HSP, LRP, SLS oder STOLLE vorhanden.');
@@ -84,6 +123,13 @@
       }));
     };
     fuelle('Eingabe', z, 'ABCDEFGHIJ');
+    const pE = blattPfad(dateien, dec, 'Eingabe');
+    const kopfStil = ((dec(dateien[pE]).match(/<c r="A1" s="(\d+)"/) || [])[1]) || 0;
+    const vz = verlauf(z, tests);
+    neuesBlatt(dateien, dec, enc, 'Verlauf', ['Kennung', 'Fach', 'Verfahren', 'Schuljahr', 'Halbjahr', 'Klasse', 'T-Wert', 'Prozentrang', 'Rohwert/LQ'], vz, [12, 14, 11, 11, 9, 8, 9, 11, 11], kopfStil);
+    const pz = planZeilen(plaene);
+    neuesBlatt(dateien, dec, enc, 'Förderpläne', ['Kennung', 'Version', 'Status', 'Beginn', 'Überprüfung', 'Freigegeben am', 'Ziel Nr.', 'Bereich', 'Förderziel', 'Maßnahmen', 'Befundbezug'],
+      pz.length ? pz : [['Keine freigegebenen Förderpläne.']], [12, 8, 13, 11, 11, 14, 8, 15, 50, 50, 50], kopfStil);
     // Klassenleitung und Maßnahmen aus dem Jahrgangsspiegel des Dashboards
     const nz = (notizen || []).filter(n => n.klassenleitung || n.text).slice(0, 400)
       .map(n => [n.schuljahr, +n.halbjahr || null, n.klasse ? n.klasse : 'Jg' + n.stufe, n.klassenleitung || null, n.text || null]);
@@ -104,8 +150,8 @@
     dateien[pA] = enc(a);
 
     const blob = new Blob([F.zipSync(dateien, { level: 6 })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    return { blob, anzahl: z.length, notizen: nz.length, ohneHalbjahr, schuljahre: jahre };
+    return { blob, anzahl: z.length, notizen: nz.length, ohneHalbjahr, schuljahre: jahre, verlauf: vz.length, plaene: new Set(pz.map(r => r[0] + '/' + r[1])).size };
   }
 
-  root.IServExport = { zeilen, erstelle, halbjahr };
+  root.IServExport = { zeilen, erstelle, halbjahr, verlauf, planZeilen };
 })(typeof window !== 'undefined' ? window : globalThis);
