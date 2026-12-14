@@ -231,3 +231,15 @@ tr.kp-haupt td { font-weight: 600; }
   .view { display: none !important; } .view.active { display: block !important; }
   body { background: #fff; }
 }
+
+/* Testsitzung (B-16) */
+#view-sitzung .card + .card { margin-top: 16px; }
+#view-sitzung h2 .btn { margin-left: 8px; vertical-align: middle; }
+.si-zeile { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 12px 0; }
+.si-kinder { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px 12px; margin: 0 0 12px; }
+.si-kinder legend { padding: 0 4px; }
+.si-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px 12px; }
+.si-kind { display: flex; gap: 6px; align-items: center; font-size: 0.9rem; min-height: 32px; }
+.si-codebox { margin-top: 16px; padding: 16px; border: 2px solid var(--accent); border-radius: var(--radius); text-align: center; }
+.si-code { font: 700 2.6rem/1.2 ui-monospace, monospace; letter-spacing: 0.3em; margin: 4px 0; }
+.si-aktion { white-space: nowrap; }

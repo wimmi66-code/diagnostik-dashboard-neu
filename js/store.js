@@ -85,6 +85,13 @@
     },
 
     async speichereTest(meta, ergebnisse, ersetzen) {
+      if (online) {
+        // B-47: Ersetzen und Einfügen in einer Transaktion (Migration 0005); ohne 0005 der bisherige Weg
+        const { data, error } = await sb.rpc('test_importieren', { p_test: meta, p_ergebnisse: ergebnisse, p_ersetzen: !!ersetzen });
+        if (!error) return data;
+        if (error.code === '23505') { const e = new Error('Dieser Test ist bereits gespeichert.'); e.code = 'DUP'; throw e; }
+        if (!(error.code === 'PGRST202' || /could not find the function/i.test(error.message || ''))) throw error;
+      }
       const dup = await this.findeDuplikat(meta);
       if (dup && !ersetzen) { const e = new Error('Dieser Test ist bereits gespeichert.'); e.code = 'DUP'; throw e; }
       if (dup) await this.loescheTest(dup.id);
@@ -362,6 +369,52 @@
       catch (e) { if (fehlt(e)) return null; throw e; }
     },
 
+    /* ---------- Kurzaufgaben und Testsitzung (B-16, Migration 0005) ---------- */
+    /** Aufgabensets mit Aufgabenzahl; null, wenn Migration 0005 fehlt */
+    async aufgabensets() {
+      if (!online) return Kurz.DEMO_SETS.map(s => ({ id: s.id, titel: s.titel, jahrgang: s.jahrgang, bereich: s.bereich, anzahl: s.aufgaben.length, demo: true }));
+      const { data, error } = await sb.from('aufgabenset').select('id,titel,jahrgang,bereich,aufgabenset_aufgabe(count)').order('jahrgang').order('titel');
+      if (error) { if (fehlt(error)) return null; throw error; }
+      return data.map(s => ({ id: s.id, titel: s.titel, jahrgang: s.jahrgang, bereich: s.bereich, anzahl: (s.aufgabenset_aufgabe[0] || {}).count || 0 }));
+    },
+    async sitzungStarten({ klasse, schuljahr, set, kinder, minuten }) {
+      if (online) {
+        const { data, error } = await sb.rpc('sitzung_starten', { p_klasse: klasse, p_schuljahr: schuljahr, p_set: set, p_kinder: kinder, p_minuten: minuten });
+        if (error) throw error;
+        return data[0];
+      }
+      const jetzt = Date.now();
+      const s = { id: 'lokal-' + jetzt, code: Kurz.neuerCode(), klasse, schuljahr, aufgabenset: set, kinder, gestartet_von: 'lokal',
+        gestartet_am: new Date(jetzt).toISOString(), gueltig_bis: new Date(jetzt + minuten * 60000).toISOString(), beendet_am: null };
+      mem.sitzungen = (mem.sitzungen || []).concat([s]); lsSave();
+      return { id: s.id, code: s.code, gueltig_bis: s.gueltig_bis };
+    },
+    /** Letzte 20 Sitzungen mit ihren Antworten; null, wenn Migration 0005 fehlt */
+    async sitzungen() {
+      if (!online) {
+        let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
+        return (mem.sitzungen || []).slice().sort((a, b) => b.gestartet_am.localeCompare(a.gestartet_am)).slice(0, 20)
+          .map(s => Object.assign({}, s, { antworten: antw.filter(a => a.sitzung === s.id) }));
+      }
+      const { data, error } = await sb.from('sitzung').select('*').order('gestartet_am', { ascending: false }).limit(20);
+      if (error) { if (fehlt(error)) return null; throw error; }
+      const ids = data.map(s => s.id), antw = [];
+      if (ids.length) {
+        for (let from = 0; ; from += 1000) {
+          const { data: a, error: e2 } = await sb.from('antwort').select('sitzung,kind,aufgabe,korrekt').in('sitzung', ids).range(from, from + 999);
+          if (e2) throw e2;
+          antw.push(...a); if (a.length < 1000) break;
+        }
+      }
+      return data.map(s => Object.assign(s, { antworten: antw.filter(a => a.sitzung === s.id) }));
+    },
+    async sitzungBeenden(id) {
+      const jetzt = new Date().toISOString();
+      if (!online) { (mem.sitzungen || []).forEach(s => { if (s.id === id && !s.beendet_am) s.beendet_am = jetzt; }); lsSave(); return; }
+      const { error } = await sb.from('sitzung').update({ beendet_am: jetzt }).eq('id', id).is('beendet_am', null);
+      if (error) throw error;
+    },
+
     /* ---------- Sicherung (B-32): alle sichtbaren Daten, ohne E-Mail-Adressen ---------- */
     async sicherungsDaten() {
       const erstellt = new Date().toISOString();
@@ -369,7 +422,8 @@
       // Tabelle → Sortierspalte; profile (E-Mail-Adressen) und protokoll bleiben draußen
       const T = [['test', 'id'], ['ergebnis', 'id'], ['spiegel_notiz', 'id'], ['zuordnung', 'id'], ['schuljahr', 'id'], ['messzeitpunkt', 'id'],
         ['kind', 'kennung'], ['skala_bereich', 'verfahren'], ['regelversion', 'id'], ['kompetenz', 'id'], ['massnahme', 'id'],
-        ['foerderstufe', 'id'], ['foerderplan', 'id'], ['foerderziel', 'id'], ['foerderziel_befund', 'ziel'], ['fallbesprechung', 'id']];
+        ['foerderstufe', 'id'], ['foerderplan', 'id'], ['foerderziel', 'id'], ['foerderziel_befund', 'ziel'], ['fallbesprechung', 'id'],
+        ['aufgabe', 'id'], ['aufgabenset', 'id'], ['aufgabenset_aufgabe', 'set_id'], ['sitzung', 'id'], ['antwort', 'id']];
       const tabellen = {}, fehlen = [];
       for (const [n, o] of T) {
         try { tabellen[n] = await alleZeilen(n, '*', o); }
