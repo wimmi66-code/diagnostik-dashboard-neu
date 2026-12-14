@@ -1287,10 +1287,10 @@
   }
   const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f), stufenZahl, stufenTabelle };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
-  const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin };
+  const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin, sitzung: renderSitzung };
   /* ================= Startseite und Arbeitsbereiche (B-52) ================= */
-  const BEREICH_NAME = { auswerten: 'Auswerten', einzelfall: 'Einzelfall', daten: 'Daten' };
-  const BEREICH_START = { auswerten: 'overview', einzelfall: 'kind', daten: 'import' };
+  const BEREICH_NAME = { auswerten: 'Auswerten', einzelfall: 'Einzelfall', daten: 'Daten', sitzung: 'Kurzaufgaben' };
+  const BEREICH_START = { auswerten: 'overview', einzelfall: 'kind', daten: 'import', sitzung: 'sitzung' };
   const bereicheVon = (view) => { const t = $(`.tab[data-view="${view}"]`); return t ? t.dataset.bereich.split(' ') : []; };
   function darfDaten() { return !S.online || (state.session && state.session.rolle === 'leitung'); }
   function setzeBereich(view) {
@@ -1304,6 +1304,7 @@
       const b = t.dataset.bereich.split(' ');
       let sichtbar = b.includes('alle') ? !inStart : !inStart && b.includes(state.bereich);
       if (t.dataset.view === 'admin' && !darfDaten()) sichtbar = false;
+      if (t.dataset.view === 'sitzung' && !darfSitzung()) sichtbar = false;
       t.classList.toggle('aus', !sichtbar);
     });
     $('#tab-bereich').textContent = inStart ? '' : BEREICH_NAME[state.bereich] || '';
@@ -1339,6 +1340,7 @@
           </div>
         </div>
       </div>
+      ${darfSitzung() ? `<div class="start-daten small"><span class="muted">Kurzaufgaben am iPad:</span><button class="btn small" id="st-sitzung" type="button">Testsitzung starten</button></div>` : ''}
       ${S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7) ? `<div class="msg small" style="margin-top:16px">Letzte verschlüsselte Sicherung von diesem Gerät: ${letzteSicherung() ? 'vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'noch keine'}. Bitte wöchentlich unter Verwaltung › Verschlüsselte Sicherung sichern.</div>` : ''}
       ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
         : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
@@ -1355,8 +1357,93 @@
     $('#st-liste').onclick = () => { state.bereich = 'einzelfall'; zeige('foerder'); };
     $('#st-import').onclick = () => zeige('import');
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
+    const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
+  }
+  /* ================= Testsitzung mit Kurzaufgaben (B-16, B-18) ================= */
+  function darfSitzung() { return !S.online || (state.session && state.session.rolle !== 'fachkonferenz'); }
+  let sitzungTimer = null;
+  async function renderSitzung() {
+    const el = $('#view-sitzung');
+    clearInterval(sitzungTimer);
+    if (!darfSitzung()) { el.innerHTML = '<div class="card"><p>Testsitzungen starten Lehrkräfte und Schulleitung.</p></div>'; return; }
+    el.innerHTML = '<div class="card"><p class="muted">Lade …</p></div>';
+    let sets, liste;
+    try { [sets, liste] = await Promise.all([S.aufgabensets(), S.sitzungen()]); }
+    catch (e) { el.innerHTML = `<div class="card"><p class="msg err">Testsitzungen konnten nicht geladen werden: ${esc(e.message)}</p></div>`; return; }
+    if (sets === null || liste === null) {
+      el.innerHTML = '<div class="card"><h2>Testsitzung</h2><p class="msg">In der Datenbank fehlt Migration 0005 (Kurzaufgaben). Die Schulleitung spielt sie nach der Anleitung im Projektordner ein.</p></div>'; return;
+    }
+    // Klassen aus den importierten Tests; Kinder der Klasse im jüngsten Schuljahr
+    const sj = [...new Set(state.tests.map(t => t.schuljahr))].sort().reverse()[0] || '';
+    const klassen = [...new Set(state.tests.filter(t => t.schuljahr === sj).map(t => t.klasse))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    const kinderVon = (k) => [...new Set(state.tests.filter(t => t.schuljahr === sj && t.klasse === k).flatMap(t => t.ergebnisse.map(e => e.kennung)))]
+      .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    const setName = new Map(sets.map(x => [x.id, x.titel]));
+    const uhr = (d) => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const tag = (d) => new Date(d).toLocaleDateString('de-DE');
+    const status = (x) => x.beendet_am ? 'beendet' : (Date.parse(x.gueltig_bis) > Date.now() ? 'läuft bis ' + uhr(x.gueltig_bis) : 'abgelaufen');
+    const kindUrl = new URL('kind.html', location.href).href.replace(/[?#].*$/, '');
+    el.innerHTML = `
+      <div class="card"><h2>Testsitzung starten</h2>
+        <p class="muted small">Die Kinder öffnen am iPad <b>${esc(kindUrl)}</b> und geben den Code ein. Sie sehen nur Kennungen, keine Namen. Freitext-Antworten bewerten Sie selbst.</p>
+        ${!sets.length ? '<p class="msg">Noch keine Aufgabensets angelegt. Die Fachkonferenz legt sie an (B-19).</p>' : ''}
+        ${!klassen.length ? '<p class="msg">Noch keine Klassen: Die Kinderliste stammt aus den importierten Tests des laufenden Schuljahrs.</p>' : ''}
+        <div class="si-zeile">
+          <div class="field"><label for="si-klasse">Klasse (${esc(sj)})</label><select id="si-klasse">${klassen.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
+          <div class="field" style="flex:1 1 220px"><label for="si-set">Aufgabenset</label><select id="si-set">${sets.map(x => `<option value="${esc(x.id)}">${esc(x.titel)} · ${x.anzahl} Aufgaben${x.demo ? ' (Demo)' : ''}</option>`).join('')}</select></div>
+          <div class="field"><label for="si-min">Dauer</label><select id="si-min">${[20, 30, 45, 60, 90].map(m => `<option value="${m}" ${m === 45 ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select></div>
+        </div>
+        <fieldset class="si-kinder"><legend class="small">Kinder <button class="btn small" id="si-alle" type="button">alle</button> <button class="btn small" id="si-keine" type="button">keine</button></legend><div id="si-kinder" class="si-raster"></div></fieldset>
+        <button class="btn primary" id="si-start" type="button" ${!sets.length || !klassen.length ? 'disabled' : ''}>Sitzung starten</button>
+        <div id="si-code"></div>
+      </div>
+      <div class="card"><h2>Letzte Sitzungen <button class="btn small" id="si-neu" type="button">Aktualisieren</button></h2>
+        ${liste.length ? `<div class="table-wrap"><table><thead><tr><th>Beginn</th><th>Klasse</th><th>Set</th><th>Code</th><th>Status</th><th class="num">Kinder</th><th class="num">Antworten</th><th></th></tr></thead><tbody>
+          ${liste.map(x => `<tr><td>${tag(x.gestartet_am)} ${uhr(x.gestartet_am)}</td><td>${esc(x.klasse)}</td><td>${esc(setName.get(x.aufgabenset) || '–')}</td>
+            <td><code>${esc(x.code)}</code></td><td>${status(x)}</td><td class="num">${x.kinder.length}</td><td class="num">${x.antworten.length}</td>
+            <td class="si-aktion"><button class="btn small" data-zeig="${esc(x.id)}" type="button">Ergebnis</button>${!x.beendet_am && Date.parse(x.gueltig_bis) > Date.now() ? ` <button class="btn small" data-ende="${esc(x.id)}" type="button">Beenden</button>` : ''}</td></tr>`).join('')}
+          </tbody></table></div>` : '<p class="muted">Noch keine Sitzung.</p>'}
+        <div id="si-detail"></div>
+      </div>`;
+    const kinderZeigen = () => {
+      const k = $('#si-klasse').value;
+      $('#si-kinder').innerHTML = (k ? kinderVon(k) : []).map(x => `<label class="si-kind"><input type="checkbox" value="${esc(x)}" checked> ${esc(x)}</label>`).join('') || '<span class="muted small">keine Kinder</span>';
+    };
+    if (klassen.length) { $('#si-klasse').onchange = kinderZeigen; kinderZeigen(); }
+    $('#si-alle').onclick = () => $$('#si-kinder input').forEach(c => { c.checked = true; });
+    $('#si-keine').onclick = () => $$('#si-kinder input').forEach(c => { c.checked = false; });
+    $('#si-start').onclick = async () => {
+      const kinder = $$('#si-kinder input:checked').map(c => c.value);
+      if (!kinder.length) { meldung('Bitte mindestens ein Kind auswählen.', true); return; }
+      if (kinder.length > 40) { meldung('Höchstens 40 Kinder je Sitzung.', true); return; }
+      $('#si-start').disabled = true;
+      try {
+        const r = await S.sitzungStarten({ klasse: $('#si-klasse').value, schuljahr: sj, set: $('#si-set').value, kinder, minuten: +$('#si-min').value });
+        await renderSitzung();
+        $('#si-code').innerHTML = `<div class="si-codebox" role="status"><span class="muted small">Code für die Kinder</span><div class="si-code">${esc(r.code)}</div>
+          <span class="small">gültig bis ${uhr(r.gueltig_bis)} Uhr · ${kinder.length} Kinder · ${esc(kindUrl)}</span></div>`;
+      } catch (e) { $('#si-start').disabled = false; meldung('Sitzung nicht gestartet: ' + e.message, true); }
+    };
+    $('#si-neu').onclick = () => renderSitzung();
+    $$('[data-ende]').forEach(b => { b.onclick = async () => {
+      try { await S.sitzungBeenden(b.dataset.ende); meldung('Sitzung beendet. Antworten aus dem Offline-Puffer werden noch 24 Stunden angenommen.'); renderSitzung(); }
+      catch (e) { meldung('Fehler: ' + e.message, true); }
+    }; });
+    $$('[data-zeig]').forEach(b => { b.onclick = () => {
+      const x = liste.find(y => y.id === b.dataset.zeig), m = Kurz.auswertung(x.antworten);
+      const anz = (sets.find(y => y.id === x.aufgabenset) || {}).anzahl;
+      $('#si-detail').innerHTML = `<h3>Sitzung ${esc(x.code)} · ${esc(x.klasse)} · ${tag(x.gestartet_am)}</h3>
+        <div class="table-wrap"><table><thead><tr><th>Kennung</th><th class="num">beantwortet${anz ? ' (von ' + anz + ')' : ''}</th><th class="num">richtig</th><th class="num">automatisch bewertet</th><th class="num">offen (Freitext)</th></tr></thead><tbody>
+        ${x.kinder.map(k => { const z = m.get(k) || { richtig: 0, bewertet: 0, offen: 0, gesamt: 0 };
+          return `<tr><td>${esc(k)}</td><td class="num">${z.gesamt}</td><td class="num">${z.richtig}</td><td class="num">${z.bewertet}</td><td class="num">${z.offen}</td></tr>`; }).join('')}
+        </tbody></table></div>
+        <p class="muted small">Rohwerte aus eigenen Kurzaufgaben, kriteriumsorientiert, ohne Prozentrang oder Norm. Keine Diagnose.</p>`;
+    }; });
+    // Antwortzahlen nachladen, solange die Ansicht offen ist und keine Einzelauswertung angezeigt wird
+    sitzungTimer = setInterval(() => { if (state.view === 'sitzung' && !document.hidden && !$('#si-detail').innerHTML && !$('#si-code').innerHTML) renderSitzung(); }, 20000);
   }
   function zeige(view) {
+    if (view !== 'sitzung') clearInterval(sitzungTimer);
     state.view = view;
     setzeBereich(view);
     const toast = $('#toast'); if (toast.classList.contains('err')) toast.style.display = 'none';   // alte Fehlermeldung nicht in die neue Ansicht mitnehmen
