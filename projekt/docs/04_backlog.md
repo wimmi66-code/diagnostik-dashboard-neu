@@ -24,12 +24,12 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | fertig |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | fertig |
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
-| B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
+| B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | Review |
 | B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | Prüfung FK |
 | B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | fertig |
 | B-17 | E4 | Als Kind will ich am iPad Aufgaben mit Vorlesefunktion bearbeiten. | M | 5 | S10 | fertig |
 | B-18 | E4 | Als Kurzaufgaben-Engine will ich Antworten offline puffern und nachsenden. | M | 3 | S9 | fertig |
-| B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S11 | offen |
+| B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S11 | Review |
 | B-20 | E4 | Als Lehrkraft will ich Lösungsquote und Stufe je Kompetenz sehen. | M | 3 | S10 | fertig |
 | B-21 | E4 | Als Fachkonferenz will ich Aufgabensets Rechtschreibung Kl. 1–4 anlegen. | S | 4 | nach G4 | offen |
 | B-22 | E4 | Als Lehrkraft will ich Freitextantworten manuell bewerten. | S | 3 | nach G4 | offen |
