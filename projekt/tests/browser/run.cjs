@@ -153,6 +153,16 @@ function server() {
       pruefe(await p.$eval('#s-pw3', e => e.value === '').catch(() => false), 'B18a Passwortfeld nach dem Prüfen geleert');
     }
 
+    // 8 Beispielsets (B-57): auf der Aufgabenseite sichtbar, Rechtschreibung mit Demo-Sitzung
+    if (!/demo-r2/.test(fs.readFileSync(path.join(APP, 'js', 'kurzaufgaben.js'), 'utf8'))) console.log('-- B19 übersprungen: App-Stand ohne B-57');
+    else {
+      await oeffne('aufgaben');
+      const auf = await p.$eval('#view-aufgaben', e => e.innerText).catch(() => '');
+      const mm = await mem();
+      pruefe(/Beispiel Rechtschreibung Klasse 2/.test(auf) && /Beispiel Sprachgebrauch Klasse 3/.test(auf)
+        && (mm.sitzungen || []).some(x => x.aufgabenset === 'demo-r2'), 'B19 Beispielsets Rechtschreibung und Sprachgebrauch vorhanden, Demo-Sitzung Rechtschreibung angelegt');
+    }
+
     pruefe(skriptfehler.length === 0, 'B17 keine Skriptfehler', skriptfehler.slice(0, 3));
   } catch (e) {
     fehler('Abbruch: ' + e.message.split('\n')[0]);

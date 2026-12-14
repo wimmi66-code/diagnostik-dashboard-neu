@@ -147,7 +147,7 @@ Abstimmung: Ja ____   Nein ____   Enthaltung ____
 
 Ergebnis: ☐ angenommen   ☐ abgelehnt   ☐ vertagt auf ____________
 
-## TOP 4 Aufgabensets (B-19)
+## TOP 4 Aufgabensets (B-19) und Ampel (B-58)
 Grundlage: docs/27, Teil C
 
 ### C1 Welche Kompetenzen bekommen im Pilot ein Set?
@@ -193,6 +193,16 @@ Ergebnis: ☐ angenommen   ☐ abgelehnt   ☐ vertagt auf ____________
 ### C5 Klasse 1: Vorlesen durch das iPad (A-33) und nur Auswahl, Zuordnen, Legen?
 
 **Beschlussvorschlag:** ja
+
+Geänderte Fassung (nur wenn geändert): ____________________________________________
+
+Abstimmung: Ja ____   Nein ____   Enthaltung ____
+
+Ergebnis: ☐ angenommen   ☐ abgelehnt   ☐ vertagt auf ____________
+
+### C6 Ampel in der App: ■ Fördern unter T 35 oder Risikobefund, ▲ Beobachten T 35–39, ● Im Plan ab T 40 (docs/29, Entwürfe auf der Design-Leinwand)
+
+**Beschlussvorschlag:** ja, als Schulstandard
 
 Geänderte Fassung (nur wenn geändert): ____________________________________________
 
@@ -248,7 +258,7 @@ Kenntnisnahme und Absprache, keine Abstimmung. Drei Lehrkräfte, je 60 Minuten e
 |---|---|---|---|
 | 2 Kompetenzmodell (A1–A4) | | | |
 | 3 Förderstufen (B1–B8) | | | |
-| 4 Aufgabensets (C1–C5) | | | |
+| 4 Aufgabensets und Ampel (C1–C6) | | | |
 | 5 Maßnahmenkatalog (D1–D3) | | | |
 
 Vertagte Punkte: nächste Sitzung am ______________.
