@@ -25,7 +25,7 @@ Rückbau bei Bedarf: `0007_rueckbau.sql`. Er entfernt nur die Funktion; eingetra
 1. Kinderprofil eines Testkinds › Förderplan-Vorschlag erstellen › Freigeben.
 2. Je Ziel ein Ergebnis wählen › „Überprüfung speichern“. Erwartet: „überprüft, freigegeben am …“ und je Ziel „Ergebnis der Überprüfung“.
 3. „Förderplan drucken“: Die Vorschau zeigt nur den Plan, ohne Namen, mit leerer Namenszeile.
-4. Startseite: Pläne, deren Überprüfung in den nächsten 7 Tagen fällig ist oder überschritten wurde, erscheinen oben unter „Förderpläne zur Überprüfung“.
+4. Startseite: Pläne, deren Überprüfung in den nächsten 7 Tagen fällig ist oder überschritten wurde, erscheinen unter „Das steht an“ (ab S17; vorher „Förderpläne zur Überprüfung“).
 5. Testplan danach löschen. In der App geht das nicht: Freigegebene und überprüfte Pläne sind unveränderlich. Im SQL Editor (Kennung des Testkinds einsetzen):
    ```sql
    select id, version, status, beginn from public.foerderplan where kind = 'KENNUNG';

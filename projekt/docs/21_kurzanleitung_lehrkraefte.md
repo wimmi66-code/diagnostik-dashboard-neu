@@ -4,11 +4,13 @@
 
 **Grundregel:** Die App zeigt Kennungen, keine Namen. Namen schreiben Sie nur auf Ausdrucke, nie in ein Feld der App. Ampeln, Stufen und Vorschläge sind keine Diagnose. Entscheidungen treffen Sie.
 
-**1 Klasse ansehen** · Startseite › „Auswerten“ › Reiter „Klasse“ › Testdurchführung wählen. Klassenprofil über alle Bereiche, darunter je Kennung T-Wert, Prozentrang und Kompetenzstufe. Kinder mit Förderbedarf über alle Tests: Reiter „Förderliste“.
+**Ampel:** ■ Fördern (deutlich unter dem Durchschnitt, T unter 35) · ▲ Beobachten (knapp darunter, T 35–39) · ● Im Plan (T ab 40). Die Startseite zeigt unter „Das steht an“, was zu tun ist.
 
-**2 Ein Kind besprechen** · Startseite › „Einzelfall besprechen“ › Kennung wählen › „Profil öffnen“.
-- Befunde und Verlauf über alle Schuljahre, je Bereich eine vorgeschlagene Förderstufe mit Begründung.
-- Stufe wählen, bei Abweichung vom Vorschlag eine Begründung eintragen, „Bestätigen“. Stufe 3 erst nach einer Fallbesprechung („Neue Fallbesprechung dokumentieren“, ohne Namen).
+**1 Klasse ansehen** · Startseite › „Meine Klasse“ › Test wählen. Oben steht, wie viele Kinder „Fördern“, „Beobachten“ oder „Im Plan“ sind, darunter die Kinder mit Förderung. „Öffnen“ führt zum Kind. T-Werte, Klassenprofil und Export: „Zahlen zeigen“. Alle Kinder mit Förderbedarf über alle Tests: Startseite › „Wer braucht Förderung?“.
+
+**2 Ein Kind besprechen** · Startseite › „Ein Kind“ › Kennung eintippen › „Öffnen“.
+- Je Fach: Ampel, ein Satz zum Stand und der nächste Schritt.
+- Förderstufe festlegen: im Fach auf „Verlauf, Förderstufe und alle Befunde“ tippen, Stufe wählen, bei Abweichung vom Vorschlag eine Begründung eintragen, „Bestätigen“. Stufe 3 erst nach einer Fallbesprechung („Neue Fallbesprechung dokumentieren“, ohne Namen).
 
 **3 Förderplan** · Im Kinderprofil unten:
 - „Förderplan-Vorschlag erstellen“ legt einen Entwurf an (höchstens 3 Ziele, jedes mit Befund).
@@ -17,9 +19,9 @@
 - Zum Überprüfungstermin (die Startseite erinnert 7 Tage vorher): je Ziel „erreicht“, „teilweise“ oder „nicht erreicht“ wählen › „Überprüfung speichern“. Für den nächsten Zeitraum „Neue Version erstellen“.
 - „Förderplan drucken“ druckt nur den Plan, ohne Namen. Den Namen tragen Sie auf dem Papier ein.
 
-**Ergebnisse selbst importieren** · Startseite › „Testergebnisse importieren“ › Datei ablegen › „Alle speichern“. Gespeichert werden nur Tests Ihrer Klassen; die App zeigt oben „Ihre Klassen“ und sperrt andere.
+**Ergebnisse selbst importieren** · Startseite › „Ergebnisse importieren“ (Link unten) › Datei ablegen › „Alle speichern“. Gespeichert werden nur Tests Ihrer Klassen; die App zeigt oben „Ihre Klassen“ und sperrt andere.
 
-**4 Kurzaufgaben am iPad** · Startseite › „Testsitzung starten“.
+**4 Kurzaufgaben am iPad** · Startseite › „Kurzaufgabe starten“.
 - Klasse, Aufgabenset, Dauer wählen; Kinder an- oder abwählen › „Sitzung starten“. Ein Code mit 6 Zeichen erscheint.
 - Optional vorher „Kennungskärtchen drucken“ und austeilen.
 - Kinder öffnen am iPad …/kind.html, geben den Code ein, tippen auf ihre Karte und bestätigen „Bist du das?“. In Klasse 1–2 liest das iPad die Aufgaben vor.

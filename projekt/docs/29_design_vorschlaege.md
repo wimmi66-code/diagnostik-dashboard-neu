@@ -1,6 +1,6 @@
 # Design-Vorschläge: weniger Information, klare Ampel, leichtere Bedienung
 
-Stand 14.12.2026. Anlass: Wunsch des Auftraggebers. Die App soll sich besser vorführen lassen, auf den ersten Blick weniger zeigen und für alle Lehrkräfte ohne Einweisung bedienbar sein. Das Kollegium ist überwiegend älter und nimmt Hürden schlechter hin.
+Stand 14.12.2026; Entwürfe vom Auftraggeber freigegeben, umgesetzt in PR #23 (S17). Anlass: Wunsch des Auftraggebers. Die App soll sich besser vorführen lassen, auf den ersten Blick weniger zeigen und für alle Lehrkräfte ohne Einweisung bedienbar sein. Das Kollegium ist überwiegend älter und nimmt Hürden schlechter hin.
 
 Entwürfe (privat, nur für den Auftraggeber sichtbar, bis er sie teilt): Design-Leinwand „Diagnose-Dashboard: Design-Vorschläge“ mit vier Tafeln: Start, Klasse, Kind und Regeln. Alle Zahlen und Kennungen darin sind erfunden.
 

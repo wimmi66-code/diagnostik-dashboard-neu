@@ -112,7 +112,7 @@ function server() {
         const pl = m.foerderplaene.find(x => x.kind === k); pl.status = 'freigegeben'; pl.ueberpruefung = new Date().toLocaleDateString('sv-SE');
         localStorage.setItem('diagnostik-dashboard-v1', JSON.stringify(m)); }, kind);
       await oeffne('start');
-      pruefe(new RegExp('Förderpläne zur Überprüfung:.*' + kind).test(await p.$eval('#st-faellig', e => e.innerText).catch(() => '')), 'B14 Startseite erinnert an fällige Überprüfung');
+      pruefe(new RegExp('Förderplan überprüfen: ' + kind).test(await p.$eval('#st-faellig', e => e.innerText).catch(() => '')), 'B14 Startseite erinnert an fällige Überprüfung');
     }
 
     // 5 Testsitzung: Freitext bewerten (B-55)
@@ -161,6 +161,23 @@ function server() {
       const mm = await mem();
       pruefe(/Beispiel Rechtschreibung Klasse 2/.test(auf) && /Beispiel Sprachgebrauch Klasse 3/.test(auf)
         && (mm.sitzungen || []).some(x => x.aufgabenset === 'demo-r2'), 'B19 Beispielsets Rechtschreibung und Sprachgebrauch vorhanden, Demo-Sitzung Rechtschreibung angelegt');
+    }
+
+    // 9 Ruhigere Oberfläche (S17: B-58 bis B-61)
+    if (!/klassenAmpel/.test(fs.readFileSync(path.join(APP, 'js', 'app.js'), 'utf8'))) console.log('-- B20–B22 übersprungen: App-Stand ohne S17');
+    else {
+      await oeffne('klasse'); await p.selectOption('#k-test', '1'); await warte(1000);
+      const kz = await p.$$eval('.ampel-kachel .ak-zahl', l => l.map(e => parseInt(e.textContent, 10)));
+      const zeilen = (await p.$$('#k-ampel tbody tr')).length;
+      pruefe(kz.length === 3 && zeilen === kz[0] + kz[1] && !(await p.$eval('#k-zahlen', e => e.open)), 'B20 Klasse: Ampel-Kacheln, Liste der Kinder mit Fördern oder Beobachten, Zahlen eingeklappt', { kz, zeilen });
+      await p.click('#k-zahlen summary'); await warte(800);
+      pruefe(await p.$eval('#k-profil svg', e => e.getBoundingClientRect().width > 300).catch(() => false) && (await p.$$('#k-matrix tbody tr')).length > 0, 'B21 „Zahlen zeigen“ öffnet Klassenprofil und Einzelergebnisse');
+      await oeffne('kind');
+      const chips = await p.$$eval('.kp-bereich .kp-zeile > .ampel', l => l.map(e => e.textContent.trim()));
+      const mehr = await p.$('[data-kp-mehr]');
+      let chart = false;
+      if (mehr) { await p.click('[data-kp-mehr] summary'); await warte(800); chart = await p.$eval('[data-kp-mehr] [id^=kp-chart] svg', e => e.getBoundingClientRect().width > 300).catch(() => false); }
+      pruefe(chips.length >= 1 && chips.every(c => /Fördern|Beobachten|Im Plan|kein Test/.test(c)) && chart, 'B22 Kinderprofil: Ampel je Fach, Verlauf auf Wunsch', chips);
     }
 
     pruefe(skriptfehler.length === 0, 'B17 keine Skriptfehler', skriptfehler.slice(0, 3));
