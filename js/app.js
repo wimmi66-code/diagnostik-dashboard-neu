@@ -652,6 +652,33 @@
     const ids = new Set(eigen.map(t => t.id));
     return eigen.concat(extra.filter(t => !ids.has(t.id)));
   }
+  /** B-41, nur lokal: Beispieldaten um Kurzaufgaben-Sitzungen und Förderpläne ergänzen (erfunden, fest, wiederholbar).
+      Eine Klasse 2 des jüngsten Schuljahrs: zwei beendete Sitzungen; bis zu vier Kinder mit Förderstufe ab 1 erhalten
+      einen Plan aus dem Vorschlag, drei davon freigegeben, einer bleibt Entwurf. Ohne Lehrkraft gäbe es keine Freigabe:
+      Die Beispiel-Freigaben sind als lokal markiert und nur zum Vorführen. */
+  async function demoErweitern() {
+    if (S.online) return;
+    await laden();
+    const akt = window.Schuljahr.aktuelleKlassen(state.tests, []);
+    const sj = [...new Set([...akt.values()].map(a => a.schuljahr))].sort().pop();
+    const nat = (a, b) => a.localeCompare(b, 'de', { numeric: true });
+    const klasse = [...new Set([...akt.values()].filter(a => a.schuljahr === sj && /^2/.test(a.klasse)).map(a => a.klasse))].sort(nat)[0];
+    if (!klasse) return;
+    const kinder = [...akt.entries()].filter(([, a]) => a.schuljahr === sj && a.klasse === klasse).map(([k]) => k).sort(nat).slice(0, 30);
+    S.demoKurzaufgaben({ klasse, schuljahr: sj, kinder });
+    const h = { tWert, hauptskala, bereichVon: (t) => window.Spiegel.bereichVon(t) }, FP = window.Foerderplan;
+    let n = 0;
+    for (const k of kinder) {
+      if (n >= 4) break;
+      const vorh = await S.foerderplaene(k);
+      if (vorh && vorh.length) { n++; continue; }
+      const v = FP.vorschlag(window.Empfehlung.erstelle(k, state.tests.filter(t => t.ergebnisse.some(e => e.kennung === k)), h), heuteIso(), window.Regeln.version());
+      if (!v.ziele.length) continue;
+      const id = await S.speichereFoerderplan(Object.assign({ kind: k }, v));
+      if (n < 3) await S.freigebenFoerderplan(id);
+      n++;
+    }
+  }
   function oeffneProfil(k) { state.kind.kennung = k; state.kind.klasse = null; zeige('kind'); }
   const BEREICH_DB = { lesen: 'Lesen', rs: 'Rechtschreibung', mathe: 'Mathematik' };
   const STUFE_NAME = ['Regelunterricht', 'Differenzierung im Klassenunterricht', 'Zusätzliche Förderung in der Kleingruppe', 'Intensive Förderung und Fallbesprechung'];
@@ -992,7 +1019,8 @@
       for (const t of (window.DEMO_DATA || [])) {
         try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { console.error(e); }
       }
-      await laden(); meldung('Beispieldaten geladen.'); zeige('overview');
+      try { await demoErweitern(); } catch (e) { console.error(e); }
+      await laden(); meldung('Beispieldaten geladen, mit zwei Kurzaufgaben-Sitzungen und Beispiel-Förderplänen.'); zeige('overview');
     };
     zeichneQueue();
   }
@@ -1180,11 +1208,96 @@
     };
   }
 
+  /* ---------- Schuljahreswechsel und Löschung (B-30, B-31) ---------- */
+  async function schuljahrKarte(platz) {
+    const Y = window.Schuljahr;
+    if (!platz) return;
+    platz.innerHTML = '<div class="card" id="a-sjw"><div class="card-head"><h2>Schuljahreswechsel und Löschung</h2></div><p class="muted">Lädt …</p></div>';
+    const box = $('#a-sjw');
+    let kz, vor, prot;
+    try { [kz, vor, prot] = await Promise.all([S.klassenzuordnungen(), S.loeschenVorschau(), S.protokoll()]); }
+    catch (e) { box.innerHTML = `<div class="card-head"><h2>Schuljahreswechsel und Löschung</h2></div><p class="msg err">${esc(e.message)}</p>`; return; }
+    if (!box.isConnected) return;   // Verwaltung wurde inzwischen neu gezeichnet
+    if (kz === null || vor === null) {
+      box.innerHTML = '<div class="card-head"><h2>Schuljahreswechsel und Löschung</h2></div><p class="msg">In der Datenbank fehlt Migration 0006. Die Schulleitung spielt sie nach der Anleitung im Projektordner ein.</p>'; return;
+    }
+    const akt = Y.aktuelleKlassen(state.tests, kz);
+    // Ausgangsjahr fest (wie in der Datenbank): bis 31.10. das gerade beendete Schuljahr, danach das laufende
+    const von = Y.ausgangsjahr(heuteIso()), nach = Y.naechstes(von);
+    const schonGewechselt = (sj) => kz.some(z => z.schuljahr === Y.naechstes(sj) && z.quelle === 'wechsel');
+    const n = (x, ein, mehr) => `${x} ${x === 1 ? ein : mehr}`;
+    box.innerHTML = `<div class="card-head"><h2>Schuljahreswechsel und Löschung</h2><span class="muted small">nur Schulleitung · jeder Lauf steht im Protokoll</span></div>
+      <h3>Schuljahreswechsel</h3>
+      <p class="small">Alle Kinder rücken einen Jahrgang auf (3a → 4a), damit die neue Klassenleitung ihre Kinder sieht, bevor es neue Tests gibt. Kinder der Klasse 4 erhalten den Abgang zum ${esc(datum(Y.ende(von)))}. Möglich ist der Wechsel aus dem Schuljahr ${esc(von)} bis zum 31.10.${esc(String(+von.slice(0, 4) + 1))}.
+        Kinder, die nicht aufrücken, als Ausnahme eintragen und danach unten eine Klasse festlegen. Die App trifft keine Entscheidung über den Bildungsgang.</p>
+      <div class="filters" style="margin:0 0 8px">
+        <div class="field"><label for="w-von">Von</label><input type="text" id="w-von" value="${esc(von)}" disabled size="8"></div>
+        <div class="field"><label for="w-nach">Nach</label><input type="text" id="w-nach" value="${esc(nach)}" disabled size="8"></div>
+        <div class="field" style="flex:1 1 260px"><label for="w-aus">Ausnahmen (Kennungen)</label><textarea id="w-aus" rows="2" placeholder="z. B. ab12c, xy34z"></textarea></div>
+      </div>
+      <p class="msg small" id="w-schon" ${schonGewechselt(von) ? '' : 'hidden'}>Der Wechsel nach ${esc(nach)} ist schon ausgeführt. Ein weiterer Lauf erfasst nur Kinder, die noch keine Klasse in ${esc(nach)} haben.</p>
+      <div class="row"><button class="btn" id="w-probe">Probelauf</button><button class="btn danger" id="w-los" disabled>Wechsel ausführen</button></div>
+      <div id="w-erg" class="small" style="margin-top:8px"></div>
+      <h3 style="margin-top:18px">Klasse oder Abgang von Hand</h3>
+      <div class="filters" style="margin:0 0 6px">
+        <div class="field"><label for="h-kennung">Kennung</label><input type="text" id="h-kennung" size="10"></div>
+        <div class="field"><label for="h-sj">Schuljahr</label><input type="text" id="h-sj" size="8" value="${esc(nach)}"></div>
+        <div class="field"><label for="h-klasse">Klasse</label><input type="text" id="h-klasse" size="5" placeholder="3a"></div>
+        <button class="btn" id="h-klasse-los">Klasse festlegen</button>
+        <div class="field"><label for="h-abgang">Abgang am</label><input type="date" id="h-abgang"></div>
+        <button class="btn" id="h-abgang-los">Abgang speichern</button>
+      </div>
+      <p class="muted small" style="margin:0">Abgang leer lassen und speichern, um einen Abgang zurückzunehmen. ${n(kz.length, 'Klasse ist', 'Klassen sind')} festgelegt.</p>
+      <h3 style="margin-top:18px">Löschung nach Frist</h3>
+      <p class="small">Daten eines Kindes werden gelöscht, wenn sein Abgang vor dem Ende des letzten abgeschlossenen Schuljahrs liegt (Frist ${esc(datum(vor.frist))}, nächste Frist ${esc(datum(vor.naechste))}).
+        Gelöscht werden Ergebnisse, Förderstufen, Förderpläne, Fallbesprechungen und Antworten. Testsitzungen ohne Antworten werden nach 30 Tagen gelöscht.</p>
+      <p class="small"><b>${n(vor.faellig, 'Kind', 'Kinder')}</b> fällig · ${n(vor.mit_abgang, 'Kind', 'Kinder')} mit Abgang · ${n(vor.leere_sitzungen, 'leere Sitzung', 'leere Sitzungen')} · letzter Löschlauf: ${vor.letzter_lauf ? esc(new Date(vor.letzter_lauf).toLocaleDateString('de-DE')) : 'noch keiner'}</p>
+      <button class="btn danger" id="l-los" ${vor.faellig || vor.leere_sitzungen ? '' : 'disabled'}>Fällige Daten jetzt löschen</button>
+      <details class="small" style="margin-top:14px"><summary><b>Protokoll</b> (letzte ${prot.length} Einträge)</summary>
+        ${prot.length ? `<div class="table-wrap"><table><thead><tr><th>Zeit</th><th>Ereignis</th><th>Inhalt</th></tr></thead><tbody>${prot.map(p => `<tr><td>${esc(new Date(p.zeit).toLocaleString('de-DE'))}</td><td>${esc(p.ereignis)}</td><td>${esc(p.objekt || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Noch keine Einträge.</p>'}
+      </details>`;
+    let geprueft = null;
+    const ausnahmen = () => Y.kennungenAus($('#w-aus').value);
+    const zeigeErg = (r) => {
+      $('#w-erg').innerHTML = `<div class="msg ${r.ausgefuehrt ? 'ok' : ''}">${r.ausgefuehrt ? 'Ausgeführt' : 'Probelauf, nichts geändert'}: ${esc(r.von)} → ${esc(r.nach)}.
+        ${n(r.aufruecken, 'Kind rückt', 'Kinder rücken')} auf, ${n(r.abgang, 'Kind erhält', 'Kinder erhalten')} den Abgang zum ${esc(datum(r.abgang_datum))}, ${n(r.ausnahmen, 'Ausnahme', 'Ausnahmen')}${r.unklar ? `, ${n(r.unklar, 'Kind', 'Kinder')} mit unklarer Klasse (bitte von Hand festlegen)` : ''}.
+        ${r.klassen && r.klassen.length ? `<br>Klassen: ${r.klassen.slice().sort((a, b) => a.localeCompare(b, 'de', { numeric: true })).map(esc).join(' · ')}` : ''}</div>`;
+    };
+    $('#w-aus').oninput = () => { geprueft = null; $('#w-los').disabled = true; };
+    $('#w-probe').onclick = async () => {
+      try { const r = await S.schuljahreswechsel(von, nach, ausnahmen(), false); zeigeErg(r); geprueft = ausnahmen().join(' '); $('#w-los').disabled = !(r.aufruecken || r.abgang); }
+      catch (e) { meldung(e.message, true); }
+    };
+    $('#w-los').onclick = async () => {
+      if (geprueft !== ausnahmen().join(' ')) { meldung('Bitte zuerst den Probelauf ansehen.', true); return; }
+      if (!confirm(`Schuljahreswechsel ${von} → ${nach} jetzt ausführen?`)) return;
+      try { const r = await S.schuljahreswechsel(von, nach, ausnahmen(), true); meldung(`Schuljahreswechsel ausgeführt: ${n(r.aufruecken, 'Kind', 'Kinder')} aufgerückt, ${n(r.abgang, 'Abgang', 'Abgänge')}.`); renderAdmin(); }
+      catch (e) { meldung(e.message, true); }
+    };
+    $('#h-klasse-los').onclick = async () => {
+      const k = $('#h-kennung').value.trim(), sj = $('#h-sj').value.trim(), kl = $('#h-klasse').value;
+      if (!k) { meldung('Bitte eine Kennung angeben.', true); return; }
+      try { await S.setzeKlasse(k, sj, kl); meldung(`Kennung ${k}: Klasse ${kl.trim().toLowerCase()} im Schuljahr ${sj}.`); renderAdmin(); }
+      catch (e) { meldung(e.message, true); }
+    };
+    $('#h-abgang-los').onclick = async () => {
+      const k = $('#h-kennung').value.trim(), d = $('#h-abgang').value;
+      if (!k) { meldung('Bitte eine Kennung angeben.', true); return; }
+      try { await S.setzeAbgang(k, d || null); meldung(d ? `Kennung ${k}: Abgang am ${datum(d)}.` : `Kennung ${k}: Abgang entfernt.`); renderAdmin(); }
+      catch (e) { meldung(e.message, true); }
+    };
+    $('#l-los').onclick = async () => {
+      if (!confirm(`Daten von ${n(vor.faellig, 'Kind', 'Kindern')} und ${n(vor.leere_sitzungen, 'leerer Sitzung', 'leeren Sitzungen')} endgültig löschen? Vorher eine verschlüsselte Sicherung herunterladen.`)) return;
+      try { const z = await S.loeschenJetzt(); await laden(); meldung(`Gelöscht: Daten von ${n(z, 'Kind', 'Kindern')}.`); renderAdmin(); }
+      catch (e) { meldung('Löschen fehlgeschlagen: ' + e.message, true); }
+    };
+  }
+
   async function renderAdmin() {
     const el = $('#view-admin');
     const sjListe = [...new Set(state.tests.map(t => t.schuljahr))].sort();
     const anzTestdaten = state.tests.filter(t => String(t.datei || '').startsWith('TESTDATEN')).length;
-    const testsHtml = `<div class="card"><div class="card-head"><h2>Daten zurücksetzen</h2><span class="muted small">Löschen ist endgültig. Vorher ggf. Excel-Export sichern.</span></div>
+    const testsHtml = `<div id="a-sjw-platz"></div><div class="card"><div class="card-head"><h2>Daten zurücksetzen</h2><span class="muted small">Löschen ist endgültig. Vorher ggf. Excel-Export sichern.</span></div>
         <div class="filters">
           <div class="field"><label for="a-sj">Schuljahr</label><select id="a-sj">${sjListe.map(s => `<option value="${esc(s)}">${esc(s)} (${state.tests.filter(t => t.schuljahr === s).length} Tests)</option>`).join('')}</select></div>
           <button class="btn danger" id="a-sj-del" ${sjListe.length ? '' : 'disabled'}>Alle Tests dieses Schuljahres löschen</button>
@@ -1237,6 +1350,7 @@
       } catch (e) { $('#a-prof').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
     }
     sicherungKarte(el);
+    schuljahrKarte($('#a-sjw-platz'));
     el.insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-head"><h2>Für IServ exportieren</h2>
         <span class="muted small">Erzeugt die Arbeitsmappe für die IServ-Wolke mit allen ${state.tests.length} Tests, Jahrgangsspiegel, Übersicht, Analysen, Verlauf je Kennung und freigegebenen Förderplänen</span></div>
       <p class="small">Die Datei in IServ unter Dateien › Wolke › Diagnostik hochladen und die alte Fassung ersetzen. Sie enthält nur Kennungen, keine Namen. Was in IServ von Hand nachgetragen wurde, steht nicht in der neuen Datei.</p>
@@ -1537,11 +1651,13 @@
     if (sets === null || liste === null) {
       el.innerHTML = '<div class="card"><h2>Testsitzung</h2><p class="msg">In der Datenbank fehlt Migration 0005 (Kurzaufgaben). Die Schulleitung spielt sie nach der Anleitung im Projektordner ein.</p></div>'; return;
     }
-    // Klassen aus den importierten Tests; Kinder der Klasse im jüngsten Schuljahr
-    const sj = [...new Set(state.tests.map(t => t.schuljahr))].sort().reverse()[0] || '';
-    const klassen = [...new Set(state.tests.filter(t => t.schuljahr === sj).map(t => t.klasse))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
-    const kinderVon = (k) => [...new Set(state.tests.filter(t => t.schuljahr === sj && t.klasse === k).flatMap(t => t.ergebnisse.map(e => e.kennung)))]
-      .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    // Aktuelle Klasse je Kind aus Tests und Schuljahreswechsel (Migration 0006); Klassen des jüngsten Schuljahrs
+    let kz = []; try { kz = (await S.klassenzuordnungen()) || []; } catch (e) { /* ohne festgelegte Klassen */ }
+    const akt = window.Schuljahr.aktuelleKlassen(state.tests, kz);
+    const sj = [...new Set([...akt.values()].map(a => a.schuljahr))].sort().reverse()[0] || '';
+    const nat = (a, b) => a.localeCompare(b, 'de', { numeric: true });
+    const klassen = [...new Set([...akt.values()].filter(a => a.schuljahr === sj).map(a => a.klasse))].sort(nat);
+    const kinderVon = (k) => [...akt.entries()].filter(([, a]) => a.schuljahr === sj && a.klasse === k).map(([x]) => x).sort(nat);
     const setName = new Map(sets.map(x => [x.id, x.titel]));
     const uhr = (d) => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     const tag = (d) => new Date(d).toLocaleDateString('de-DE');
@@ -1551,7 +1667,7 @@
       <div class="card"><h2>Testsitzung starten</h2>
         <p class="muted small">Die Kinder öffnen am iPad <b>${esc(kindUrl)}</b> und geben den Code ein. Sie sehen nur Kennungen, keine Namen. Freitext-Antworten bewerten Sie selbst.</p>
         ${!sets.length ? '<p class="msg">Noch keine Aufgabensets angelegt. Die Fachkonferenz legt sie an (B-19).</p>' : ''}
-        ${!klassen.length ? '<p class="msg">Noch keine Klassen: Die Kinderliste stammt aus den importierten Tests des laufenden Schuljahrs.</p>' : ''}
+        ${!klassen.length ? '<p class="msg">Noch keine Klassen: Die Kinderliste stammt aus den importierten Tests und dem Schuljahreswechsel.</p>' : ''}
         <div class="si-zeile">
           <div class="field"><label for="si-klasse">Klasse (${esc(sj)})</label><select id="si-klasse">${klassen.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
           <div class="field" style="flex:1 1 220px"><label for="si-set">Aufgabenset</label><select id="si-set">${sets.map(x => `<option value="${esc(x.id)}">${esc(x.titel)} · ${x.anzahl} Aufgaben${x.demo ? ' (Demo)' : ''}</option>`).join('')}</select></div>
@@ -1694,6 +1810,7 @@
     if (!S.online && !state.tests.length && (window.APP_CONFIG || {}).AUTO_DEMO) {
       try { await demoDatenLaden(); } catch (e) { /* ohne Beispieldaten weiter */ }
       for (const t of (window.DEMO_DATA || [])) { try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { /* weiter */ } }
+      try { await demoErweitern(); } catch (e) { console.error(e); }
       await laden();
     }
     const h = location.hash.slice(1);

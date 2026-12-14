@@ -512,6 +512,146 @@
       if (error) throw error;
     },
 
+    /* ---------- Schuljahreswechsel und Löschung (B-30, B-31; Migration 0006) ---------- */
+    /** Festgelegte Klassen je Kind und Schuljahr; null, wenn Migration 0006 fehlt */
+    async klassenzuordnungen() {
+      if (!online) return JSON.parse(JSON.stringify(mem.klassen || []));
+      try { return await alleZeilen('klassenzuordnung', 'kind,schuljahr,klasse,quelle,gesetzt_am', 'kind'); }
+      catch (e) { if (fehlt(e)) return null; throw e; }
+    },
+    /** Kennungen mit Abgangsdatum: Map Kennung → Datum */
+    async abgaenge() {
+      if (!online) return new Map(Object.entries(mem.abgang || {}));
+      const { data, error } = await sb.from('kind').select('kennung,abgang').not('abgang', 'is', null);
+      if (error) { if (fehlt(error)) return new Map(); throw error; }
+      return new Map(data.map(r => [r.kennung, r.abgang]));
+    },
+    _protokolliere(ereignis, objekt) {
+      mem.protokoll = [{ zeit: new Date().toISOString(), benutzer: 'lokal', ereignis, objekt }].concat(mem.protokoll || []).slice(0, 200);
+    },
+    async schuljahreswechsel(von, nach, ausnahmen, ausfuehren) {
+      if (online) {
+        const { data, error } = await sb.rpc('schuljahreswechsel', { p_von: von, p_nach: nach, p_ausnahmen: ausnahmen || [], p_ausfuehren: !!ausfuehren });
+        if (error) { if (error.code === 'PGRST202' || /could not find the function/i.test(error.message || '')) throw new Error('In der Datenbank fehlt Migration 0006.'); throw error; }
+        return data;
+      }
+      const SJ = root.Schuljahr, abg = new Map(Object.entries(mem.abgang || {}));
+      const r = SJ.wechsel(SJ.aktuelleKlassen(mem.tests, mem.klassen), new Set(abg.keys()), ausnahmen, von, nach, new Date().toISOString());
+      if (ausfuehren) {
+        const jetzt = new Date().toISOString();
+        mem.abgang = mem.abgang || {}; mem.klassen = mem.klassen || [];
+        r.schritte.forEach(s => { if (s.abgang) mem.abgang[s.kind] = s.abgang; else mem.klassen.push({ kind: s.kind, schuljahr: nach, klasse: s.klasse, quelle: 'wechsel', gesetzt_am: jetzt }); });
+        this._protokolliere('schuljahreswechsel', `${von} → ${nach}: aufgerückt ${r.aufruecken}, Abgang zum ${r.abgang_datum} ${r.abgang}, Ausnahmen ${r.ausnahmen}, unklar ${r.unklar}`);
+        lsSave();
+      }
+      delete r.schritte; r.ausgefuehrt = !!ausfuehren; return r;
+    },
+    /** Klasse eines Kindes für ein Schuljahr festlegen (nur Schulleitung, RLS) */
+    async setzeKlasse(kind, schuljahr, klasse) {
+      klasse = String(klasse).trim().toLowerCase();
+      if (!/^[1-4][a-z0-9]{0,4}$/.test(klasse)) throw new Error('Klasse wie 3a angeben.');
+      if (!/^\d{4}\/\d{2}$/.test(schuljahr)) throw new Error('Schuljahr wie 2027/28 angeben.');
+      if (online) {
+        const { error } = await sb.from('klassenzuordnung').upsert({ kind, schuljahr, klasse, quelle: 'manuell', gesetzt_am: new Date().toISOString() });
+        if (error) { if (error.code === '23503') throw new Error(`Kennung ${kind} ist nicht bekannt.`); throw error; }
+        return;
+      }
+      if (!root.Schuljahr.aktuelleKlassen(mem.tests, mem.klassen).has(kind)) throw new Error(`Kennung ${kind} ist nicht bekannt.`);
+      mem.klassen = (mem.klassen || []).filter(z => !(z.kind === kind && z.schuljahr === schuljahr))
+        .concat([{ kind, schuljahr, klasse, quelle: 'manuell', gesetzt_am: new Date().toISOString() }]);
+      lsSave();
+    },
+    /** Abgang setzen (ISO-Datum) oder entfernen (null) */
+    async setzeAbgang(kennung, datum) {
+      if (online) {
+        const { data, error } = await sb.from('kind').update({ abgang: datum || null }).eq('kennung', kennung).select('kennung');
+        if (error) throw error;
+        if (!data.length) throw new Error(`Kennung ${kennung} ist nicht bekannt.`);
+        return;
+      }
+      if (!root.Schuljahr.aktuelleKlassen(mem.tests, mem.klassen).has(kennung)) throw new Error(`Kennung ${kennung} ist nicht bekannt.`);
+      mem.abgang = mem.abgang || {};
+      if (datum) mem.abgang[kennung] = datum; else delete mem.abgang[kennung];
+      lsSave();
+    },
+    async loeschenVorschau() {
+      if (online) {
+        const { data, error } = await sb.rpc('loeschen_vorschau');
+        if (error) { if (error.code === 'PGRST202' || /could not find the function/i.test(error.message || '')) return null; throw error; }
+        return data;
+      }
+      const frist = root.Schuljahr.frist(new Date().toISOString()), abg = Object.values(mem.abgang || {});
+      const grenze = new Date(Date.now() - 30 * 864e5).toISOString();
+      let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
+      const j = +frist.slice(0, 4) + 1;
+      return { frist, faellig: abg.filter(d => d < frist).length, mit_abgang: abg.length, naechste: j + '-07-31',
+        leere_sitzungen: (mem.sitzungen || []).filter(s => s.gestartet_am < grenze && !antw.some(a => a.sitzung === s.id)).length,
+        letzter_lauf: ((mem.protokoll || []).find(p => p.ereignis === 'loeschung') || {}).zeit || null };
+    },
+    /** Löschlauf: Kinder mit Abgang vor der Frist samt allen Daten, leere Sitzungen nach 30 Tagen. Liefert Zahl der Kinder. */
+    async loeschenJetzt() {
+      if (online) {
+        const { data, error } = await sb.rpc('loeschen_jetzt');
+        if (error) throw error;
+        return data;
+      }
+      const frist = root.Schuljahr.frist(new Date().toISOString());
+      const weg = new Set(Object.entries(mem.abgang || {}).filter(([, d]) => d < frist).map(([k]) => k));
+      let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
+      const grenze = new Date(Date.now() - 30 * 864e5).toISOString();
+      const leer = (mem.sitzungen || []).filter(s => s.gestartet_am < grenze && !antw.some(a => a.sitzung === s.id)).map(s => s.id);
+      if (weg.size) {
+        mem.tests.forEach(t => { t.ergebnisse = t.ergebnisse.filter(e => !weg.has(e.kennung)); });
+        ['foerderstufen', 'foerderplaene', 'fallbesprechungen'].forEach(n => { mem[n] = (mem[n] || []).filter(x => !weg.has(x.kind)); });
+        mem.klassen = (mem.klassen || []).filter(z => !weg.has(z.kind));
+        (mem.sitzungen || []).forEach(s => { s.kinder = s.kinder.filter(k => !weg.has(k)); });
+        weg.forEach(k => delete mem.abgang[k]);
+        antw = antw.filter(a => !weg.has(a.kind));
+        try { localStorage.setItem('dfg-lokal-antworten', JSON.stringify(antw)); } catch (e) { /* voll */ }
+      }
+      mem.sitzungen = (mem.sitzungen || []).filter(s => !leer.includes(s.id) && s.kinder.length);
+      this._protokolliere('loeschung', `gelöscht: Kinder mit Abgang vor ${frist} ${weg.size}, leere Sitzungen ${leer.length}`);
+      lsSave();
+      return weg.size;
+    },
+    /** B-41, nur lokal: zwei beendete Demo-Sitzungen mit festen, erfundenen Antworten (jedes fünfte Kind schwächer). Liefert Zahl der Antworten. */
+    demoKurzaufgaben({ klasse, schuljahr, kinder }) {
+      if (online || !kinder.length || (mem.sitzungen || []).some(s => s.demo)) return 0;
+      let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
+      const falsch = (a) => {
+        const l = a.loesung.wert, i = a.inhalt;
+        if (a.typ === 'zahl') return l + 1;
+        if (a.typ === 'auswahl') return i.optionen.find(o => o !== l);
+        if (a.typ === 'zuordnen') { const ks = Object.keys(l); return Object.fromEntries(ks.map((k, j) => [k, l[ks[(j + 1) % ks.length]]])); }
+        if (a.typ === 'legen') return i.bausteine.slice().reverse().join('');
+        return null;
+      };
+      let n = 0;
+      Kurz.DEMO_SETS.filter(s => s.jahrgang === 2).forEach((set, si) => {
+        const beginn = Date.now() - (14 - 7 * si) * 864e5;
+        const s = { id: 'demo-sitzung-' + (si + 1), code: Kurz.neuerCode(), klasse, schuljahr, aufgabenset: set.id, kinder: kinder.slice(), gestartet_von: 'lokal', demo: true,
+          gestartet_am: new Date(beginn).toISOString(), gueltig_bis: new Date(beginn + 45 * 6e4).toISOString(), beendet_am: new Date(beginn + 40 * 6e4).toISOString() };
+        mem.sitzungen = (mem.sitzungen || []).concat([s]);
+        kinder.forEach((k, ki) => set.aufgaben.forEach((a, ai) => {
+          const quote = ki % 5 === 0 ? 3 : 8, richtig = (ki * 7 + ai * 3 + si) % 10 < quote;
+          const wert = a.typ === 'freitext' ? 'Ich habe erst bis 10 gerechnet.' : (richtig ? a.loesung.wert : falsch(a));
+          const zeit = new Date(beginn + (5 + ai * 3) * 6e4).toISOString();
+          antw.push({ id: `demo-${si}-${ki}-${ai}`, sitzung: s.id, kind: k, aufgabe: a.id, antwort: { wert }, zeit, eingegangen: zeit, korrekt: Kurz.bewerte(a, { wert }) });
+          n++;
+        }));
+      });
+      try { localStorage.setItem('dfg-lokal-antworten', JSON.stringify(antw)); } catch (e) { /* voll */ }
+      lsSave();
+      return n;
+    },
+    /** Die letzten 50 Einträge des Protokolls (online: nur Schulleitung, RLS) */
+    async protokoll() {
+      if (!online) return (mem.protokoll || []).slice(0, 50);
+      const { data, error } = await sb.from('protokoll').select('zeit,ereignis,objekt').order('zeit', { ascending: false }).limit(50);
+      if (error) { if (fehlt(error)) return []; throw error; }
+      return data;
+    },
+
     /* ---------- Sicherung (B-32): alle sichtbaren Daten, ohne E-Mail-Adressen ---------- */
     async sicherungsDaten() {
       const erstellt = new Date().toISOString();
@@ -520,7 +660,7 @@
       const T = [['test', 'id'], ['ergebnis', 'id'], ['spiegel_notiz', 'id'], ['zuordnung', 'id'], ['schuljahr', 'id'], ['messzeitpunkt', 'id'],
         ['kind', 'kennung'], ['skala_bereich', 'verfahren'], ['regelversion', 'id'], ['kompetenz', 'id'], ['massnahme', 'id'],
         ['foerderstufe', 'id'], ['foerderplan', 'id'], ['foerderziel', 'id'], ['foerderziel_befund', 'ziel'], ['fallbesprechung', 'id'],
-        ['aufgabe', 'id'], ['aufgabenset', 'id'], ['aufgabenset_aufgabe', 'set_id'], ['sitzung', 'id'], ['antwort', 'id']];
+        ['aufgabe', 'id'], ['aufgabenset', 'id'], ['aufgabenset_aufgabe', 'set_id'], ['sitzung', 'id'], ['antwort', 'id'], ['klassenzuordnung', 'kind']];
       const tabellen = {}, fehlen = [];
       for (const [n, o] of T) {
         try { tabellen[n] = await alleZeilen(n, '*', o); }
