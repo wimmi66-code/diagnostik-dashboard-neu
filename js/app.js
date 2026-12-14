@@ -1253,10 +1253,10 @@
         Jetzt fällig ist ein Abgang bis zum ${esc(datum(vor.grenze))}. Ab ${esc(datum(vor.naechster_stichtag))} rückt die Grenze ein Jahr weiter. Testsitzungen ohne Antworten werden nach 30 Tagen gelöscht.</p>
       <p class="small"><b>${n(vor.faellig, 'Kind', 'Kinder')}</b> fällig · ${n(vor.mit_abgang, 'Kind', 'Kinder')} mit Abgang · ${n(vor.leere_sitzungen, 'leere Sitzung', 'leere Sitzungen')} · letzter Löschlauf: ${vor.letzter_lauf ? esc(new Date(vor.letzter_lauf).toLocaleDateString('de-DE')) : 'noch keiner'}</p>
       <button class="btn danger" id="l-los" ${vor.faellig || vor.leere_sitzungen ? '' : 'disabled'}>Fällige Daten jetzt löschen</button>
-      <details class="small" style="margin-top:14px"><summary><b>Protokoll</b> (letzte ${prot.length} Einträge)</summary>
+      <details class="small" style="margin-top:14px"><summary><b>Protokoll</b> (${prot.length === 1 ? 'letzter Eintrag' : `letzte ${prot.length} Einträge`})</summary>
         ${prot.length ? `<div class="table-wrap"><table><thead><tr><th>Zeit</th><th>Ereignis</th><th>Inhalt</th></tr></thead><tbody>${prot.map(p => `<tr><td>${esc(new Date(p.zeit).toLocaleString('de-DE'))}</td><td>${esc(p.ereignis)}</td><td>${esc(p.objekt || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Noch keine Einträge.</p>'}
       </details>`;
-    let geprueft = null;
+    let geprueft = null, probe = null;
     const ausnahmen = () => Y.kennungenAus($('#w-aus').value);
     const zeigeErg = (r) => {
       $('#w-erg').innerHTML = `<div class="msg ${r.ausgefuehrt ? 'ok' : ''}">${r.ausgefuehrt ? 'Ausgeführt' : 'Probelauf, nichts geändert'}: ${esc(r.von)} → ${esc(r.nach)}.
@@ -1265,12 +1265,18 @@
     };
     $('#w-aus').oninput = () => { geprueft = null; $('#w-los').disabled = true; };
     $('#w-probe').onclick = async () => {
-      try { const r = await S.schuljahreswechsel(von, nach, ausnahmen(), false); zeigeErg(r); geprueft = ausnahmen().join(' '); $('#w-los').disabled = !(r.aufruecken || r.abgang); }
+      try { const r = await S.schuljahreswechsel(von, nach, ausnahmen(), false); zeigeErg(r); geprueft = ausnahmen().join(' '); probe = r; $('#w-los').disabled = !(r.aufruecken || r.abgang); }
       catch (e) { meldung(e.message, true); }
     };
     $('#w-los').onclick = async () => {
       if (geprueft !== ausnahmen().join(' ')) { meldung('Bitte zuerst den Probelauf ansehen.', true); return; }
-      if (!confirm(`Schuljahreswechsel ${von} → ${nach} jetzt ausführen?`)) return;
+      // Vor dem 1. Juli des Schuljahresendes: Bestätigung durch Eintippen (Test 14.12.2026: Rückfrage zu leicht weggeklickt)
+      const folgen = `${n(probe.aufruecken, 'Kind rückt', 'Kinder rücken')} sofort auf, die Lehrkräfte sehen ab dann die Klassen von ${nach}. ${n(probe.abgang, 'Kind erhält', 'Kinder erhalten')} den Abgang zum ${datum(probe.abgang_datum)}.`;
+      if (heuteIso() < Y.ende(von).slice(0, 4) + '-07-01') {
+        const w = prompt(`Achtung: Das Schuljahr ${von} läuft noch bis ${datum(Y.ende(von))}. ${folgen}\n\nDer Wechsel gehört an das Schuljahresende. Nur wenn er wirklich jetzt gewollt ist, WECHSEL eingeben.`);
+        if (w === null) return;
+        if (w.trim().toUpperCase() !== 'WECHSEL') { meldung('Wechsel nicht ausgeführt.', true); return; }
+      } else if (!confirm(`Schuljahreswechsel ${von} → ${nach} jetzt ausführen? ${folgen}`)) return;
       try { const r = await S.schuljahreswechsel(von, nach, ausnahmen(), true); meldung(`Schuljahreswechsel ausgeführt: ${n(r.aufruecken, 'Kind', 'Kinder')} aufgerückt, ${n(r.abgang, 'Abgang', 'Abgänge')}.`); renderAdmin(); }
       catch (e) { meldung(e.message, true); }
     };
