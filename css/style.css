@@ -108,6 +108,7 @@ select, input[type="text"], input[type="email"], input[type="password"], input[t
 }
 .btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 8px; padding: 7px 14px; min-height: 38px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.07); }
 .btn.danger { color: var(--danger); }
