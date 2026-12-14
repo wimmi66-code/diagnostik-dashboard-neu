@@ -15,12 +15,14 @@
 - Ziele, Maßnahmen und Zeitraum anpassen › „Entwurf speichern“.
 - „Freigeben“ erst, wenn Sie den Plan verantworten. Ohne Ihre Freigabe gilt kein Plan. Danach ist er unveränderlich, Änderungen nur über „Neue Version erstellen“. Einen Entwurf können Sie verwerfen.
 
+**Ergebnisse selbst importieren** · Startseite › „Testergebnisse importieren“ › Datei ablegen › „Alle speichern“. Gespeichert werden nur Tests Ihrer Klassen; die App zeigt oben „Ihre Klassen“ und sperrt andere.
+
 **4 Kurzaufgaben am iPad** · Startseite › „Testsitzung starten“.
 - Klasse, Aufgabenset, Dauer wählen; Kinder an- oder abwählen › „Sitzung starten“. Ein Code mit 6 Zeichen erscheint.
 - Optional vorher „Kennungskärtchen drucken“ und austeilen.
 - Kinder öffnen am iPad …/kind.html, geben den Code ein, tippen auf ihre Karte und bestätigen „Bist du das?“. In Klasse 1–2 liest das iPad die Aufgaben vor.
 - Ohne Netz sammelt das iPad die Antworten und sendet sie später.
-- In der App: „Aktualisieren“ › „Ergebnis“: beantwortet, richtig, Lösungsquote je Kompetenz. Freitext-Antworten stehen als „offen“; ansehen und bewerten lassen sie sich in der App noch nicht. Am Ende „Beenden“.
+- In der App: „Aktualisieren“ › „Ergebnis“: beantwortet, richtig, Lösungsquote je Kompetenz. Freitext-Antworten stehen zuerst als „offen“: Unter „Ergebnis“ lesen und „richtig“ oder „nicht richtig“ tippen, dann zählt die Quote sie mit. Am Ende „Beenden“.
 
 **5 Wenn etwas nicht geht**
 | Problem | Was tun |

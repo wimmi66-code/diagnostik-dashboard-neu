@@ -19,7 +19,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-06 | E1 | Als Lehrkraft will ich nur meine Klassen sehen (RLS-Test grün). | M | 2 | S4 | fertig |
 | B-07 | E2 | Als Lehrkraft will ich jeden Import einem Messzeitpunkt zuordnen. | M | 2 | S3 | fertig |
 | B-08 | E2 | Als Lehrkraft will ich vor dem Speichern eine Importvorschau mit Warnungen sehen. | M | 3 | S4 | fertig |
-| B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. | S | 2 | S14 | offen |
+| B-09 | E2 | Als Lehrkraft will ich die Ergebnisse meiner Klasse selbst importieren. PR #18. | S | 2 | S14 | Review |
 | B-10 | E2 | Als Schulleitung will ich den Rostocker Rechentest importieren. | K | 3 | – | blockiert |
 | B-11 | E3 | Als Schulleitung will ich Risikoregeln versioniert pflegen und jede Auswertung mit Regelversion sehen. | M | 3 | S4 | fertig |
 | B-12 | E3 | Als Lehrkraft will ich das Verlaufsdiagramm eines Kindes je Bereich sehen. | M | 4 | S5 | fertig |
@@ -46,7 +46,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | Review |
 | B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S13 | Review |
 | B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | Durchführung offen |
-| B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. | M | 2 | S14 | offen |
+| B-36 | E7 | Als Schulleitung will ich ein Abnahmetestprotokoll. Vorlage docs/24 mit Probelauf Teil A. | M | 2 | S14 | fertig |
 | B-38 | E1 | Als Schulleitung will ich, dass keine echten Ergebnisse im öffentlichen Repo stehen (Beispieldaten ersetzen, Historie bereinigen). | M | 2 | S1 | fertig |
 | B-39 | E1 | Als Projektverantwortlicher will ich einen vollständig fiktiven Demodatensatz aller 16 Klassen für 2025/26 und 2026/27, damit alle Funktionen ohne echte Daten vorführbar sind. | M | 3 | S1 | fertig |
 | B-40 | E6 | Als Lehrkraft will ich, dass die Demodaten (ca. 1 MB) nur im lokalen Modus geladen werden, damit die App im Echtbetrieb schneller startet. | S | 1 | S3 | fertig |
@@ -63,4 +63,4 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11, gemergt 13.12.2026). | M | 3 | S8 | fertig |
 | B-54a | E6 | Als Schulleitung will ich eine Anleitung zum Zurückspielen einer verschlüsselten Sicherung und eine erprobte Probe mit Demodaten, bevor echte Daten gespeichert werden (Bedingung für den Echtbetrieb, R-11). Werkzeug projekt/werkzeuge/rueckspielen.html, Anleitung docs/23, lokale Probe grün; Probe im echten Supabase offen (A-38). | M | 1 | S14 | Review |
 | B-54 | E6 | Als Schulleitung will ich eine verschlüsselte Sicherung in der App in ein neues Supabase-Projekt zurückspielen können (Werkzeug; Anleitung und Probe in B-54a). | S | 2 | nach G4 | offen |
-| B-55 | E4 | Als Lehrkraft will ich Freitext-Antworten einer Sitzung lesen und als richtig oder nicht richtig bewerten; die Lösungsquote zählt sie danach mit. Vorschlag aus S13 (docs/22, Abschnitt 5). | M | 2 | S14 | offen |
+| B-55 | E4 | Als Lehrkraft will ich Freitext-Antworten einer Sitzung lesen und als richtig oder nicht richtig bewerten; die Lösungsquote zählt sie danach mit. Vorschlag aus S13 (docs/22, Abschnitt 5). PR #18. | M | 2 | S14 | Review |
