@@ -26,9 +26,9 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-13 | E3 | Als Schulleitung will ich die Entwicklung der Risikogruppe je Klasse zwischen zwei Zeitpunkten sehen. | S | 3 | nach G4 | offen |
 | B-14 | E3 | Als Schulleitung will ich die xlsx-Arbeitsmappe um Verlauf und freigegebene Förderpläne ergänzt bekommen. | M | 2 | S11 | offen |
 | B-15 | E4 | Als Fachkonferenz will ich Kompetenzmodell-Gliederung D/M prüfen und ergänzen. | M | 3 | S2 | Prüfung FK |
-| B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | offen |
+| B-16 | E4 | Als Lehrkraft will ich eine Testsitzung mit Code für ausgewählte Kinder starten. | M | 4 | S9 | Review |
 | B-17 | E4 | Als Kind will ich am iPad Aufgaben mit Vorlesefunktion bearbeiten. | M | 5 | S10 | offen |
-| B-18 | E4 | Als Kurzaufgaben-Engine will ich Antworten offline puffern und nachsenden. | M | 3 | S9 | offen |
+| B-18 | E4 | Als Kurzaufgaben-Engine will ich Antworten offline puffern und nachsenden. | M | 3 | S9 | Review |
 | B-19 | E4 | Als Fachkonferenz will ich je ein Aufgabenset Lesen und Mathematik für Klasse 1–4 anlegen (8 Sets). | M | 6 | S11 | offen |
 | B-20 | E4 | Als Lehrkraft will ich Lösungsquote und Stufe je Kompetenz sehen. | M | 3 | S10 | offen |
 | B-21 | E4 | Als Fachkonferenz will ich Aufgabensets Rechtschreibung Kl. 1–4 anlegen. | S | 4 | nach G4 | offen |
@@ -56,7 +56,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-44 | E5 | Als Schulleitung will ich in Förderliste und Jahrgangsspiegel die Anzahl Kinder je Förderstufe sehen. | S | 2 | S7 | fertig |
 | B-45 | E5 | Als Lehrkraft will ich eine Fallbesprechung (Stufe 3) ohne Namen dokumentieren. | M | 2 | S7 | fertig |
 | B-46 | E5 | Als Fachkonferenz will ich Schwellen der Förderstufen und Maßnahmenrichtungen (docs/13) prüfen und beschließen. | M | 1 | S3 | Prüfung FK |
-| B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | offen |
+| B-47 | E2 | Als Lehrkraft will ich einen eigenen Test ersetzen können; ein abgebrochener Import hinterlässt keine Teildaten (docs/14 D-01, D-02). | M | 1 | S9 | Review |
 | B-48 | E1 | Als Projektverantwortlicher will ich Migration 0002 im privaten Supabase-Projekt einspielen (Sicherung vorher, Tests danach). | M | 1 | S4 | fertig |
 | B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, gemergt 13.12.2026). | S | 2 | S5 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |

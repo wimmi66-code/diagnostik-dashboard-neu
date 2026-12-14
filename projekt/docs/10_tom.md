@@ -18,5 +18,6 @@ Stand 13.12.2026 · B-03. Spalte „Stand“: umgesetzt (im Bestand vorhanden un
 | Löschung | Löschroutine nach Frist mit Protokoll | geplant B-30 |
 | Kein Tracking | keine Analyse- oder Drittskripte | umgesetzt laut Bestand [im Code zu prüfen, B-02] |
 | Endgeräte | Bildschirmsperre an Schul-PCs und iPads; keine Ergebnisexporte auf privaten Geräten | organisatorisch [Regelung der Schule: INFORMATION FEHLT] |
+| Kinderseite (iPad) | ohne Anmeldung, nur mit Sitzungscode; zeigt nur Kennungen; Antworten liegen bis zur Übertragung im Browser-Speicher des iPads (IndexedDB) und werden danach gelöscht; keine Lösungen auf dem Gerät | umgesetzt B-16, B-18 (PR #13), Tests KA0–KA14 |
 | Schulung | 30-Minuten-Einweisung mit Datenschutzteil | geplant B-34 |
 | Überprüfung | TOM jährlich und bei jeder Architekturänderung prüfen | organisatorisch |

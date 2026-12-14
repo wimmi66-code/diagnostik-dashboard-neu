@@ -52,6 +52,22 @@ K0004B="$($PE -f "$ROOT/supabase/migrations/0004_fallbesprechung.sql" 2>&1 | tai
 $PE -f "$ROOT/supabase/migrations/0004_rueckbau.sql" >/dev/null
 RB4="$($PE -c "select count(*) from information_schema.columns where table_name = 'fallbesprechung' and column_name = 'bereiche'")|$($PE -c "select count(*) from public.fallbesprechung")"
 if [ "$K0004B" = "t|t|t|t|t" ] && [ "$RB4" = "0|1" ]; then echo "OK FB8 0004 wiederholbar, Rückbau entfernt Spalte und Trigger, Fallbesprechungen bleiben"; else echo "FEHLER FB8 $K0004B $RB4"; VF="FEHLER"; fi
+# Migration 0005: Kurzaufgaben und Import als Transaktion (auf 0004)
+$PE -f "$ROOT/supabase/migrations/0004_fallbesprechung.sql" >/dev/null
+K0005="$($PE -f "$ROOT/supabase/migrations/0005_kurzaufgaben.sql" 2>&1 | tail -1)"
+if [ "$K0005" = "t|t|t|t|t|t" ]; then echo "OK KA0 Kontrollabfrage 0005"; else echo "FEHLER KA0 $K0005"; VF="FEHLER"; fi
+OUT7="$($PE -f "$ROOT/tests/sql/60_kurzaufgaben_test.sql" 2>&1 || true)"
+echo "$OUT7" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+# Demo-Aufgabenset (docs/18): anlegen, zweimal ausführbar, Entfernen-Block räumt vollständig auf
+DS="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
+DS2="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
+sed -n 's/^-- \(begin;\|delete \|commit;\)/\1/p' "$ROOT/supabase/abfragen/demo_aufgabenset.sql" | $PE >/dev/null
+DSW="$($PE -c "select count(*) from public.aufgabe where kompetenz = 'M-ZO-90'")|$($PE -c "select count(*) from public.kompetenz where id = 'M-ZO-90'")"
+if [ "$DS" = "Demo Mathematik Klasse 2|4" ] && [ "$DS2" = "$DS" ] && [ "$DSW" = "0|0" ]; then echo "OK KA14 Demo-Aufgabenset anlegen, wiederholen, entfernen"
+else echo "FEHLER KA14 $DS / $DS2 / $DSW"; VF="FEHLER"; fi
+$PE -f "$ROOT/supabase/migrations/0005_rueckbau.sql" >/dev/null
+RB5="$($PE -c "select (to_regclass('public.sitzung') is null)::int || '|' || (select count(*) from public.test where verfahren <> 'XTEST')")"
+if [ "$RB5" = "1|104" ]; then echo "OK KA13 Rückbau 0005 entfernt Kurzaufgaben, Bestand bleibt (104 Tests)"; else echo "FEHLER KA13 $RB5"; VF="FEHLER"; fi
 # Prüfabfrage und Rückbau: Schema nach 0002 + Rückbau muss dem Bestand gleichen
 $P -c "create database rb"
 PR="${P/-U postgres/-U postgres -d rb}"
@@ -72,4 +88,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7" | grep -qE 'FEHLER|ERROR\b' 
