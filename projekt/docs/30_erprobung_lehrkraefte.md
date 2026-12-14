@@ -26,7 +26,7 @@ Rahmen, nicht verhandelbar: nur die erfundenen Testdaten (`demo/TESTDATEN_Demo_2
 
    Die Testklassen heißen wie echte Klassen. Gehört die Testperson in Wirklichkeit zu genau dieser Klasse, eine andere wählen. Die Zuordnung erlaubt sonst auch den Import echter Dateien dieser Klasse.
 5. **Kurzaufgaben.** Mit dem Leitungskonto: Start › „Aufgaben pflegen“ › „Beispielsets übernehmen“ (ab PR #24, B-62). Das legt vier Beispielsets an, nur einmal nötig. Ohne diesen Schritt fällt Aufgabe 6 im Testauftrag weg.
-6. **Testauftrag ausgeben** (Teil B) und Rückmeldebogen (Teil C), ausgedruckt oder über IServ. Druckfassung (2 Seiten): docs/30_testauftrag_erprobung.pdf, bearbeitbar als .docx.
+6. **Testauftrag ausgeben** (Teil B) und Rückmeldebogen (Teil C), ausgedruckt oder über IServ. Druckfassung (2 Seiten, Word): docs/30_testauftrag_erprobung.docx.
 
 ## B Testauftrag für die Lehrkraft (1 Seite)
 
