@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dfg-nrw: Sicherung zurückspielen</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; color: #1d2430; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.6em; }
+  .box { border: 1px solid #c9d1dc; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .warn { background: #fff6e0; border-color: #e6c36a; } .err { background: #fde8e8; border-color: #e09a9a; }
+  .ok { background: #e8f6ec; border-color: #8cc79c; }
+  label { display: block; margin: 8px 0 4px; }
+  input[type=password] { width: 280px; padding: 6px; }
+  button { padding: 6px 12px; cursor: pointer; }
+  textarea { width: 100%; height: 90px; font: 12px/1.3 ui-monospace, monospace; }
+  table { border-collapse: collapse; } td, th { padding: 2px 10px 2px 0; text-align: left; } td.n { text-align: right; }
+  .muted { color: #5b6575; font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>Sicherung zurückspielen (B-54a)</h1>
+<p class="muted">Läuft vollständig in diesem Browser, ohne Netzverbindung. Die Datei und das Passwort verlassen den Rechner nicht.
+Anleitung: projekt/docs/23_anleitung_rueckspielen.md.</p>
+
+<div class="box">
+  <label for="datei">1. Sicherungsdatei (.dfgbak)</label>
+  <input type="file" id="datei" accept=".dfgbak,.json,application/json">
+  <label for="pw">2. Passwort der Sicherung</label>
+  <input type="password" id="pw" autocomplete="off">
+  <button id="los">Entschlüsseln und SQL erzeugen</button>
+  <label for="max">Höchstgröße je Teil in KB</label>
+  <input type="number" id="max" value="400" min="50" max="5000" style="width:90px">
+</div>
+
+<div id="meldung"></div>
+<div id="uebersicht"></div>
+<div id="teile"></div>
+
+<script>
+'use strict';
+/* Entschlüsselung wie js/sicherung.js (AES-GCM-256, PBKDF2-SHA-256, Iterationen aus der Datei). */
+const FORMAT = 'dfg-sicherung', VERSION = 1;
+const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function entschluesseln(text, passwort) {
+  let h; try { h = JSON.parse(text); } catch (e) { throw new Error('Keine Sicherungsdatei des Dashboards.'); }
+  if (!h || h.format !== FORMAT) throw new Error('Keine Sicherungsdatei des Dashboards.');
+  if (h.version !== VERSION) throw new Error('Unbekannte Version der Sicherungsdatei.');
+  if (!crypto || !crypto.subtle) throw new Error('Dieser Browser kann nicht entschlüsseln.');
+  const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(passwort), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(h.salt), iterations: h.iterationen },
+    basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let klar;
+  try { klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(h.iv) }, k, unb64(h.inhalt)); }
+  catch (e) { throw new Error('Passwort falsch oder Datei beschädigt.'); }
+  return JSON.parse(new TextDecoder().decode(klar));
+}
+
+/* Reihenfolge nach Fremdschlüsseln. zuordnung (Konto ↔ Klasse) wird nicht zurückgespielt:
+   Die Konten sind im neuen Projekt neu, die Zuordnungen legt die Schulleitung neu an. */
+const REIHENFOLGE = ['schuljahr', 'messzeitpunkt', 'regelversion', 'skala_bereich', 'kompetenz', 'massnahme', 'test', 'kind',
+  'ergebnis', 'spiegel_notiz', 'fallbesprechung', 'foerderstufe', 'foerderplan', 'foerderziel', 'foerderziel_befund',
+  'aufgabe', 'aufgabenset', 'aufgabenset_aufgabe', 'sitzung', 'antwort', 'klassenzuordnung'];
+const AUSGELASSEN = { zuordnung: 'Konten sind neu; Klassenzuordnung der Lehrkräfte neu anlegen' };
+/* Spalten, die auf public.profile zeigen. Fehlt das Konto im Zielprojekt, tritt das erste Leitungskonto an seine Stelle. */
+const KONTOSPALTEN = {
+  antwort: ['bewertet_von'], aufgabe: ['eigenentwicklung_bestaetigt_von'], aufgabenset: ['erstellt_von'],
+  fallbesprechung: ['erstellt_von'], foerderplan: ['freigegeben_von'], foerderstufe: ['bestaetigt_von'],
+  klassenzuordnung: ['gesetzt_von'], regelversion: ['freigegeben_von'], sitzung: ['gestartet_von'], test: ['importiert_von']
+};
+/* Spalten mit „generated always as identity“: brauchen overriding system value und danach setval. */
+const IDENTITAET = ['test', 'ergebnis', 'spiegel_notiz'];
+
+const ident = (n) => { if (!/^[a-z_][a-z0-9_]*$/.test(n)) throw new Error('Unerwarteter Spaltenname: ' + n); return n; };
+
+function sortiereVorgaenger(zeilen) {          // foerderplan.vorgaenger zeigt auf foerderplan: Vorgänger zuerst
+  const ids = new Set(), aus = []; let rest = zeilen.slice(), runde = 0;
+  while (rest.length && runde++ < 1000) {
+    const jetzt = rest.filter(z => !z.vorgaenger || ids.has(z.vorgaenger) || !zeilen.some(y => y.id === z.vorgaenger));
+    if (!jetzt.length) { aus.push(...rest); break; }
+    jetzt.forEach(z => { ids.add(z.id); aus.push(z); });
+    rest = rest.filter(z => !jetzt.includes(z));
+  }
+  return aus;
+}
+
+function tag(json) { let t = 'dfg_json'; let i = 0; while (json.includes('$' + t + '$')) t = 'dfg_json' + (++i); return '$' + t + '$'; }
+
+function einfuegen(tabelle, zeilen) {
+  const spalten = [...new Set(zeilen.flatMap(z => Object.keys(z)))].map(ident);
+  const konto = KONTOSPALTEN[tabelle] || [];
+  const ausdruck = spalten.map(s => konto.includes(s)
+    ? `case when x.${s} is null then null when exists (select 1 from public.profile p where p.id = x.${s}) then x.${s} else v_leitung end`
+    : `x.${s}`).join(', ');
+  const json = JSON.stringify(zeilen), q = tag(json);
+  return `  insert into public.${tabelle} (${spalten.join(', ')})${IDENTITAET.includes(tabelle) ? ' overriding system value' : ''}\n` +
+    `  select ${ausdruck}\n  from jsonb_populate_recordset(null::public.${tabelle}, ${q}${json}${q}::jsonb) x\n  on conflict do nothing;\n` +
+    `  get diagnostics n = row_count; raise notice '% : % neue Zeilen', '${tabelle}', n;\n`;
+}
+
+function teil(nr, gesamt, bloecke, tabellen, schluss) {
+  const trig = [...new Set(tabellen)];
+  return `-- dfg-nrw Rückspielen, Teil ${nr} von ${gesamt}. Unverändert im SQL Editor ausführen.\n` +
+    `-- Läuft ganz oder gar nicht. Erneutes Ausführen fügt nichts doppelt ein.\ndo $dfg$\ndeclare v_leitung uuid; n bigint;\nbegin\n` +
+    `  select id into v_leitung from public.profile where rolle = 'leitung' order by erstellt limit 1;\n` +
+    `  if v_leitung is null then raise exception 'Kein Leitungskonto im Zielprojekt. Zuerst anmelden und Rolle leitung setzen (Anleitung Schritt 3).'; end if;\n` +
+    trig.map(t => `  alter table public.${t} disable trigger user;\n`).join('') +
+    bloecke.join('') +
+    trig.map(t => `  alter table public.${t} enable trigger user;\n`).join('') +
+    trig.filter(t => IDENTITAET.includes(t)).map(t =>
+      `  perform setval(pg_get_serial_sequence('public.${t}', 'id'), greatest(coalesce((select max(id) from public.${t}), 1), 1));\n`).join('') +
+    (schluss || '') + `end\n$dfg$;\n`;
+}
+
+function erzeugeTeile(daten, maxBytes) {
+  const t = daten.tabellen || {};
+  const stuecke = [];                                    // {tabelle, zeilen}
+  for (const name of REIHENFOLGE) {
+    let zeilen = t[name] || [];
+    if (!zeilen.length) continue;
+    if (name === 'foerderplan') zeilen = sortiereVorgaenger(zeilen);
+    let akt = [], groesse = 0;
+    for (const z of zeilen) {
+      const g = JSON.stringify(z).length + 1;
+      if (akt.length && groesse + g > maxBytes) { stuecke.push({ tabelle: name, zeilen: akt }); akt = []; groesse = 0; }
+      akt.push(z); groesse += g;
+    }
+    if (akt.length) stuecke.push({ tabelle: name, zeilen: akt });
+  }
+  const gruppen = []; let g = null;
+  for (const s of stuecke) {
+    const len = JSON.stringify(s.zeilen).length;
+    if (!g || g.groesse + len > maxBytes) { g = { stuecke: [], groesse: 0 }; gruppen.push(g); }
+    g.stuecke.push(s); g.groesse += len;
+  }
+  const schluss = `  insert into public.protokoll (benutzer, ereignis, objekt) values (v_leitung, 'rueckspielen', ${sqlText('Sicherung vom ' + (daten.erstellt || '?'))});\n`;
+  return gruppen.map((gr, i) => teil(i + 1, gruppen.length, gr.stuecke.map(s => einfuegen(s.tabelle, s.zeilen)),
+    gr.stuecke.map(s => s.tabelle), i === gruppen.length - 1 ? schluss : ''));
+}
+
+function sqlText(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+
+function pruefabfrage(daten) {
+  const t = daten.tabellen || {};
+  const zeilen = REIHENFOLGE.filter(n => t[n]).map(n =>
+    `select ${sqlText(n)} as tabelle, ${t[n].length} as soll, (select count(*) from public.${n}) as ist`);
+  return `-- Prüfung nach dem Rückspielen: ist muss mindestens soll sein (mehr ist möglich, wenn das Zielprojekt schon Daten hatte).\n` +
+    `select tabelle, soll, ist, case when ist >= soll then 'ok' else 'FEHLT' end as befund from (\n  ` + zeilen.join('\n  union all ') + `\n) p order by tabelle;\n`;
+}
+
+const $ = (s) => document.querySelector(s);
+function zeige(ziel, klasse, html) { $(ziel).innerHTML = `<div class="box ${klasse}">${html}</div>`; }
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function kasten(titel, sql) {
+  const d = document.createElement('div'); d.className = 'box';
+  d.innerHTML = `<b>${esc(titel)}</b> <span class="muted">(${Math.ceil(sql.length / 1024)} KB)</span> <button>Kopieren</button>
+    <span class="muted kopiert"></span><textarea readonly></textarea>`;
+  d.querySelector('textarea').value = sql;
+  d.querySelector('button').onclick = async () => {
+    const ta = d.querySelector('textarea');
+    try { await navigator.clipboard.writeText(sql); } catch (e) { ta.select(); document.execCommand('copy'); }
+    d.querySelector('.kopiert').textContent = 'kopiert ' + new Date().toLocaleTimeString('de-DE');
+  };
+  return d;
+}
+
+$('#los').onclick = async () => {
+  $('#meldung').innerHTML = ''; $('#uebersicht').innerHTML = ''; $('#teile').innerHTML = '';
+  const f = $('#datei').files[0];
+  if (!f) return zeige('#meldung', 'err', 'Bitte eine Sicherungsdatei wählen.');
+  let daten;
+  try { daten = await entschluesseln(await f.text(), $('#pw').value); }
+  catch (e) { return zeige('#meldung', 'err', esc(e.message)); }
+  $('#pw').value = '';
+  if (daten.quelle !== 'online')
+    return zeige('#meldung', 'err', 'Diese Sicherung stammt aus dem lokalen Modus. Das Werkzeug spielt nur Online-Sicherungen zurück.');
+  const t = daten.tabellen || {};
+  const unbekannt = Object.keys(t).filter(n => !REIHENFOLGE.includes(n) && !AUSGELASSEN[n]);
+  const hinweise = [];
+  if ((daten.fehlen || []).length) hinweise.push('Beim Sichern fehlten: ' + daten.fehlen.map(esc).join(', ') + '.');
+  if (unbekannt.length) hinweise.push('Unbekannte Tabellen werden nicht zurückgespielt: ' + unbekannt.map(esc).join(', ') + '.');
+  Object.keys(AUSGELASSEN).filter(n => (t[n] || []).length).forEach(n => hinweise.push(`${esc(n)} (${t[n].length} Zeilen) bleibt aus: ${AUSGELASSEN[n]}.`));
+  $('#uebersicht').innerHTML = `<div class="box ok">Sicherung vom ${esc(daten.erstellt || '?')} entschlüsselt.
+    <table><tr><th>Tabelle</th><th>Zeilen</th></tr>${REIHENFOLGE.filter(n => t[n]).map(n => `<tr><td>${n}</td><td class="n">${t[n].length}</td></tr>`).join('')}</table></div>` +
+    (hinweise.length ? `<div class="box warn">${hinweise.join('<br>')}</div>` : '');
+  let teile;
+  try { teile = erzeugeTeile(daten, Math.max(50, +$('#max').value || 400) * 1024); }
+  catch (e) { return zeige('#meldung', 'err', esc(e.message)); }
+  const box = $('#teile');
+  box.insertAdjacentHTML('beforeend', `<h2>3. Teile der Reihe nach im SQL Editor ausführen (${teile.length})</h2>`);
+  teile.forEach((s, i) => box.appendChild(kasten(`Teil ${i + 1} von ${teile.length}`, s)));
+  box.insertAdjacentHTML('beforeend', '<h2>4. Prüfen</h2>');
+  box.appendChild(kasten('Prüfabfrage', pruefabfrage(daten)));
+};
+
+if (typeof module !== 'undefined') module.exports = { erzeugeTeile, pruefabfrage, entschluesseln };
+</script>
+</body>
+</html>

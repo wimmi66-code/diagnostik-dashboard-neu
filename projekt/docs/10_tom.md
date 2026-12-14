@@ -14,7 +14,7 @@ Stand 13.12.2026 · B-03. Spalte „Stand“: umgesetzt (im Bestand vorhanden un
 | Öffentliches Repo | keine echten Ergebnisse, Namen oder Geheimnisse im Repo; Beispieldaten nur erfunden | organisatorisch; Bereinigung B-38 |
 | Integrität/Nachvollziehbarkeit | Protokoll von Importen, Freigaben, Schuljahreswechsel und Löschläufen (Schulleitung liest es in der Verwaltung); Regelversion an jeder Auswertung | umgesetzt B-11, B-26; B-30 (PR #16 gemergt) |
 | Verfügbarkeit | Keep-alive gegen Pausierung (Supabase Free, Workflow montags und donnerstags, Issue bei Fehler); verschlüsselte Sicherung durch die Schulleitung; Wiederherstellungsanleitung | B-32 umgesetzt (PR #12), B-33 geplant |
-| Belastbarkeit/Wiederherstellung | wöchentliche verschlüsselte Sicherung durch die Schulleitung in der IServ-Wolke; Wiederherstellungstest (Prüfen) je Halbjahr; Rückspielen noch ohne Werkzeug (B-54) | Sicherung umgesetzt (B-32), Ablauf im Betriebshandbuch docs/20 |
+| Belastbarkeit/Wiederherstellung | wöchentliche verschlüsselte Sicherung durch die Schulleitung in der IServ-Wolke; Wiederherstellungstest (Prüfen) je Halbjahr; Rückspielen per Werkzeug und Anleitung docs/23 (B-54a; Online-Probe offen) | Sicherung umgesetzt (B-32), Ablauf im Betriebshandbuch docs/20 |
 | Löschung | Löschlauf nach Frist (A-14) mit Protokoll, Vorschau für die Schulleitung; monatlich über pg_cron oder von Hand | umgesetzt: Migration 0006 online, PR #16 gemergt, Tests SJ8, SJ9 |
 | Kein Tracking | keine Analyse- oder Drittskripte | umgesetzt laut Bestand [im Code zu prüfen, B-02] |
 | Endgeräte | Bildschirmsperre an Schul-PCs und iPads; keine Ergebnisexporte auf privaten Geräten | organisatorisch [Regelung der Schule: INFORMATION FEHLT] |

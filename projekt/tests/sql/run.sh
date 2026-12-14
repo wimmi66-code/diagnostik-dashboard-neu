@@ -58,6 +58,8 @@ K0005="$($PE -f "$ROOT/supabase/migrations/0005_kurzaufgaben.sql" 2>&1 | tail -1
 if [ "$K0005" = "t|t|t|t|t|t" ]; then echo "OK KA0 Kontrollabfrage 0005"; else echo "FEHLER KA0 $K0005"; VF="FEHLER"; fi
 OUT7="$($PE -f "$ROOT/tests/sql/60_kurzaufgaben_test.sql" 2>&1 || true)"
 echo "$OUT7" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
+OUT9="$($PE -f "$ROOT/tests/sql/65_freitext_test.sql" 2>&1 || true)"
+echo "$OUT9" | grep -E 'OK|FEHLER|ERROR' | sed 's/^.*NOTICE:  //'
 # Demo-Aufgabenset (docs/18): anlegen, zweimal ausführbar, Entfernen-Block räumt vollständig auf
 DS="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
 DS2="$($PE -f "$ROOT/supabase/abfragen/demo_aufgabenset.sql" 2>&1 | tail -1)"
@@ -97,4 +99,4 @@ $DUMP | grep -v restrict > "$D/nachher.sql"
 if diff -q "$D/vorher.sql" "$D/nachher.sql" >/dev/null && [ "$($PR -c 'select count(*) from public.ergebnis')" = "7652" ]; then
   echo "OK RB Rückbau stellt Bestandsschema her, 7652 Ergebnisse erhalten"; RB=""
 else echo "FEHLER RB Rückbau"; diff "$D/vorher.sql" "$D/nachher.sql" | head -20; RB="FEHLER"; fi
-! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7$OUT8" | grep -qE 'FEHLER|ERROR\b' 
+! echo "$OUT$OUT2$OUT3$OUT4$RB$KF$VF$OUT5$OUT6$OUT7$OUT8$OUT9" | grep -qE 'FEHLER|ERROR\b' 

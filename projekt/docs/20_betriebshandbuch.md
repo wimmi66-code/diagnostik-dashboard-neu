@@ -38,7 +38,7 @@ Summe im Durchschnitt: etwa 1 Stunde im Monat, im Juli und August mehr.
 3. Das Passwort getrennt von der Datei aufbewahren (z. B. im Tresor der Schulleitung). Ohne Passwort ist die Sicherung verloren.
 4. Wiederherstellungstest: Unter „Sicherung prüfen“ die Datei und das Passwort eingeben. Erwartet: „Sicherung lesbar“ und eine Tabelle mit Zeilenzahlen. Das Ergebnis (Datum, lesbar ja/nein, keine Zahlen von Kindern) im Statusbericht vermerken.
 
-Grenze: Die App prüft eine Sicherung, sie spielt sie nicht in die Datenbank zurück. Für eine echte Wiederherstellung nach Datenverlust gibt es noch kein Werkzeug [INFORMATION FEHLT: Ablauf und Werkzeug; Vorschlag B-54, siehe docs/04]. Bis dahin: Projektleitung hinzuziehen.
+Die App prüft eine Sicherung nur. Zurückgespielt wird nach Datenverlust mit `projekt/werkzeuge/rueckspielen.html` in ein neu eingerichtetes Projekt; Ablauf in docs/23. Konten und die Zuordnung Lehrkraft ↔ Klasse kommen dabei nicht zurück.
 
 ## 4 Keep-alive und pausiertes Projekt
 Supabase Free pausiert ein Projekt nach 7 Tagen ohne Nutzung (A-15). Der Workflow „Keep-alive Supabase“ fragt montags und donnerstags um 05:23 Uhr UTC eine Zeile ab.

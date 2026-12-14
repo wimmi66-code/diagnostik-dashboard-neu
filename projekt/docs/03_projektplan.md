@@ -46,7 +46,7 @@ Kapazität in Storypoints (1 SP ≈ 2 Std.): 8 SP je Iteration, Ferien 4 SP, S1 
 | S11 | 03.05.–16.05.2027 | Aufgabensets Lesen/Mathe, Export | 8 | B-19, B-14 | – |
 | S12 | 17.05.–30.05.2027 | Demodaten erweitert, Löschung, Schuljahreswechsel | 8 | B-41, B-30, B-31 | D3 (28.05.) |
 | S13 | 31.05.–13.06.2027 | Einweisungsunterlage, Usability-Test, Betriebshandbuch | 6 | B-34, B-35, B-33 | 30-Min-Test |
-| S14 | 14.06.–27.06.2027 | Abnahmetests, Lehrkraft-Import, Überprüfung Förderplan | 8 | B-36, B-09, B-27 + Puffer 1 | G4a (25.06.) |
+| S14 | 14.06.–27.06.2027 | Abnahmetests, Lehrkraft-Import, Freitext bewerten, Rückspielprobe | 8 | B-36, B-09, B-55, B-54a + Puffer 1 (Ä-28) | G4a (25.06.) |
 
 Nicht eingeplant: Soll-Stories B-13, B-21, B-22, B-23, B-28 (nach G4a, E-01); B-10, B-37 (Ausbaustufe 2).
 [INFORMATION FEHLT: Beginn der Sommerferien NRW 2027 – liegt er vor dem 25.06., rückt G4a vor die Ferien.]

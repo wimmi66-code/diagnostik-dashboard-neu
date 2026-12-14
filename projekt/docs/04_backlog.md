@@ -37,7 +37,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-24 | E5 | Als Fachkonferenz will ich den Maßnahmenkatalog (Kompetenz, Jahrgang, Material, Lizenz) pflegen. | M | 3 | S7 | blockiert |
 | B-25 | E5 | Als Lehrkraft will ich einen Förderplanvorschlag mit Begründung je Ziel erhalten. | M | 5 | S6 | fertig |
 | B-26 | E5 | Als Lehrkraft will ich den Vorschlag ändern und freigeben; danach nur neue Version. | M | 4 | S6 | fertig |
-| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | S14 | offen |
+| B-27 | E5 | Als Lehrkraft will ich zum Überprüfungstermin erinnert werden und das Ergebnis dokumentieren. | S | 3 | nach G4 | offen |
 | B-28 | E5 | Als Lehrkraft will ich eine Druckansicht des Förderplans ohne Namen. | S | 2 | nach G4 | offen |
 | B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
 | B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | fertig |
@@ -61,5 +61,6 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-49 | E5 | Als Lehrkraft will ich in der Förderliste je Kind eine Förderempfehlung sehen und drucken: Förderstufe 0–2 je Bereich, bis zu 3 Förderrichtungen mit Befund, Verlauf (PR #5, gemergt 13.12.2026). | S | 2 | S5 | fertig |
 | B-37 | E5 | Als Lehrkraft will ich einen KI-Formulierungsvorschlag (nur nach separater Freigabe). | K | 5 | – | offen |
 | B-52 | E5 | Als Schulleitung will ich nach dem Öffnen zuerst wählen, ob ich auswerte (Analysen, Statistiken) oder einen Einzelfall bespreche; danach sehe ich nur die Reiter dieses Bereichs (Wunsch 13.12.2026, PR #11, gemergt 13.12.2026). | M | 3 | S8 | fertig |
-| B-54 | E6 | Als Schulleitung will ich eine verschlüsselte Sicherung nach Datenverlust in ein neues Supabase-Projekt zurückspielen können (Anleitung und Werkzeug, Probe mit Demodaten). Vorschlag aus S13 zu R-11. | S | 3 | – | offen |
-| B-55 | E4 | Als Lehrkraft will ich Freitext-Antworten einer Sitzung lesen und als richtig oder nicht richtig bewerten; die Lösungsquote zählt sie danach mit. Vorschlag aus S13 (docs/22, Abschnitt 5). | S | 2 | – | offen |
+| B-54a | E6 | Als Schulleitung will ich eine Anleitung zum Zurückspielen einer verschlüsselten Sicherung und eine erprobte Probe mit Demodaten, bevor echte Daten gespeichert werden (Bedingung für den Echtbetrieb, R-11). Werkzeug projekt/werkzeuge/rueckspielen.html, Anleitung docs/23, lokale Probe grün; Probe im echten Supabase offen (A-38). | M | 1 | S14 | Review |
+| B-54 | E6 | Als Schulleitung will ich eine verschlüsselte Sicherung in der App in ein neues Supabase-Projekt zurückspielen können (Werkzeug; Anleitung und Probe in B-54a). | S | 2 | nach G4 | offen |
+| B-55 | E4 | Als Lehrkraft will ich Freitext-Antworten einer Sitzung lesen und als richtig oder nicht richtig bewerten; die Lösungsquote zählt sie danach mit. Vorschlag aus S13 (docs/22, Abschnitt 5). | M | 2 | S14 | offen |
