@@ -10,7 +10,7 @@ Grundlage: docs/13 (Konzept Förderstufen), `kompetenzmodell/kompetenzmodell.yam
 | A1 | Stimmen die Bereichsnamen mit dem Lehrplan 2021 überein? Seitenangaben ergänzen. | Deutsch: Sprechen und Zuhören; Schreiben; Lesen – mit Texten und Medien umgehen; Sprache und Sprachgebrauch untersuchen. Mathematik: Zahlen und Operationen; Raum und Form; Größen und Messen; Daten und Wahrscheinlichkeiten | |
 | A2 | Rechtschreiben als eigener Förderbereich neben „Schreiben“? | ja, weil HSP und die Förderstufen ihn getrennt brauchen | |
 | A3 | Welche Kompetenzen kommen in den Pilot? | höchstens 6: Lesen 2, Rechtschreiben 2, Zahlen und Operationen 2 | |
-| A4 | Wer formuliert die Kompetenzen und Förderziel-Vorlagen, bis wann? | je Fachkonferenz eine Lehrkraft, bis 22.02.2027 (Demo D1) | |
+| A4 | Wer formuliert die Kompetenzen und Förderziel-Vorlagen, bis wann? | je Fachkonferenz eine Lehrkraft, bis 05.03.2027 (Sitzung 05.02.2027, Ä-31) | |
 
 ## B Förderstufen (B-46)
 

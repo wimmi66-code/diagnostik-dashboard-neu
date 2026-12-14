@@ -1,9 +1,9 @@
-# Sitzungsunterlage Fachkonferenz Deutsch und Mathematik, 05.01.2027
+# Sitzungsunterlage Fachkonferenz Deutsch und Mathematik, 05.02.2027
 
-Ort: Konferenzraum. Beginn 14:00 Uhr, 90 Minuten (in den Weihnachtsferien [INFORMATION FEHLT: Teilnahmepflicht und Beschlussfähigkeit in den Ferien klären]). Leitung: Schulleitung, fachlich vorbereitet von der Projektleitung.
-Ziel: Beschlüsse zu B-15, B-46, B-19 und B-24, damit Kompetenzmodell, Förderstufen, Aufgabensets und Maßnahmenkatalog bis zur Demo D1 (22.02.2027) stehen.
+Ort: Konferenzraum. Freitag, Beginn 14:00 Uhr, 90 Minuten. Verlegt vom 05.01.2027 (Ferien), Ä-31. Leitung: Schulleitung, fachlich vorbereitet von der Projektleitung.
+Ziel: Beschlüsse zu B-15, B-46, B-19 und B-24, damit Kompetenzmodell, Förderstufen, Aufgabensets und Maßnahmenkatalog bis 05.03.2027 stehen. Die Demos D1 (22.02.) und D2 (22.03.) laufen mit Demodaten und hängen nicht davon ab.
 
-## Vorbereitung (Schulleitung, bis 04.01.2027)
+## Vorbereitung (Schulleitung, bis 04.02.2027)
 - [ ] Einladung verschickt (Text: docs/26, Vorlage 1), diese Unterlage und docs/15 angehängt.
 - [ ] Konten der Fachkonferenz-Mitglieder angelegt, Rolle `fachkonferenz` gesetzt (docs/26, Punkt 8).
 - [ ] Beamer mit der App, angemeldet als Fachkonferenz-Konto. Die Rolle sieht keine Ergebnisse von Kindern.
@@ -28,7 +28,7 @@ Rahmen, nicht verhandelbar: nur eigene Aufgaben, kriteriumsorientiert (erreicht,
 |---|---|---|---|
 | C1 | Welche Kompetenzen bekommen im Pilot ein Set? | die nach A3 beschlossenen: Lesen 2, Zahlen und Operationen 2, je Jahrgang 1–4 | |
 | C2 | Umfang je Set | 2 Kompetenzen × mindestens 4 Aufgaben = 8–10 Aufgaben, Bearbeitung 10–15 Minuten | |
-| C3 | Wer schreibt welches Set, bis wann? | je Jahrgangsteam ein Set Lesen und ein Set Mathematik, Entwurf bis 05.02.2027 | |
+| C3 | Wer schreibt welches Set, bis wann? | je Jahrgangsteam ein Set Lesen und ein Set Mathematik, Entwurf bis 05.03.2027 | |
 | C4 | Wer prüft und gibt frei? | eine zweite Lehrkraft der Fachkonferenz liest gegen; Eingabe in der App (Ansicht „Aufgaben“) mit Bestätigung „Eigenentwicklung“ | |
 | C5 | Klasse 1: Vorlesen durch das iPad (A-33) und nur Auswahl, Zuordnen, Legen? | ja | |
 
@@ -38,7 +38,7 @@ Rahmen, nicht verhandelbar: nur eigene Aufgaben, kriteriumsorientiert (erreicht,
 |---|---|---|---|
 | D1 | Pflichtfelder je Maßnahme | Kompetenz, Jahrgang, Beschreibung, Material, Lizenz | |
 | D2 | Erlaubte Lizenzen | schuleigen, frei lizenziert (CC BY o. ä.) oder Verweis auf eine vorhandene Schullizenz; kein kopiertes Verlagsmaterial (A-18) | |
-| D3 | Wer trägt ein, bis wann? | je Kompetenz aus A3 mindestens 2 Maßnahmen, dieselben Teams wie C3, bis 05.02.2027 | |
+| D3 | Wer trägt ein, bis wann? | je Kompetenz aus A3 mindestens 2 Maßnahmen, dieselben Teams wie C3, bis 05.03.2027 | |
 
 ## Protokoll für das Projekt (ohne Namen)
 
