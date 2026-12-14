@@ -51,6 +51,13 @@
     return t < 35 ? 'du' : t < 40 ? 'u' : t <= 60 ? 'd' : 'ue';
   }
   const foerder = (e) => { const b = band(e); return b === 'du' || b === 'u'; };
+  /* Ampel (B-58): drei Zustände mit Farbe, Form und Wort; Grenzen wie die Bänder (T 35, T 40) */
+  const AMPEL = { rot: { wort: 'Fördern', form: '■' }, gelb: { wort: 'Beobachten', form: '▲' }, gruen: { wort: 'Im Plan', form: '●' } };
+  const AMPEL_RANG = { rot: 3, gelb: 2, gruen: 1 };
+  const ampelVonBand = (b) => b === 'du' ? 'rot' : b === 'u' ? 'gelb' : (b === 'd' || b === 'ue') ? 'gruen' : null;
+  const ampelVon = (e) => e ? ampelVonBand(band(e)) : null;
+  const ampelChip = (a, tip) => a ? `<span class="ampel ${a}"${tip ? ` data-tip="${tip}"` : ''}><i aria-hidden="true">${AMPEL[a].form}</i>${AMPEL[a].wort}</span>` : '<span class="muted">–</span>';
+  const schlimmste = (liste) => liste.filter(Boolean).sort((a, b) => AMPEL_RANG[b] - AMPEL_RANG[a])[0] || null;
   function quantil(arr, q) {
     const s = arr.filter(v => v != null).sort((a, b) => a - b);
     if (!s.length) return null;
@@ -115,7 +122,7 @@
 
   /* ================= Bausteine ================= */
   function legendeBaender() {
-    return `<div class="legend">${BAENDER.map(b => `<span><i class="dot ${b.k}"></i>${b.name} (${b.kurz})</span>`).join('')}</div>`;
+    return `<div class="legend">${BAENDER.map(b => `<span><i class="dot ${b.k}"></i>${AMPEL[ampelVonBand(b.k)].wort}: ${b.name} (${b.kurz})</span>`).join('')}</div>`;
   }
   function stackBar(st) {
     if (!st.n) return '<span class="muted small">keine auswertbaren Werte</span>';
@@ -326,8 +333,13 @@
     const stats = sks.map(sk => ({ sk, name: skalaName(t, sk), st: statistik(erg(t, sk)) }));
     el.innerHTML = `
       <div class="filters">
-        <div class="field" style="flex:1;min-width:220px"><label>Testdurchführung</label>
+        <div class="field" style="flex:1;min-width:220px"><label for="k-test">Test</label>
           <select id="k-test">${tests.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(testLabel(x))}</option>`).join('')}</select></div>
+      </div>
+      ${klassenAmpel(t, sks)}
+      ${risikoEntwicklung(t)}
+      <details class="k-zahlen" id="k-zahlen" ${state.klasseZahlen ? 'open' : ''}><summary class="btn">Zahlen zeigen: Klassenprofil, T-Werte, Export</summary>
+      <div class="filters" style="margin-top:12px">
         <div class="field"><label>Wert in der Tabelle</label>
           <select id="k-wert">${(t.verfahren === 'SLS' ? [['tw', 'T-Wert'], ['rw', 'Lesequotient'], ['pr', 'Prozentrang'], ['ks', 'Leistungsstufe']]
             : [['tw', 'T-Wert'], ['pr', 'Prozentrang'], ['rw', 'Rohwert']].concat(t.verfahren === 'HSP' ? [['ks', 'Kompetenzstufe']] : t.verfahren === 'STOLLE' ? [['ks', 'Leistungsstufe']] : []))
@@ -351,14 +363,16 @@
       </div>
       ${umrechnungsHinweis(t)}
       ${leseVerlauf(t)}
-      ${risikoEntwicklung(t)}
       <div class="card">
         <div class="card-head"><h2>Einzelergebnisse</h2><span class="muted small">Spaltenkopf sortiert · Zeile antippen: Kinderprofil · * = Hinweis (hochgerechnet, Grenzwert oder nicht auswertbar)</span></div>
         <div id="k-matrix"></div>
-      </div>`;
+      </div></details>`;
     const kp = $('#k-profil');
-    kp.innerHTML = dotChart(stats.filter(s => s.st.n).map(s => ({ label: s.name, median: s.st.median, q1: s.st.q1, q3: s.st.q3, color: 'var(--s1)',
+    const profil = () => kp.innerHTML = dotChart(stats.filter(s => s.st.n).map(s => ({ label: s.name, median: s.st.median, q1: s.st.q1, q3: s.st.q3, color: 'var(--s1)',
       tip: `${esc(s.name)}<br>Median T ${fmt(s.st.median)} · mittlere 50 %: ${fmt(s.st.q1)}–${fmt(s.st.q3)}<br>n = ${s.st.n}` })), { labelWidth: 170, title: 'Klassenprofil', w: kp.clientWidth });
+    if (state.klasseZahlen) profil();
+    $('#k-zahlen').ontoggle = (e) => { state.klasseZahlen = e.target.open; if (e.target.open) profil(); };
+    $$('[data-k-kind]').forEach(x => x.onclick = () => oeffneProfil(x.dataset.kKind));
     tabelle($('#k-skalen'), [
       { key: 'name', label: 'Bereich' },
       { key: 'n', label: 'n', r: true, html: r => r.st.n },
@@ -392,6 +406,31 @@
       })].join(';')));
       download(`${t.klasse}_${t.verfahren}_${t.schuljahr.replace('/', '-')}.csv`, '﻿' + lines.join('\n'), 'text/csv');
     };
+  }
+
+  /** Klassenansicht zuerst als Ampel (B-60): ein Kind zählt nach seinem schwächsten Bereich */
+  function klassenAmpel(t, sks) {
+    const kinder = kennungen(t).map(k => {
+      const werte = {}; t.ergebnisse.filter(e => e.kennung === k).forEach(e => werte[e.skala] = e);
+      const je = Object.fromEntries(sks.map(sk => [sk, ampelVon(werte[sk])]));
+      return { k, je, a: schlimmste(Object.values(je)), rot: Object.values(je).filter(x => x === 'rot').length };
+    });
+    const n = (a) => kinder.filter(x => x.a === a).length;
+    const ohne = kinder.filter(x => !x.a);
+    const auff = kinder.filter(x => x.a === 'rot' || x.a === 'gelb').sort((x, y) => AMPEL_RANG[y.a] - AMPEL_RANG[x.a] || y.rot - x.rot || x.k.localeCompare(y.k, 'de', { numeric: true }));
+    const gruen = kinder.filter(x => x.a === 'gruen').map(x => x.k).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    const kachel = (a, txt) => `<div class="ampel-kachel ${a}"><div class="ak-wort"><i aria-hidden="true">${AMPEL[a].form}</i>${AMPEL[a].wort}</div><div class="ak-zahl">${n(a)} ${n(a) === 1 ? 'Kind' : 'Kinder'}</div><div class="ak-txt">${txt}</div></div>`;
+    return `<div class="card" id="k-ampel">
+      <div class="card-head"><h2>Klasse ${esc(t.klasse)} · ${esc(t.fach)}: ${kinder.length - ohne.length} Kinder mit Ergebnis</h2>
+        <span class="muted small">${esc(t.testversion || t.verfahren)} vom ${datum(t.testdatum)} · Vorschlag aus Testergebnissen, keine Diagnose · ein Kind zählt nach seinem schwächsten Bereich</span></div>
+      <div class="ampel-kacheln">${kachel('rot', 'mindestens ein Bereich deutlich unter dem Durchschnitt (T unter 35)')}${kachel('gelb', 'mindestens ein Bereich knapp unter dem Durchschnitt (T 35 bis 39)')}${kachel('gruen', 'alle Bereiche im oder über dem Durchschnitt (T ab 40)')}</div>
+      ${auff.length ? `<h3 class="k-ampel-h">Kinder, die Förderung brauchen oder beobachtet werden sollten</h3>
+      <div class="table-wrap"><table class="k-ampel-tab"><thead><tr><th>Kind</th>${sks.map(sk => `<th>${esc(skalaName(t, sk))}</th>`).join('')}<th></th></tr></thead>
+        <tbody>${auff.map(x => `<tr><td><b>${esc(x.k)}</b></td>${sks.map(sk => `<td>${ampelChip(x.je[sk])}</td>`).join('')}<td class="r"><button class="btn" type="button" data-k-kind="${esc(x.k)}">Öffnen ›</button></td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="msg">Kein Kind braucht nach diesem Test Förderung.</p>'}
+      ${gruen.length ? `<p class="muted small" style="margin:10px 0 0">Im Plan: ${gruen.map(esc).join(', ')}</p>` : ''}
+      ${ohne.length ? `<p class="muted small" style="margin:4px 0 0">Ohne auswertbaren Wert: ${ohne.map(x => esc(x.k)).join(', ')}</p>` : ''}
+    </div>`;
   }
 
   /* Umrechnung der Lesetests in T-Werte (für die Vergleichbarkeit mit HSP/LRP) */
@@ -757,31 +796,35 @@
           <div class="field"><label for="kp-klasse">Klasse</label><select id="kp-klasse">${kl.map(x => { const [a, b] = x.split('|'); return `<option value="${esc(x)}" ${x === ks.klasse ? 'selected' : ''}>${esc(b)} · ${esc(a)}</option>`; }).join('')}</select></div>
           <div class="field"><label for="kp-kind">Kennung</label><select id="kp-kind">${kinder.map(x => `<option ${x === k ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
           <div class="field"><label>&nbsp;</label><div class="row"><button class="btn" id="kp-vor" ${pos <= 0 ? 'disabled' : ''} aria-label="voriges Kind">‹</button><button class="btn" id="kp-nach" ${pos >= kinder.length - 1 ? 'disabled' : ''} aria-label="nächstes Kind">›</button></div></div>
-          <div class="field"><label>&nbsp;</label><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kp-teile" ${ks.teile ? 'checked' : ''}> Teilbereiche im Diagramm</label></div>
-          <div class="field"><label>&nbsp;</label><button class="btn" id="kp-druck">Drucken</button></div>
         </div>
       </div>
       <div class="card">
         <div class="card-head"><h2>Kinderprofil · Kennung ${esc(k)}</h2>
-          <span class="muted small">jetzt ${esc(E.klasse || kla)} · ${esc(E.schuljahr || sj)} · ${eigen.length} Tests · alle Schuljahre · ${esc(E.regelversion)}</span></div>
+          <span class="muted small" title="${esc(E.regelversion)}">jetzt ${esc(E.klasse || kla)} · ${esc(E.schuljahr || sj)} · ${eigen.length} Tests aus allen Schuljahren</span></div>
         <p class="nur-druck small">Name: ______________________________ (nur auf dem Ausdruck eintragen)</p>
         <div class="msg small">Vorschlag aus Testergebnissen, keine Diagnose. Entscheidung durch die Lehrkraft bzw. Schulleitung.</div>
         <div id="kp-stufen-hinweis"></div>
       </div>
+      <div id="kp-jetzt"></div>
+      <h2 class="kp-stand">Stand in den Fächern</h2>
       ${E.bereiche.map(b => kpBereich(b, k, eigen)).join('')}
       <div class="card" id="kp-plan"><div class="card-head"><h2>Förderplan</h2></div><p class="muted small">Förderplan wird geladen …</p></div>
-      <div class="card" id="kp-fall"><div class="card-head"><h2>Fallbesprechung</h2></div><p class="muted small">Fallbesprechungen werden geladen …</p></div>`;
+      <div class="card" id="kp-fall"><div class="card-head"><h2>Fallbesprechung</h2></div><p class="muted small">Fallbesprechungen werden geladen …</p></div>
+      <div class="start-links kp-selten"><span class="muted">Seltener gebraucht:</span>
+        <button class="linkbtn" id="kp-druck" type="button">Profil drucken</button>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="kp-teile" ${ks.teile ? 'checked' : ''}> Teilbereiche im Verlauf zeigen</label></div>`;
 
-    for (const b of E.bereiche.filter(x => x.getestet)) {
-      const box = $(`#kp-chart-${b.key}`);
-      box.innerHTML = verlaufChart(kpSerien(b.key, k, eigen), box.clientWidth);
-    }
+    ks.offen = ks.offen || {};
+    const verlauf = (key) => { const box = $(`#kp-chart-${key}`); if (box) box.innerHTML = verlaufChart(kpSerien(key, k, eigen), box.clientWidth); };
+    for (const b of E.bereiche.filter(x => x.getestet)) if (ks.offen[b.key]) verlauf(b.key);
+    $$('[data-kp-mehr]').forEach(d => d.ontoggle = () => { ks.offen[d.dataset.kpMehr] = d.open; if (d.open) verlauf(d.dataset.kpMehr); });
+    kpJetzt(k);
     $('#kp-klasse').onchange = e => { ks.klasse = e.target.value; ks.kennung = null; renderKind(); };
     $('#kp-kind').onchange = e => { ks.kennung = e.target.value; renderKind(); };
     $('#kp-vor').onclick = () => { ks.kennung = kinder[pos - 1]; renderKind(); };
     $('#kp-nach').onclick = () => { ks.kennung = kinder[pos + 1]; renderKind(); };
     $('#kp-teile').onchange = e => { ks.teile = e.target.checked; renderKind(); };
-    $('#kp-druck').onclick = () => { $$('#view-kind details').forEach(d => d.open = true); window.print(); };
+    $('#kp-druck').onclick = () => { $$('#view-kind details').forEach(d => d.open = true); E.bereiche.filter(x => x.getestet).forEach(b => verlauf(b.key)); window.print(); };
 
     // Förderstufen laden (asynchron) und Bestätigung anbieten
     let stufen, faelle;
@@ -1037,15 +1080,22 @@
     return arr;
   }
   function kpBereich(b, k, eigen) {
-    if (!b.getestet) return `<div class="card"><div class="card-head"><h2>${esc(b.bereich)}</h2></div><p class="muted small">Kein Test in diesem Bereich.</p></div>`;
+    if (!b.getestet) return `<div class="card kp-bereich"><div class="kp-zeile"><span class="ampel leer">kein Test</span><div class="kp-kern"><h2>${esc(b.bereich)}</h2></div></div></div>`;
     const serien = kpSerien(b.key, k, eigen);
     const tests = eigen.filter(t => window.Spiegel.bereichVon(t) === b.key).sort((x, y) => String(y.testdatum).localeCompare(String(x.testdatum)));
     const zeilen = tests.flatMap(t => t.ergebnisse.filter(e => e.kennung === k).map(e => `<tr${e.skala === hauptskala(t) ? ' class="kp-haupt"' : ''}>
       <td>${datum(t.testdatum)}</td><td>${esc(t.testversion || t.verfahren)}</td><td>${esc(t.klasse)}</td><td>${esc(e.skala_name || e.skala)}</td>
       <td class="r num">${fmt(e.rw)}</td><td class="r num">${fmt(e.pr)}</td><td class="r num">${wertZelle(e)}</td><td class="small muted">${esc(e.hinweis || '')}</td></tr>`)).join('');
-    return `<div class="card kp-bereich">
-      <div class="card-head"><h2>${esc(b.bereich)}</h2><span class="muted small">Vorschlag Förderstufe ${b.stufe}</span></div>
-      <div class="grid two">
+    const a = kpAmpel(b), e0 = b.empfehlungen[0];
+    const schritt = e0 ? `${esc(e0.titel)}: ${esc(e0.text)}` : b.stufe >= 1 ? esc(b.stufeName) : '';
+    return `<div class="card kp-bereich" data-kp-ampel="${a}">
+      <div class="kp-zeile">${ampelChip(a)}
+        <div class="kp-kern"><h2>${esc(b.bereich)}</h2>
+          <p class="kp-satz">${esc(b.gruende[0] || '')}</p>
+          ${schritt ? `<p class="kp-satz"><b>Nächster Schritt:</b> ${schritt}</p>` : ''}
+          <p class="muted small" style="margin:0">Grundlage: ${esc(b.basis.test)} vom ${datum(b.basis.datum)} · Vorschlag Förderstufe ${b.stufe}</p></div></div>
+      <details class="kp-mehr" data-kp-mehr="${b.key}" ${(state.kind.offen || {})[b.key] ? 'open' : ''}><summary class="btn">Verlauf, Förderstufe und alle Befunde</summary>
+      <div class="grid two" style="margin-top:12px">
         <div><div id="kp-chart-${b.key}"></div>
           <div class="legend small">${serien.map(s => `<span><i class="dot" style="background:${s.color}"></i>${esc(s.name)}${s.haupt ? '' : ' (Teilbereich)'}</span>`).join('')}
           <span><i class="dot" style="background:var(--surface-2)"></i>Normbereich T 40–60</span><span>○ T aus PR umgerechnet</span></div>
@@ -1055,8 +1105,22 @@
       ${b.empfehlungen.length ? `<h3 style="margin:14px 0 4px;font-size:1rem">Förderrichtungen</h3><ol class="small" style="margin:0">${b.empfehlungen.map(e => `<li><b>${esc(e.titel)}:</b> ${esc(e.text)}<br><span class="muted">Grundlage: ${esc(e.befund)}</span></li>`).join('')}</ol>` : ''}
       <details class="kp-befunde" style="margin-top:12px"><summary>Alle Befunde (${tests.length} Tests)</summary>
         <div class="table-wrap"><table class="small"><thead><tr><th>Datum</th><th>Test</th><th>Klasse</th><th>Skala</th><th class="r">RW/LQ</th><th class="r">PR</th><th class="r">T</th><th>Hinweis</th></tr></thead><tbody>${zeilen}</tbody></table></div>
-      </details>
+      </details></details>
     </div>`;
+  }
+
+  /** Ampel je Fach im Kinderprofil (B-61): Förderstufe ab 1 = Fördern; Stufe 0 mit schwachem Teilbereich = Beobachten */
+  const kpAmpel = (b) => b.stufe >= 1 ? 'rot' : b.empfehlungen.length ? 'gelb' : 'gruen';
+  /** „Jetzt zu tun“ im Kinderprofil: fällige Überprüfung des Förderplans */
+  async function kpJetzt(k) {
+    const box = $('#kp-jetzt'); if (!box || rolle() === 'fachkonferenz' || !window.Foerderplan) return;
+    let l = []; try { l = await S.faelligeUeberpruefungen(window.Foerderplan.plusTage(heuteIso(), 7)); } catch (e) { return; }
+    const p = l.find(x => x.kind === k);
+    if (!p || !box.isConnected || state.kind.kennung !== k) return;
+    box.innerHTML = `<div class="card kp-jetzt"><div class="kp-zeile"><div class="kp-kern"><span class="kp-jetzt-titel">Jetzt zu tun</span>
+      <h2>Förderplan überprüfen, fällig ${datum(p.ueberpruefung)}</h2><p class="kp-satz">Je Ziel „erreicht“, „teilweise“ oder „nicht erreicht“ wählen.</p></div>
+      <button class="btn primary" id="kp-jetzt-los" type="button">Jetzt überprüfen</button></div></div>`;
+    $('#kp-jetzt-los').onclick = () => { const z = $('#kp-plan'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   }
 
   /* ================= Import ================= */
@@ -1564,49 +1628,64 @@
     $('#filterleiste').classList.toggle('hidden', inStart || (state.bereich !== 'auswerten' && view !== 'foerder'));
   }
   /** B-27: Erinnerung an Überprüfungstermine (freigegebene Pläne, Termin in den nächsten 7 Tagen oder überschritten) */
+  /** „Das steht an“ auf der Startseite (B-59): fällige Überprüfungen, Sicherung; sonst ein ruhiger Hinweis */
   async function startFaellig() {
-    const box = $('#st-faellig'); if (!box || rolle() === 'fachkonferenz' || !window.Foerderplan) return;
-    let l; try { l = await S.faelligeUeberpruefungen(window.Foerderplan.plusTage(heuteIso(), 7)); } catch (e) { return; }
-    if (!box.isConnected || !l.length) return;
-    const max = 12;
-    box.innerHTML = `<div class="msg small" style="margin-bottom:16px"><b>Förderpläne zur Überprüfung:</b> ${l.slice(0, max).map(p =>
-      `<button class="btn small" data-fp-kind="${esc(p.kind)}" type="button">${esc(p.kind)} · ${datum(p.ueberpruefung)}</button>`).join(' ')}${l.length > max ? ` und ${l.length - max} weitere` : ''}</div>`;
+    const box = $('#st-faellig'); if (!box) return;
+    const zeilen = [];
+    if (rolle() !== 'fachkonferenz' && window.Foerderplan) {
+      let l = []; try { l = await S.faelligeUeberpruefungen(window.Foerderplan.plusTage(heuteIso(), 7)); } catch (e) { l = []; }
+      const max = 8;
+      l.slice(0, max).forEach(p => zeilen.push(`<div class="an-zeile">${ampelChip(p.ueberpruefung <= heuteIso() ? 'rot' : 'gelb')}
+        <span class="an-text">Förderplan überprüfen: <b>${esc(p.kind)}</b> ${p.ueberpruefung < heuteIso() ? 'seit' : 'bis'} ${datum(p.ueberpruefung)}</span>
+        <button class="btn primary" data-fp-kind="${esc(p.kind)}" type="button">Öffnen</button></div>`));
+      if (l.length > max) zeilen.push(`<p class="muted small">und ${l.length - max} weitere Förderpläne</p>`);
+    }
+    if (S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7))
+      zeilen.push(`<div class="an-zeile">${ampelChip('gelb')}<span class="an-text">Verschlüsselte Sicherung: ${letzteSicherung() ? 'letzte vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'von diesem Gerät noch keine'}. Bitte wöchentlich sichern.</span>
+        <button class="btn" id="st-sichern" type="button">Zur Sicherung</button></div>`);
+    if (!box.isConnected) return;
+    box.innerHTML = zeilen.length ? zeilen.join('') : `<div class="an-zeile">${ampelChip('gruen')}<span class="an-text muted">Nichts Dringendes. Fällige Förderpläne erscheinen hier 7 Tage vor dem Termin.</span></div>`;
     $$('[data-fp-kind]', box).forEach(b => b.onclick = () => { state.bereich = 'einzelfall'; oeffneProfil(b.dataset.fpKind); });
+    const si = $('#st-sichern'); if (si) si.onclick = () => zeige('admin');
   }
   function renderStart() {
     const el = $('#view-start');
     const alle = [...new Set(state.tests.flatMap(t => t.ergebnisse.map(e => e.kennung)))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
-    const klassen = new Set(state.tests.map(t => t.schuljahr + ' ' + t.klasse)).size;
-    const zuletzt = BEREICH_NAME[state.bereich] && state.bereich !== 'daten' ? state.bereich : null;
+    const klassen = [...new Set(state.tests.map(t => t.klasse))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+    const fk = rolle() === 'fachkonferenz';
+    const dritte = darfSitzung()
+      ? `<button class="start-kachel" id="st-sitzung" type="button"><span class="icon" aria-hidden="true">▢</span><h3>Kurzaufgabe starten</h3><span>Die Kinder lösen am iPad, die App wertet aus.</span></button>`
+      : darfAufgaben() ? `<button class="start-kachel" id="st-aufgaben" type="button"><span class="icon" aria-hidden="true">▢</span><h3>Aufgaben pflegen</h3><span>Aufgabensets und Kompetenzen der Schule.</span></button>` : '';
+    const links = [
+      `<button class="linkbtn" id="st-auswerten" type="button">${darfDaten() ? 'Auswertungen der Schule' : 'Weitere Auswertungen'}</button>`,
+      !fk ? '<button class="linkbtn" id="st-import" type="button">Ergebnisse importieren</button>' : '',
+      darfSitzung() && darfAufgaben() ? '<button class="linkbtn" id="st-aufgaben" type="button">Aufgaben pflegen</button>' : '',
+      darfDaten() ? '<button class="linkbtn" id="st-admin" type="button">Verwaltung</button>' : ''].filter(Boolean);
     el.innerHTML = `
       <div class="start-kopf"><h2>Was möchten Sie tun?</h2>
-        <p class="muted small">${state.tests.length} Tests · ${klassen} Klassen · ${alle.length} Kinder (Kennungen)${zuletzt ? ` · zuletzt: ${BEREICH_NAME[zuletzt]}` : ''}</p></div>
-      <div id="st-faellig"></div>
+        <p class="muted small">${klassen.length === 1 ? 'Klasse ' + esc(klassen[0]) : klassen.length + ' Klassen'} · ${alle.length} Kinder · ${state.tests.length} Tests</p></div>
       <div class="start-wahl">
-        <button class="start-kachel" id="st-auswerten" type="button">
+        <button class="start-kachel" id="st-klasse" type="button">
           <span class="icon" aria-hidden="true">▦</span>
-          <h3>Auswerten</h3>
-          <span>Analysen und Statistiken für Klassen, Jahrgänge und die Schule.</span>
-          <ul><li>Überblick, Klasse, Stufenvergleich, Jahrgang</li><li>Jahrgangsspiegel mit Kindern je Förderstufe</li><li>Analysen, Förderliste</li></ul>
-          <span class="los">Auswertung öffnen ›</span>
+          <h3>${klassen.length === 1 ? 'Meine Klasse' : 'Eine Klasse'}</h3>
+          <span>Wer braucht Förderung? Alle Kinder auf einen Blick, nach Ampel sortiert.</span>
         </button>
-        <div class="start-kachel" id="st-einzelfall" role="group" aria-label="Einzelfall besprechen">
+        <div class="start-kachel" id="st-einzelfall" role="group" aria-label="Ein Kind">
           <span class="icon" aria-hidden="true">●</span>
-          <h3>Einzelfall besprechen</h3>
-          <span>Ein Kind auswählen und seinen Fall erörtern.</span>
-          <ul><li>Befunde und Verlauf über alle Schuljahre</li><li>Förderstufe, Förderplan, Fallbesprechung</li></ul>
+          <h3>Ein Kind</h3>
+          <span>Befunde, Förderplan und nächster Schritt für ein Kind.</span>
           <div class="start-suche">
-            <div class="field" style="flex:1 1 160px"><label for="st-kennung">Kennung</label><input type="text" id="st-kennung" list="st-kennungen" placeholder="Kennung eingeben" autocomplete="off"></div>
+            <div class="field" style="flex:1 1 140px"><label for="st-kennung">Kennung</label><input type="text" id="st-kennung" list="st-kennungen" placeholder="z. B. ${esc(alle[0] || 'ab12c')}" autocomplete="off"></div>
             <datalist id="st-kennungen">${alle.map(k => `<option value="${esc(k)}">`).join('')}</datalist>
-            <button class="btn primary" id="st-profil" type="button">Profil öffnen</button>
-            <button class="btn" id="st-liste" type="button">Kinder mit Förderbedarf</button>
+            <button class="btn primary" id="st-profil" type="button">Öffnen</button>
           </div>
+          <button class="btn" id="st-liste" type="button">Wer braucht Förderung?</button>
         </div>
+        ${dritte}
       </div>
-      ${darfSitzung() || darfAufgaben() ? `<div class="start-daten small"><span class="muted">Kurzaufgaben am iPad:</span>${darfSitzung() ? '<button class="btn small" id="st-sitzung" type="button">Testsitzung starten</button>' : ''}${darfAufgaben() ? '<button class="btn small" id="st-aufgaben" type="button">Aufgaben pflegen</button>' : ''}</div>` : ''}
-      ${S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7) ? `<div class="msg small" style="margin-top:16px">Letzte verschlüsselte Sicherung von diesem Gerät: ${letzteSicherung() ? 'vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'noch keine'}. Bitte wöchentlich unter Verwaltung › Verschlüsselte Sicherung sichern.</div>` : ''}
-      ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
-        : rolle() === 'fachkonferenz' ? '' : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
+      <div class="card start-an"><div class="card-head"><h2>Das steht an</h2></div><div id="st-faellig"><p class="muted small">Wird geladen …</p></div></div>
+      <div class="start-links"><span class="muted">Weitere Bereiche:</span>${links.join('')}</div>`;
+    $('#st-klasse').onclick = () => { state.bereich = 'auswerten'; zeige('klasse'); };
     $('#st-auswerten').onclick = () => zeige('overview');
     const oeffne = () => {
       const k = $('#st-kennung').value.trim();
@@ -1621,7 +1700,7 @@
     if ($('#st-import')) $('#st-import').onclick = () => zeige('import');
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
     const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
-    const au = $('#st-aufgaben'); if (au) au.onclick = () => zeige('aufgaben');
+    $$('#st-aufgaben').forEach(au => au.onclick = () => zeige('aufgaben'));
     startFaellig();
   }
   /* ================= Aufgabenpflege (B-19): Schulleitung und Fachkonferenz ================= */
