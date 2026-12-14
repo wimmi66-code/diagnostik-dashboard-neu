@@ -180,6 +180,17 @@ function server() {
       pruefe(chips.length >= 1 && chips.every(c => /Fördern|Beobachten|Im Plan|kein Test/.test(c)) && chart, 'B22 Kinderprofil: Ampel je Fach, Verlauf auf Wunsch', chips);
     }
 
+    // 10 Hilfe je Ansicht (B-63)
+    if (!(await p.$('#hilfe-open'))) console.log('-- B23 übersprungen: App-Stand ohne Hilfe');
+    else {
+      await oeffne('klasse'); await p.click('#hilfe-open'); await warte(400);
+      const h1 = await p.$eval('#hilfe', e => e.open ? e.innerText : '');
+      await p.click('#hilfe-zu'); await warte(200);
+      await oeffne('kind'); await p.click('#hilfe-open'); await warte(400);
+      const h2 = await p.$eval('#hilfe', e => e.open ? e.innerText : '');
+      pruefe(/Hilfe: Meine Klasse/.test(h1) && /Hilfe: Ein Kind/.test(h2) && /Fördern/.test(h2), 'B23 Hilfe zeigt je Ansicht den passenden Text', [h1.slice(0, 30), h2.slice(0, 30)]);
+    }
+
     pruefe(skriptfehler.length === 0, 'B17 keine Skriptfehler', skriptfehler.slice(0, 3));
   } catch (e) {
     fehler('Abbruch: ' + e.message.split('\n')[0]);

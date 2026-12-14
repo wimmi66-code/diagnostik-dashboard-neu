@@ -70,3 +70,6 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-59 | E3 | Als Lehrkraft will ich auf der Startseite drei große Wege und „Das steht an“ sehen; Schulauswertung nur für die Schulleitung (docs/29), PR #23, gemergt 14.12.2026). | S | 2 | S17 | Review |
 | B-60 | E3 | Als Lehrkraft will ich in der Klassenansicht zuerst sehen, wer Förderung braucht; Zahlen nur auf Wunsch (docs/29), PR #23, gemergt 14.12.2026). | S | 2 | S17 | Review |
 | B-61 | E5 | Als Lehrkraft will ich ein kompaktes Kinderprofil mit einem Satz und dem nächsten Schritt je Fach, größere Schrift und Knöpfe (docs/29), PR #23, gemergt 14.12.2026). | S | 2 | S17 | Review |
+| B-62 | E4 | Als Schulleitung will ich die Beispielsets mit einem Knopf ins Online-Projekt übernehmen, damit Lehrkräfte in der Erprobung Kurzaufgaben ausprobieren können; eigene Kompetenz-Nummern 91/92 (docs/30, PR #24). | S | 1 | S18 | Review |
+| B-63 | E7 | Als Lehrkraft will ich auf jeder Seite eine kurze Hilfe in Alltagssprache öffnen können (Knopf „Hilfe“, PR #24, Browsertest B23). | S | 2 | S18 | Review |
+| B-64 | E7 | Als Projektleitung will ich die Erprobung durch 2–3 Lehrkräfte mit eigenem Konto und Testdaten vorbereiten und auswerten (Anleitung, Testauftrag, Rückmeldebogen: docs/30). | S | 1 | S18 | Durchführung offen |
