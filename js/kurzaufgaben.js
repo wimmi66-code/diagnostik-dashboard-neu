@@ -53,6 +53,25 @@
     'D-SG-01': { bereich: 'Sprachgebrauch', name: 'Wortarten erkennen (Demo)' },
     'D-SG-02': { bereich: 'Sprachgebrauch', name: 'Satzschlusszeichen setzen (Vorschlag)' },
     'M-ZO-01': { bereich: 'Mathematik', name: 'Zahlen bis 100 (Demo)' } };
+  /* Beispielsets online übernehmen (B-62). Eigene IDs ab 91, damit die Nummern 01 ff. der Fachkonferenz frei bleiben. */
+  const BEISPIEL_ID = { 'D-LES-01': 'D-LES-91', 'D-RS-01': 'D-RS-91', 'D-RS-02': 'D-RS-92', 'D-SG-01': 'D-SPR-91', 'D-SG-02': 'D-SPR-92', 'M-ZO-01': 'M-ZO-91' };
+  const BEISPIEL_QUELLE = 'Beispiel der Projektleitung zum Erproben (projekt/docs/29), von der Fachkonferenz nicht geprüft';
+  const beispielTitel = (t) => 'Beispiel ' + t.replace(/^(Demo|Beispiel) /, '').replace(/ \(Vorschlag\)$/, '');
+  /** Was fehlt online? Ergebnis: Kompetenzen und Sets (mit Aufgaben) zum Anlegen; vorhandene werden übersprungen */
+  function beispielPlan(vorhandeneKompetenzen, vorhandeneTitel) {
+    const hatK = new Set(vorhandeneKompetenzen), hatT = new Set(vorhandeneTitel);
+    const sets = DEMO_SETS.map(s => ({ titel: beispielTitel(s.titel), jahrgang: s.jahrgang, bereich: s.bereich,
+      aufgaben: s.aufgaben.map(a => ({ kompetenz: BEISPIEL_ID[a.kompetenz], jahrgang: s.jahrgang, niveau: 1, typ: a.typ,
+        inhalt: JSON.parse(JSON.stringify(a.inhalt)), loesung: a.loesung ? JSON.parse(JSON.stringify(a.loesung)) : null })) }))
+      .filter(s => !hatT.has(s.titel));
+    const ids = [...new Set(sets.flatMap(s => s.aufgaben.map(a => a.kompetenz)))].filter(id => !hatK.has(id));
+    const kompetenzen = ids.map(id => {
+      const alt = Object.keys(BEISPIEL_ID).find(x => BEISPIEL_ID[x] === id), d = DEMO_KOMPETENZ[alt];
+      const beschreibung = d.name.replace(/ \((Demo|Vorschlag)\)$/, '') + ' (Beispiel)';
+      return { id, bereich: d.bereich, jahrgang_bis_ende: 4, beschreibung, foerderziel_vorlage: d.name.replace(/ \((Demo|Vorschlag)\)$/, '') + ' sicher anwenden.', quelle: BEISPIEL_QUELLE };
+    });
+    return { kompetenzen, sets };
+  }
   const TYPEN = { auswahl: 'Auswahl', zahl: 'Zahl eingeben', zuordnen: 'Zuordnen', legen: 'Wort legen', freitext: 'Freitext (Lehrkraft bewertet)' };
   /** Namen geschützter Verfahren: Hinweis, wenn eine Aufgabe sie nennt (R-05, keine Übernahme aus Testheften) */
   const GESCHUETZT = /\b(HSP|SLS|STOLLE|LRP|ELFE|DEMAT|HRT|Hamburger Schreib|Salzburger Lese|Stolperw)/i;
@@ -173,7 +192,7 @@
     return a;
   }
 
-  const Kurz = { TYPEN, pruefeAufgabe, ausMaske, DEMO_SETS, DEMO_KOMPETENZ, KRITERIEN, CODE_RE, NACHSENDEN_STUNDEN, bewerte, neuerCode, symbol, auswertung, stufe, kompetenzAuswertung, mische };
+  const Kurz = { beispielPlan, BEISPIEL_ID, TYPEN, pruefeAufgabe, ausMaske, DEMO_SETS, DEMO_KOMPETENZ, KRITERIEN, CODE_RE, NACHSENDEN_STUNDEN, bewerte, neuerCode, symbol, auswertung, stufe, kompetenzAuswertung, mische };
   root.Kurz = Kurz;
   if (typeof module !== 'undefined') module.exports = Kurz;
 })(typeof window !== 'undefined' ? window : globalThis);

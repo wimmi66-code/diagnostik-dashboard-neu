@@ -295,3 +295,11 @@ tr.kp-haupt td { font-weight: 600; }
 .kp-jetzt .kp-zeile { align-items: center; }
 .kp-jetzt-titel { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--critical-ink); }
 @media print { .linkbtn, .kp-selten, .start-links { display: none !important; } }
+
+/* Hilfe je Ansicht (B-63) */
+.hilfe-dialog { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; background: var(--surface); color: var(--ink); }
+.hilfe-dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.hilfe-dialog ul { padding-left: 20px; margin: 12px 0; line-height: 1.5; }
+.hilfe-dialog li { margin-bottom: 6px; }
+.hilfe-ampel { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+@media print { .hilfe-dialog, #hilfe-open { display: none !important; } }

@@ -502,6 +502,19 @@
       const { data, error } = await sb.from('aufgabenset').insert({ titel, jahrgang, bereich }).select('id').single();
       if (error) throw error; return data.id;
     },
+    /** Beispielsets ins Online-Projekt übernehmen (B-62); legt nur Fehlendes an */
+    async beispielsetsUebernehmen() {
+      if (!online) throw new Error('Im lokalen Modus sind die Beispielsets schon da.');
+      const [komp, sets] = await Promise.all([this.kompetenzen(), this.aufgabensets()]);
+      const plan = Kurz.beispielPlan(komp.map(k => k.id), (sets || []).map(s => s.titel));
+      for (const k of plan.kompetenzen) await this.speichereKompetenz(k);
+      let n = 0;
+      for (const s of plan.sets) {
+        const id = await this.speichereAufgabenset(s);
+        for (const a of s.aufgaben) { await this.speichereAufgabe(id, a); n++; }
+      }
+      return { kompetenzen: plan.kompetenzen.length, sets: plan.sets.length, aufgaben: n };
+    },
     /** Set löschen; nicht möglich, solange Sitzungen darauf verweisen */
     async loescheAufgabenset(id) {
       if (!online) {

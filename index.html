@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <dialog id="hilfe" class="hilfe-dialog" aria-labelledby="hilfe-titel"></dialog>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -20,6 +21,7 @@
       </div>
       <span class="badge" id="mode">…</span>
       <div class="spacer"></div>
+      <button class="btn small" id="hilfe-open" type="button" aria-haspopup="dialog">Hilfe</button>
       <span class="muted small" id="user"></span>
       <button class="btn small hidden" id="pw-open">Passwort ändern</button>
       <button class="btn small hidden" id="logout">Abmelden</button>

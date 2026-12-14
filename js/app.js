@@ -1602,6 +1602,31 @@
   }
   const CTX = { state, S, esc, fmt, tWert, hauptskala, skalen, skalaName, erg, download, meldung: (t, f) => meldung(t, f), stufenZahl, stufenTabelle };
   const renderSpiegel = () => window.Spiegel ? window.Spiegel.render(CTX) : null;
+  /* ---------- Hilfe je Ansicht (B-63): kurz, in Alltagssprache ---------- */
+  const HILFE_AUSWERTEN = { titel: 'Auswertungen', punkte: ['Diese Seiten fassen Klassen, Jahrgänge und die Schule zusammen.', 'Die Zahlen sind T-Werte: 50 ist der Durchschnitt, 40 bis 60 gilt als durchschnittlich.', 'Für die eigene Klasse reicht meist Start › „Meine Klasse“.'] };
+  const HILFE = {
+    start: { titel: 'Startseite', punkte: ['„Meine Klasse“ zeigt, welche Kinder Förderung brauchen.', '„Ein Kind“: Kennung eintippen und „Öffnen“.', '„Das steht an“ nennt, was fällig ist, zum Beispiel die Überprüfung eines Förderplans.', 'Alles Weitere steht unten unter „Weitere Bereiche“.'] },
+    klasse: { titel: 'Meine Klasse', punkte: ['Oben steht, wie viele Kinder „Fördern“, „Beobachten“ oder „Im Plan“ sind. Ein Kind zählt nach seinem schwächsten Bereich.', '„Öffnen“ führt zum Kind.', '„Zahlen zeigen“ öffnet T-Werte, Klassenprofil, Export und Druck.'] },
+    kind: { titel: 'Ein Kind', punkte: ['Je Fach: Ampel, ein Satz zum Stand und der nächste Schritt. Das ist ein Vorschlag aus Testergebnissen, keine Diagnose.', 'Förderstufe festlegen: im Fach „Verlauf, Förderstufe und alle Befunde“ öffnen.', 'Förderplan unten: Vorschlag erstellen, anpassen, „Entwurf speichern“, erst dann „Freigeben“.', 'Namen nie in die App schreiben, nur auf den Ausdruck.'] },
+    foerder: { titel: 'Wer braucht Förderung?', punkte: ['Alle Kinder mit Förderbedarf über alle Tests.', 'Eine Kennung antippen: Förderempfehlung mit Begründung.', 'Drucken über den Knopf oben.'] },
+    sitzung: { titel: 'Kurzaufgabe', punkte: ['Klasse, Aufgabenset und Dauer wählen, „Sitzung starten“. Es erscheint ein Code mit 6 Zeichen.', 'Die Kinder öffnen am iPad die Kinderseite, geben den Code ein und tippen auf ihre Karte.', '„Ergebnis“ zeigt, was gelöst ist. Freitext-Antworten dort als „richtig“ oder „nicht richtig“ bewerten. Zum Schluss „Beenden“.'] },
+    aufgaben: { titel: 'Aufgaben pflegen', punkte: ['Nur eigene Aufgaben der Schule, nie aus geschützten Tests (HSP, SLS, STOLLE, LRP …).', 'Je Kompetenz mindestens 4 Aufgaben, sonst zeigt die Auswertung keine Stufe.', '„Beispielsets übernehmen“ legt vier Sets zum Erproben an.'] },
+    import: { titel: 'Ergebnisse importieren', punkte: ['Datei ablegen oder auswählen, prüfen, „Alle speichern“.', 'Gespeichert werden nur Tests Ihrer Klassen.', 'Während der Erprobung nur Dateien, deren Name mit TESTDATEN beginnt.'] },
+    admin: { titel: 'Verwaltung', punkte: ['Konten und Rollen, Klassen-Zuordnungen, verschlüsselte Sicherung, Schuljahreswechsel.', 'Nur für die Schulleitung.'] },
+    overview: HILFE_AUSWERTEN, stufe: HILFE_AUSWERTEN, jahrgang: HILFE_AUSWERTEN, spiegel: HILFE_AUSWERTEN, analysen: HILFE_AUSWERTEN
+  };
+  function zeigeHilfe() {
+    const d = $('#hilfe'); if (!d) return;
+    const h = HILFE[state.view] || HILFE.start;
+    d.innerHTML = `<h2 id="hilfe-titel">Hilfe: ${esc(h.titel)}</h2><ul>${h.punkte.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      <p class="hilfe-ampel">${ampelChip('rot')} ${ampelChip('gelb')} ${ampelChip('gruen')}</p>
+      <p class="muted small">Fördern: deutlich unter dem Durchschnitt · Beobachten: knapp darunter · Im Plan: im oder über dem Durchschnitt. Weitere Fragen: Schulleitung.</p>
+      <div class="row"><button class="btn primary" id="hilfe-zu" type="button">Schließen</button></div>`;
+    $('#hilfe-zu').onclick = () => d.close();
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  if ($('#hilfe-open')) $('#hilfe-open').onclick = zeigeHilfe;
+  if ($('#hilfe')) $('#hilfe').addEventListener('click', (e) => { if (e.target.id === 'hilfe') e.target.close(); });
   const RENDER = { start: renderStart, analysen: () => window.Analysen && window.Analysen.render(CTX), spiegel: renderSpiegel, overview: renderOverview, klasse: renderKlasse, stufe: renderStufe, jahrgang: renderJahrgang, foerder: renderFoerder, kind: renderKind, import: renderImport, admin: renderAdmin, sitzung: renderSitzung, aufgaben: renderAufgaben };
   /* ================= Startseite und Arbeitsbereiche (B-52) ================= */
   const BEREICH_NAME = { auswerten: 'Auswerten', einzelfall: 'Einzelfall', daten: 'Daten', sitzung: 'Kurzaufgaben' };
@@ -1727,6 +1752,8 @@
           ${sets.map(x => `<tr${x.id === aufSet ? ' class="gewaehlt"' : ''}><td>${esc(x.titel)}${x.demo ? ' <span class="badge">Demo</span>' : ''}</td><td>${x.jahrgang}</td><td>${esc(x.bereich)}</td><td class="num">${x.anzahl}</td>
             <td class="si-aktion"><button class="btn small" data-set="${esc(x.id)}" type="button">${eigen(x) ? 'Bearbeiten' : 'Ansehen'}</button></td></tr>`).join('')}
           </tbody></table></div>` : '<p class="muted">Noch keine Sets.</p>'}
+        ${S.online ? `<p class="small" style="margin:8px 0"><button class="btn" id="as-beispiele" type="button">Beispielsets übernehmen</button>
+          <span class="muted">Vier Sets zum Erproben (Mathematik, Lesen, Rechtschreibung Kl. 2, Sprachgebrauch Kl. 3), Kompetenzen mit den Nummern 91 und 92. Bereits vorhandene werden übersprungen.</span></p>` : ''}
         <h3>Neues Set</h3>
         <div class="si-zeile">
           <div class="field" style="flex:1 1 240px"><label for="as-titel">Titel</label><input type="text" id="as-titel" maxlength="80" placeholder="z. B. Mathematik Klasse 2, Herbst"></div>
@@ -1754,6 +1781,13 @@
         </details>
       </div>`;
     $$('[data-set]').forEach(b => { b.onclick = () => { aufSet = b.dataset.set; renderAufgaben(); }; });
+    const bsp = $('#as-beispiele');
+    if (bsp) bsp.onclick = async () => {
+      if (!confirm('Beispielsets übernehmen? Die Aufgaben sind eigene Beispiele der Projektleitung, nicht aus geschützten Tests. Mit Ihrem Konto bestätigen Sie sie als Eigenentwicklung. Die Fachkonferenz kann sie später ändern oder löschen.')) return;
+      bsp.disabled = true;
+      try { const r = await S.beispielsetsUebernehmen(); meldung(r.sets ? `${r.sets} Beispielsets mit ${r.aufgaben} Aufgaben übernommen, ${r.kompetenzen} Kompetenzen neu.` : 'Alle Beispielsets sind schon vorhanden.'); renderAufgaben(); }
+      catch (e) { meldung('Übernehmen fehlgeschlagen: ' + e.message + ' Erneut tippen setzt fort; Vorhandenes bleibt.', true); bsp.disabled = false; }
+    };
     $('#as-neu').onclick = async () => {
       const titel = $('#as-titel').value.trim();
       if (titel.length < 3) { meldung('Titel mit mindestens 3 Zeichen.', true); return; }
