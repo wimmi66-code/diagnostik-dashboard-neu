@@ -1129,6 +1129,57 @@
     };
   }
 
+  /* ---------- Verschlüsselte Sicherung (B-32) ---------- */
+  const SICH_KEY = 'dfg-letzte-sicherung';
+  const letzteSicherung = () => { try { return localStorage.getItem(SICH_KEY); } catch (e) { return null; } };
+  const tageSeit = (iso) => iso ? Math.floor((Date.now() - Date.parse(iso)) / 864e5) : null;
+  function sicherungKarte(el) {
+    const Z = window.Sicherung, l = letzteSicherung(), t = tageSeit(l);
+    el.insertAdjacentHTML('afterbegin', `<div class="card" id="a-sich"><div class="card-head"><h2>Verschlüsselte Sicherung</h2>
+        <span class="muted small">${l ? `Letzte Sicherung von diesem Gerät: ${datum(l.slice(0, 10))} (vor ${t} Tagen)` : 'Von diesem Gerät noch keine Sicherung'}</span></div>
+      ${t == null || t > 7 ? '<div class="msg err small" style="margin-bottom:8px">Bitte wöchentlich sichern (R-11).</div>' : ''}
+      <p class="small" style="margin:0 0 8px">Enthält alle Tests, Ergebnisse, Förderstufen, Förderpläne und Fallbesprechungen, die Sie sehen, aber keine E-Mail-Adressen. Die Datei ist mit Ihrem Passwort verschlüsselt.
+        Ablage: IServ › Dateien › Wolke › Diagnostik › Sicherungen, die letzten 8 Wochen aufbewahren. <b>Nie</b> auf GitHub oder per E-Mail. Passwort getrennt von der Datei aufbewahren: Ohne Passwort ist die Sicherung verloren.</p>
+      <div class="filters" style="margin:0 0 8px">
+        <div class="field"><label for="s-pw1">Passwort (mind. ${Z.MIN_PW} Zeichen)</label><input type="password" id="s-pw1" autocomplete="new-password"></div>
+        <div class="field"><label for="s-pw2">Wiederholen</label><input type="password" id="s-pw2" autocomplete="new-password"></div>
+        <button class="btn primary" id="s-los">Sicherung herunterladen</button><span class="small" id="s-info"></span>
+      </div>
+      <details class="small"><summary><b>Sicherung prüfen</b> (Wiederherstellungstest, ändert nichts)</summary>
+        <div class="filters" style="margin:8px 0 0">
+          <div class="field"><label for="s-datei">Sicherungsdatei</label><input type="file" id="s-datei" accept=".dfgbak,.json"></div>
+          <div class="field"><label for="s-pw3">Passwort</label><input type="password" id="s-pw3" autocomplete="current-password"></div>
+          <button class="btn" id="s-pruef">Prüfen</button>
+        </div><div id="s-ergebnis" style="margin-top:8px"></div></details></div>`);
+    $('#s-los').onclick = async () => {
+      const a = $('#s-pw1').value, f = Z.pruefePasswort(a, $('#s-pw2').value), info = $('#s-info');
+      if (f) { meldung(f, true); return; }
+      $('#s-los').disabled = true; info.textContent = 'Daten werden gelesen …';
+      try {
+        const d = await S.sicherungsDaten();
+        info.textContent = 'Wird verschlüsselt …';
+        const text = await Z.verschluesseln(d, a);
+        download(`dfg-sicherung-${d.erstellt.slice(0, 10)}.dfgbak`, text, 'application/octet-stream');
+        try { localStorage.setItem(SICH_KEY, d.erstellt); } catch (e) { /* privat */ }
+        const u = Z.uebersicht(d);
+        info.textContent = '';
+        meldung((d.quelle === 'lokal' ? `Sicherung erstellt: ${(d.tabellen.lokal[0].tests || []).length} Tests aus diesem Browser.` : `Sicherung erstellt: ${u.tabellen.map(x => x.zeilen).reduce((a, b) => a + b, 0).toLocaleString('de-DE')} Zeilen aus ${u.tabellen.length} Tabellen.`) + ((d.fehlen || []).length ? ` Nicht vorhanden: ${d.fehlen.join(', ')}.` : ''));
+        $('#s-pw1').value = $('#s-pw2').value = '';
+        renderAdmin();
+      } catch (e) { info.textContent = ''; meldung('Sicherung fehlgeschlagen: ' + e.message, true); $('#s-los').disabled = false; }
+    };
+    $('#s-pruef').onclick = async () => {
+      const file = $('#s-datei').files[0], box = $('#s-ergebnis');
+      if (!file) { meldung('Bitte eine Sicherungsdatei wählen.', true); return; }
+      try {
+        const d = await Z.entschluesseln(await file.text(), $('#s-pw3').value), u = Z.uebersicht(d);
+        const zeilen = d.quelle === 'lokal' && d.tabellen.lokal ? [{ name: 'Tests (lokal)', zeilen: (d.tabellen.lokal[0].tests || []).length }] : u.tabellen;
+        box.innerHTML = `<div class="msg ok small">Sicherung lesbar: erstellt ${esc(new Date(u.erstellt).toLocaleString('de-DE'))}, Quelle ${esc(u.quelle)}.</div>
+          <div class="table-wrap"><table class="small"><thead><tr><th>Tabelle</th><th class="r">Zeilen</th></tr></thead><tbody>${zeilen.map(x => `<tr><td>${esc(x.name)}</td><td class="r num">${x.zeilen.toLocaleString('de-DE')}</td></tr>`).join('')}</tbody></table></div>`;
+      } catch (e) { box.innerHTML = `<div class="msg err small">${esc(e.message)}</div>`; }
+    };
+  }
+
   async function renderAdmin() {
     const el = $('#view-admin');
     const sjListe = [...new Set(state.tests.map(t => t.schuljahr))].sort();
@@ -1185,6 +1236,7 @@
         };
       } catch (e) { $('#a-prof').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
     }
+    sicherungKarte(el);
     el.insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-head"><h2>Für IServ exportieren</h2>
         <span class="muted small">Erzeugt die Arbeitsmappe für die IServ-Wolke mit allen ${state.tests.length} Tests, Jahrgangsspiegel, Übersicht und Analysen</span></div>
       <p class="small">Die Datei in IServ unter Dateien › Wolke › Diagnostik hochladen und die alte Fassung ersetzen. Sie enthält nur Kennungen, keine Namen. Was in IServ von Hand nachgetragen wurde, steht nicht in der neuen Datei.</p>
@@ -1287,6 +1339,7 @@
           </div>
         </div>
       </div>
+      ${S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7) ? `<div class="msg small" style="margin-top:16px">Letzte verschlüsselte Sicherung von diesem Gerät: ${letzteSicherung() ? 'vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'noch keine'}. Bitte wöchentlich unter Verwaltung › Verschlüsselte Sicherung sichern.</div>` : ''}
       ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
         : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
     $('#st-auswerten').onclick = () => zeige('overview');

@@ -362,6 +362,22 @@
       catch (e) { if (fehlt(e)) return null; throw e; }
     },
 
+    /* ---------- Sicherung (B-32): alle sichtbaren Daten, ohne E-Mail-Adressen ---------- */
+    async sicherungsDaten() {
+      const erstellt = new Date().toISOString();
+      if (!online) return { erstellt, quelle: 'lokal', tabellen: { lokal: [JSON.parse(JSON.stringify(mem))] } };
+      // Tabelle → Sortierspalte; profile (E-Mail-Adressen) und protokoll bleiben draußen
+      const T = [['test', 'id'], ['ergebnis', 'id'], ['spiegel_notiz', 'id'], ['zuordnung', 'id'], ['schuljahr', 'id'], ['messzeitpunkt', 'id'],
+        ['kind', 'kennung'], ['skala_bereich', 'verfahren'], ['regelversion', 'id'], ['kompetenz', 'id'], ['massnahme', 'id'],
+        ['foerderstufe', 'id'], ['foerderplan', 'id'], ['foerderziel', 'id'], ['foerderziel_befund', 'ziel'], ['fallbesprechung', 'id']];
+      const tabellen = {}, fehlen = [];
+      for (const [n, o] of T) {
+        try { tabellen[n] = await alleZeilen(n, '*', o); }
+        catch (e) { if (fehlt(e)) fehlen.push(n); else throw new Error(`Tabelle ${n}: ${e.message}`); }
+      }
+      return { erstellt, quelle: 'online', tabellen, fehlen };
+    },
+
     /* ---------- lokal: Sicherung ---------- */
     exportJson() { return JSON.stringify(mem, null, 1); },
     importJson(text) {

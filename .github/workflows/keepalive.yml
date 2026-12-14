@@ -1,0 +1,51 @@
+# Keep-alive (B-32, A-15, R-04): Supabase Free pausiert ein Projekt nach 7 Tagen ohne Nutzung.
+# Dieser Workflow fragt montags und donnerstags eine Zeile ab (größter Abstand 4 Tage).
+# Er nutzt nur den öffentlichen anon-Schlüssel; Row Level Security liefert damit keine Daten.
+# Benötigte Repository-Secrets (Settings › Secrets and variables › Actions): SUPABASE_URL, SUPABASE_ANON_KEY.
+# Bei einem Fehler legt der Workflow ein Issue an (ohne Schlüssel, ohne Daten).
+name: Keep-alive Supabase
+
+on:
+  schedule:
+    - cron: '23 5 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Datenbank abfragen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Secrets SUPABASE_URL und SUPABASE_ANON_KEY fehlen (Settings › Secrets and variables › Actions)."
+            exit 1
+          fi
+          code=$(curl -s -o antwort.txt -w '%{http_code}' --max-time 60 --retry 2 --retry-delay 20 \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/test?select=id&limit=1")
+          # 200: Abfrage lief (RLS liefert ohne Anmeldung keine Zeilen). 401/403 mit 42501: Datenbank hat geantwortet, Recht fehlt.
+          if [ "$code" = "200" ] || { [ "$code" = "401" -o "$code" = "403" ] && grep -q '42501' antwort.txt; }; then
+            echo "Datenbank erreichbar (HTTP $code)."
+          else
+            echo "::error::Datenbank nicht erreichbar (HTTP $code). Ist das Projekt pausiert?"
+            exit 1
+          fi
+
+      - name: Issue bei Fehler
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Keep-alive fehlgeschlagen: Supabase prüfen"
+          offen=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$titel in:title" --json number --jq 'length')
+          if [ "$offen" = "0" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$titel" --body "Der geplante Keep-alive-Lauf vom $(date -u +%d.%m.%Y) ist fehlgeschlagen. Bitte im Supabase-Dashboard prüfen, ob das Projekt pausiert ist, und es ggf. wiederherstellen (Betriebshandbuch). Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
