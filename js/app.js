@@ -985,11 +985,26 @@
       const c = t.ergebnisse.filter(e => e.ks === name).length;
       return `<span style="margin-right:12px;white-space:nowrap">${esc(name)}: <b>${c}</b></span>`; }).join('')}<span class="muted">(${n} Kinder mit Wert)</span></div>`;
   }
-  function renderImport() {
+  /* B-09: Lehrkräfte importieren nur für zugeordnete Klassen (Datenbank prüft in test_importieren, 0005); die App sagt es vorher */
+  let eigeneKlassen = null;   // null = keine Einschränkung (Schulleitung, lokal); sonst Set „klasse|schuljahr“
+  const rolle = () => (state.session && state.session.rolle) || '';
+  async function ladeEigeneKlassen() {
+    eigeneKlassen = null;
+    if (!S.online || rolle() === 'leitung') return;
+    if (rolle() === 'fachkonferenz') { eigeneKlassen = new Set(); return; }
+    try {
+      const zu = await S.zuordnungen(), uid = state.session.user.id;
+      eigeneKlassen = new Set(zu.filter(z => z.user_id === uid).map(z => String(z.klasse).toLowerCase() + '|' + z.schuljahr));
+    } catch (e) { eigeneKlassen = null; }   // ohne Liste entscheidet die Datenbank
+  }
+  const eigeneText = () => [...eigeneKlassen].sort().map(x => { const [k, sj] = x.split('|'); return `${k} (${sj})`; }).join(', ');
+  async function renderImport() {
     const el = $('#view-import');
+    await ladeEigeneKlassen();
+    if (rolle() === 'fachkonferenz' && S.online) { el.innerHTML = '<div class="card"><p>Testergebnisse importieren Lehrkräfte für ihre Klassen und die Schulleitung.</p></div>'; return; }
     el.innerHTML = `
       <div class="card">
-        <div class="card-head"><h2>Auswertungen importieren</h2></div>
+        <div class="card-head"><h2>Auswertungen importieren</h2>${eigeneKlassen ? `<span class="muted small">Ihre Klassen: ${eigeneKlassen.size ? esc(eigeneText()) : 'noch keine zugeordnet, bitte an die Schulleitung wenden'}</span>` : ''}</div>
         <label class="drop" id="drop">
           <input type="file" id="imp-file" accept=".pdf,.csv,.xlsx" multiple hidden>
           <div><b>Auswertungen hier ablegen</b> oder antippen zum Auswählen</div>
@@ -1060,6 +1075,8 @@
         const m = t.meta, sk = [...new Set(t.ergebnisse.map(e => e.skala))];
         const n = new Set(t.ergebnisse.map(e => e.kennung)).size;
         const pr = t.gespeichert ? null : (t.pruefung = window.ImportPruefung.pruefe(t, state.tests));
+        if (pr && eigeneKlassen && m.klasse && m.schuljahr && !eigeneKlassen.has(String(m.klasse).toLowerCase() + '|' + m.schuljahr))
+          pr.fehler.push(`Klasse ${m.klasse} im Schuljahr ${m.schuljahr} ist Ihnen nicht zugeordnet. Diesen Test speichert die Schulleitung oder die Klassenleitung.`);
         return `<div class="card import-item" data-q="${qi}" data-t="${ti}">
           <div class="card-head"><h2>${esc(m.testversion || m.verfahren)}</h2><span class="muted small">${esc(it.datei)}</span></div>
           <div class="muted small">${n} Kinder · Bereiche: ${sk.map(esc).join(', ')}</div>
@@ -1465,7 +1482,7 @@
       ${darfSitzung() || darfAufgaben() ? `<div class="start-daten small"><span class="muted">Kurzaufgaben am iPad:</span>${darfSitzung() ? '<button class="btn small" id="st-sitzung" type="button">Testsitzung starten</button>' : ''}${darfAufgaben() ? '<button class="btn small" id="st-aufgaben" type="button">Aufgaben pflegen</button>' : ''}</div>` : ''}
       ${S.online && darfDaten() && (tageSeit(letzteSicherung()) == null || tageSeit(letzteSicherung()) > 7) ? `<div class="msg small" style="margin-top:16px">Letzte verschlüsselte Sicherung von diesem Gerät: ${letzteSicherung() ? 'vor ' + tageSeit(letzteSicherung()) + ' Tagen' : 'noch keine'}. Bitte wöchentlich unter Verwaltung › Verschlüsselte Sicherung sichern.</div>` : ''}
       ${darfDaten() ? `<div class="start-daten small"><span class="muted">Daten:</span><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button><button class="btn small" id="st-admin" type="button">Verwaltung</button></div>`
-        : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
+        : rolle() === 'fachkonferenz' ? '' : `<div class="start-daten small"><button class="btn small" id="st-import" type="button">Testergebnisse importieren</button></div>`}`;
     $('#st-auswerten').onclick = () => zeige('overview');
     const oeffne = () => {
       const k = $('#st-kennung').value.trim();
@@ -1477,7 +1494,7 @@
     $('#st-profil').onclick = oeffne;
     $('#st-kennung').onkeydown = (e) => { if (e.key === 'Enter') oeffne(); };
     $('#st-liste').onclick = () => { state.bereich = 'einzelfall'; zeige('foerder'); };
-    $('#st-import').onclick = () => zeige('import');
+    if ($('#st-import')) $('#st-import').onclick = () => zeige('import');
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
     const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
     const au = $('#st-aufgaben'); if (au) au.onclick = () => zeige('aufgaben');
@@ -1671,7 +1688,7 @@
     const kindUrl = new URL('kind.html', location.href).href.replace(/[?#].*$/, '');
     el.innerHTML = `
       <div class="card"><h2>Testsitzung starten</h2>
-        <p class="muted small">Die Kinder öffnen am iPad <b>${esc(kindUrl)}</b> und geben den Code ein. Sie sehen nur Kennungen, keine Namen. Freitext-Antworten bewerten Sie selbst.</p>
+        <p class="muted small">Die Kinder öffnen am iPad <b>${esc(kindUrl)}</b> und geben den Code ein. Sie sehen nur Kennungen, keine Namen. Freitext-Antworten bewerten Sie unter „Ergebnis“.</p>
         ${!sets.length ? '<p class="msg">Noch keine Aufgabensets angelegt. Die Fachkonferenz legt sie an (B-19).</p>' : ''}
         ${!klassen.length ? '<p class="msg">Noch keine Klassen: Die Kinderliste stammt aus den importierten Tests und dem Schuljahreswechsel.</p>' : ''}
         <div class="si-zeile">
@@ -1731,19 +1748,40 @@
       try { await S.sitzungBeenden(b.dataset.ende); meldung('Sitzung beendet. Antworten aus dem Offline-Puffer werden noch 24 Stunden angenommen.'); renderSitzung(); }
       catch (e) { meldung('Fehler: ' + e.message, true); }
     }; });
-    $$('[data-zeig]').forEach(b => { b.onclick = async () => {
-      const x = liste.find(y => y.id === b.dataset.zeig), m = Kurz.auswertung(x.antworten);
-      let kom = null;
+    const zeigeDetail = async (id) => {
+      const x = liste.find(y => y.id === id), m = Kurz.auswertung(x.antworten);
+      let kom = null, frei = [];
       try { kom = await S.kurzKompetenzen(); } catch (e) { meldung('Kompetenzen nicht geladen: ' + e.message, true); }
+      try { frei = await S.freitextAntworten(x); } catch (e) { meldung('Freitext-Antworten nicht geladen: ' + e.message, true); }
       const anz = (sets.find(y => y.id === x.aufgabenset) || {}).anzahl;
+      const offen = frei.filter(f => f.korrekt === null).length;
+      const bew = (f) => f.korrekt === null ? '<span class="muted">offen</span>' : (f.korrekt ? '<b>richtig</b>' : '<b>nicht richtig</b>');
       $('#si-detail').innerHTML = `<h3>Sitzung ${esc(x.code)} · ${esc(x.klasse)} · ${tag(x.gestartet_am)}</h3>
-        <div class="table-wrap"><table><thead><tr><th>Kennung</th><th class="num">beantwortet${anz ? ' (von ' + anz + ')' : ''}</th><th class="num">richtig</th><th class="num">automatisch bewertet</th><th class="num">offen (Freitext)</th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>Kennung</th><th class="num">beantwortet${anz ? ' (von ' + anz + ')' : ''}</th><th class="num">richtig</th><th class="num">bewertet</th><th class="num">offen (Freitext)</th></tr></thead><tbody>
         ${x.kinder.map(k => { const z = m.get(k) || { richtig: 0, bewertet: 0, offen: 0, gesamt: 0 };
           return `<tr><td>${esc(k)}</td><td class="num">${z.gesamt}</td><td class="num">${z.richtig}</td><td class="num">${z.bewertet}</td><td class="num">${z.offen}</td></tr>`; }).join('')}
         </tbody></table></div>
         <p class="muted small">Rohwerte aus eigenen Kurzaufgaben, kriteriumsorientiert, ohne Prozentrang oder Norm. Keine Diagnose.</p>
+        ${frei.length ? `<h3 id="si-frei">Freitext-Antworten <span class="muted small">${offen ? (offen === 1 ? '1 offen' : offen + ' offen') : 'alle bewertet'}</span></h3>
+        <p class="muted small">Bewerten Sie, ob die Antwort die Aufgabe erfüllt. Erst bewertete Antworten zählen in der Lösungsquote.</p>
+        <div class="table-wrap"><table><thead><tr><th>Kennung</th><th>Aufgabe</th><th>Antwort</th><th>Bewertung</th><th></th></tr></thead><tbody>
+        ${frei.map(f => `<tr><td>${esc(f.kind)}</td><td class="small">${esc(f.frage)}</td><td>${esc(f.text) || '<span class="muted">(leer)</span>'}</td><td>${bew(f)}</td>
+          <td class="si-aktion"><button class="btn small" type="button" data-bew="${esc(f.id)}" data-wert="1" ${f.korrekt === true ? 'disabled' : ''}>richtig</button>
+          <button class="btn small" type="button" data-bew="${esc(f.id)}" data-wert="0" ${f.korrekt === false ? 'disabled' : ''}>nicht richtig</button></td></tr>`).join('')}
+        </tbody></table></div>` : ''}
         ${kom ? kompetenzTabelle(x, Kurz.kompetenzAuswertung(x.antworten, kom.kompetenzVon), kom.namen) : ''}`;
-    }; });
+      $$('#si-detail [data-bew]').forEach(b => { b.onclick = async () => {
+        const korrekt = b.dataset.wert === '1';
+        $$('#si-detail [data-bew]').forEach(c => { c.disabled = true; });
+        try {
+          await S.bewerteAntwort(b.dataset.bew, korrekt);
+          const a = x.antworten.find(y => y.id === b.dataset.bew); if (a) a.korrekt = korrekt;
+          await zeigeDetail(id);
+          const h = $('#si-frei'); if (h) h.scrollIntoView({ block: 'nearest' });
+        } catch (e) { meldung('Bewertung nicht gespeichert: ' + e.message, true); zeigeDetail(id); }
+      }; });
+    };
+    $$('[data-zeig]').forEach(b => { b.onclick = () => zeigeDetail(b.dataset.zeig); });
     // Antwortzahlen nachladen, solange die Ansicht offen ist und keine Einzelauswertung angezeigt wird
     sitzungTimer = setInterval(() => { if (state.view === 'sitzung' && !document.hidden && !$('#si-detail').innerHTML && !$('#si-code').innerHTML) renderSitzung(); }, 20000);
   }
