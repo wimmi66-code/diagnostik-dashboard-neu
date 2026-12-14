@@ -52,7 +52,7 @@ für das Diagnose- und Förderdashboard brauchen wir Ihre fachliche Entscheidung
 3. Je ein Aufgabenset Lesen und Mathematik für Klasse 1 bis 4 festlegen (8 Sets, nur eigene, kriteriumsorientierte Aufgaben, keine Aufgaben aus HSP, SLS, STOLLE oder LRP).
 4. Maßnahmenkatalog: je Kompetenz Maßnahme, Jahrgang, Material, Lizenz.
 
-Termin: Dienstag, 05.01.2027, Konferenzraum, Beginn 14:00 Uhr, 90 Minuten (in den Weihnachtsferien, Teilnahme freiwillig [INFORMATION FEHLT: Beschlussfähigkeit klären]). Tagesordnung und Vorlagen: docs/27 und docs/15. Vorher erhalten Sie einen Zugang zur App mit der Rolle Fachkonferenz; Ergebnisse einzelner Kinder sehen Sie damit nicht.
+Termin: Dienstag, 05.01.2027, Konferenzraum, Beginn 14:00 Uhr, 90 Minuten (in den Weihnachtsferien [INFORMATION FEHLT: Teilnahmepflicht und Beschlussfähigkeit in den Ferien klären]). Tagesordnung und Vorlagen: docs/27 und docs/15. Vorher erhalten Sie einen Zugang zur App mit der Rolle Fachkonferenz; Ergebnisse einzelner Kinder sehen Sie damit nicht.
 
 ## Vorlage 2: Einladung Usability-Test
 
