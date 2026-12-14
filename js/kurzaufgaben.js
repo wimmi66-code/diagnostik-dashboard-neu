@@ -22,14 +22,36 @@
       A('demo-l2-1', 'D-LES-01', 'auswahl', 'Der Hund … laut.', { optionen: ['bellt', 'fliegt', 'schwimmt'] }, 'bellt'),
       A('demo-l2-2', 'D-LES-01', 'auswahl', 'Welches Wort reimt sich auf „Haus“?', { optionen: ['Maus', 'Hund', 'Baum'] }, 'Maus'),
       A('demo-l2-3', 'D-LES-01', 'auswahl', 'Lies: „Tim hat einen roten Ball.“ Welche Farbe hat der Ball?', { optionen: ['blau', 'rot', 'grün'] }, 'rot'),
-      A('demo-l2-4', 'D-LES-01', 'legen', 'Lege das Wort Sonne.', { bausteine: ['Son', 'ne'] }, 'Sonne') ] }
+      A('demo-l2-4', 'D-LES-01', 'legen', 'Lege das Wort Sonne.', { bausteine: ['Son', 'ne'] }, 'Sonne') ] },
+    /* Beispiele zum Vorführen (B-57): eigene, kriteriumsorientierte Aufgaben je Kompetenz, mindestens 4,
+       damit die Auswertung eine Stufe zeigt. Vorschlag für die Fachkonferenz, nicht fachlich abgenommen. */
+    { id: 'demo-r2', titel: 'Beispiel Rechtschreibung Klasse 2 (Vorschlag)', jahrgang: 2, bereich: 'Rechtschreibung', demo: true, aufgaben: [
+      A('demo-r2-1', 'D-RS-01', 'legen', 'Lege das Wort Rose.', { bausteine: ['Ro', 'se'] }, 'Rose'),
+      A('demo-r2-2', 'D-RS-01', 'legen', 'Lege das Wort Tomate.', { bausteine: ['To', 'ma', 'te'] }, 'Tomate'),
+      A('demo-r2-3', 'D-RS-01', 'auswahl', 'Welches Wort ist richtig geschrieben?', { optionen: ['Lanpe', 'Lampe', 'Lambe'] }, 'Lampe'),
+      A('demo-r2-4', 'D-RS-01', 'auswahl', 'Welches Wort ist richtig geschrieben?', { optionen: ['Sofa', 'Sofer', 'Sowa'] }, 'Sofa'),
+      A('demo-r2-5', 'D-RS-02', 'auswahl', 'Der Hun… Verlängere: die Hunde. Welcher Buchstabe fehlt?', { optionen: ['d', 't'] }, 'd'),
+      A('demo-r2-6', 'D-RS-02', 'auswahl', 'Der Kor… Verlängere: die Körbe. Welcher Buchstabe fehlt?', { optionen: ['b', 'p'] }, 'b'),
+      A('demo-r2-7', 'D-RS-02', 'auswahl', 'Der Ber… Verlängere: die Berge. Welcher Buchstabe fehlt?', { optionen: ['g', 'k'] }, 'g'),
+      A('demo-r2-8', 'D-RS-02', 'auswahl', 'Das Zel… Verlängere: die Zelte. Welcher Buchstabe fehlt?', { optionen: ['d', 't'] }, 't') ] },
+    { id: 'demo-s3', titel: 'Beispiel Sprachgebrauch Klasse 3 (Vorschlag)', jahrgang: 3, bereich: 'Sprachgebrauch', demo: true, aufgaben: [
+      A('demo-s3-1', 'D-SG-01', 'auswahl', 'Welches Wort ist ein Nomen?', { optionen: ['laufen', 'Garten', 'schnell'] }, 'Garten'),
+      A('demo-s3-2', 'D-SG-01', 'auswahl', 'Welches Wort ist ein Verb?', { optionen: ['Ball', 'rund', 'spielen'] }, 'spielen'),
+      A('demo-s3-3', 'D-SG-01', 'auswahl', 'Welches Wort ist ein Adjektiv?', { optionen: ['leise', 'Tisch', 'singen'] }, 'leise'),
+      A('demo-s3-4', 'D-SG-01', 'zuordnen', 'Welche Wortart ist das?', { links: ['Hund', 'springen', 'groß'], rechts: ['Adjektiv', 'Nomen', 'Verb'] }, { 'Hund': 'Nomen', 'springen': 'Verb', 'groß': 'Adjektiv' }),
+      A('demo-s3-5', 'D-SG-02', 'auswahl', 'Welches Zeichen gehört ans Ende? „Wie spät ist es“', { optionen: ['.', '?', '!'] }, '?'),
+      A('demo-s3-6', 'D-SG-02', 'auswahl', 'Welches Zeichen gehört ans Ende? „Ich gehe heute schwimmen“', { optionen: ['.', '?', '!'] }, '.'),
+      A('demo-s3-7', 'D-SG-02', 'auswahl', 'Welches Zeichen gehört ans Ende? „Pass auf, ein Auto“', { optionen: ['.', '?', '!'] }, '!'),
+      A('demo-s3-8', 'D-SG-02', 'auswahl', 'Welches Zeichen gehört ans Ende? „Hast du meinen Stift gesehen“', { optionen: ['.', '?', '!'] }, '?') ] }
   ];
 
   /** Namen der Demo-Kompetenzen; online kommen sie aus der Tabelle kompetenz (B-15) */
   const DEMO_KOMPETENZ = {
     'D-LES-01': { bereich: 'Lesen', name: 'Wörter und Sätze lesen (Demo)' },
     'D-RS-01': { bereich: 'Rechtschreibung', name: 'Lautgetreu schreiben (Demo)' },
+    'D-RS-02': { bereich: 'Rechtschreibung', name: 'Wortende durch Verlängern klären: b/p, d/t, g/k (Vorschlag)' },
     'D-SG-01': { bereich: 'Sprachgebrauch', name: 'Wortarten erkennen (Demo)' },
+    'D-SG-02': { bereich: 'Sprachgebrauch', name: 'Satzschlusszeichen setzen (Vorschlag)' },
     'M-ZO-01': { bereich: 'Mathematik', name: 'Zahlen bis 100 (Demo)' } };
   const TYPEN = { auswahl: 'Auswahl', zahl: 'Zahl eingeben', zuordnen: 'Zuordnen', legen: 'Wort legen', freitext: 'Freitext (Lehrkraft bewertet)' };
   /** Namen geschützter Verfahren: Hinweis, wenn eine Aufgabe sie nennt (R-05, keine Übernahme aus Testheften) */
