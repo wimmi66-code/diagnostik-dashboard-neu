@@ -21,7 +21,7 @@ Kennzahl „Einweisungsdauer“ (docs/06): Minuten bis zur selbstständigen Erle
 | U4 | „Erstellen Sie einen Förderplan-Vorschlag, ändern Sie eine Maßnahme und geben Sie den Plan frei.“ | Plan freigegeben, Änderung sichtbar |
 | U5 | „Starten Sie eine Testsitzung mit dem Demo-Set für zwei Kinder. Lösen Sie am iPad als eines der Kinder zwei Aufgaben. Sehen Sie sich das Ergebnis an und beenden Sie die Sitzung.“ | Sitzung beendet, Ergebnis gelesen |
 
-U1 bis U5 decken AK-07 ab (Klassenansicht, Verlauf, Sitzung starten, Förderplan ändern und freigeben). U4 erzeugt einen freigegebenen Plan zu einer Testkennung. Er verschwindet mit den Testdaten.
+U1 bis U5 decken AK-07 ab (Klassenansicht, Verlauf, Sitzung starten, Förderplan ändern und freigeben). U4 erzeugt einen freigegebenen Plan zu einer Testkennung. Freigegebene Pläne lassen sich in der App nicht löschen; nach dem Test im SQL Editor entfernen (docs/25, Abschnitt 2, Schritt 5). Erst danach lassen sich die TESTDATEN-Tests löschen.
 
 ## 3 Protokollbogen (je Testperson eine Kopie)
 
