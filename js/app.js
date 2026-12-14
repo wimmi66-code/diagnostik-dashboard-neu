@@ -1249,8 +1249,8 @@
       </div>
       <p class="muted small" style="margin:0">Abgang leer lassen und speichern, um einen Abgang zurückzunehmen. ${n(kz.length, 'Klasse ist', 'Klassen sind')} festgelegt.</p>
       <h3 style="margin-top:18px">Löschung nach Frist</h3>
-      <p class="small">Daten eines Kindes werden gelöscht, wenn sein Abgang vor dem Ende des letzten abgeschlossenen Schuljahrs liegt (Frist ${esc(datum(vor.frist))}, nächste Frist ${esc(datum(vor.naechste))}).
-        Gelöscht werden Ergebnisse, Förderstufen, Förderpläne, Fallbesprechungen und Antworten. Testsitzungen ohne Antworten werden nach 30 Tagen gelöscht.</p>
+      <p class="small">Die Daten eines Kindes werden gelöscht, wenn das Schuljahr nach seinem Abgang zu Ende ist (A-14): Ergebnisse, Förderstufen, Förderpläne, Fallbesprechungen und Antworten.
+        Jetzt fällig ist ein Abgang bis zum ${esc(datum(vor.grenze))}. Ab ${esc(datum(vor.naechster_stichtag))} rückt die Grenze ein Jahr weiter. Testsitzungen ohne Antworten werden nach 30 Tagen gelöscht.</p>
       <p class="small"><b>${n(vor.faellig, 'Kind', 'Kinder')}</b> fällig · ${n(vor.mit_abgang, 'Kind', 'Kinder')} mit Abgang · ${n(vor.leere_sitzungen, 'leere Sitzung', 'leere Sitzungen')} · letzter Löschlauf: ${vor.letzter_lauf ? esc(new Date(vor.letzter_lauf).toLocaleDateString('de-DE')) : 'noch keiner'}</p>
       <button class="btn danger" id="l-los" ${vor.faellig || vor.leere_sitzungen ? '' : 'disabled'}>Fällige Daten jetzt löschen</button>
       <details class="small" style="margin-top:14px"><summary><b>Protokoll</b> (letzte ${prot.length} Einträge)</summary>

@@ -580,12 +580,11 @@
         if (error) { if (error.code === 'PGRST202' || /could not find the function/i.test(error.message || '')) return null; throw error; }
         return data;
       }
-      const frist = root.Schuljahr.frist(new Date().toISOString()), abg = Object.values(mem.abgang || {});
-      const grenze = new Date(Date.now() - 30 * 864e5).toISOString();
+      const heute = new Date().toISOString(), grenze = root.Schuljahr.loeschGrenze(heute), abg = Object.values(mem.abgang || {});
+      const grenzeS = new Date(Date.now() - 30 * 864e5).toISOString();
       let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
-      const j = +frist.slice(0, 4) + 1;
-      return { frist, faellig: abg.filter(d => d < frist).length, mit_abgang: abg.length, naechste: j + '-07-31',
-        leere_sitzungen: (mem.sitzungen || []).filter(s => s.gestartet_am < grenze && !antw.some(a => a.sitzung === s.id)).length,
+      return { grenze, faellig: abg.filter(d => d <= grenze).length, mit_abgang: abg.length, naechster_stichtag: root.Schuljahr.naechsterStichtag(heute),
+        leere_sitzungen: (mem.sitzungen || []).filter(s => s.gestartet_am < grenzeS && !antw.some(a => a.sitzung === s.id)).length,
         letzter_lauf: ((mem.protokoll || []).find(p => p.ereignis === 'loeschung') || {}).zeit || null };
     },
     /** Löschlauf: Kinder mit Abgang vor der Frist samt allen Daten, leere Sitzungen nach 30 Tagen. Liefert Zahl der Kinder. */
@@ -595,8 +594,8 @@
         if (error) throw error;
         return data;
       }
-      const frist = root.Schuljahr.frist(new Date().toISOString());
-      const weg = new Set(Object.entries(mem.abgang || {}).filter(([, d]) => d < frist).map(([k]) => k));
+      const g = root.Schuljahr.loeschGrenze(new Date().toISOString());
+      const weg = new Set(Object.entries(mem.abgang || {}).filter(([, d]) => d <= g).map(([k]) => k));
       let antw; try { antw = JSON.parse(localStorage.getItem('dfg-lokal-antworten')) || []; } catch (e) { antw = []; }
       const grenze = new Date(Date.now() - 30 * 864e5).toISOString();
       const leer = (mem.sitzungen || []).filter(s => s.gestartet_am < grenze && !antw.some(a => a.sitzung === s.id)).map(s => s.id);
@@ -610,7 +609,7 @@
         try { localStorage.setItem('dfg-lokal-antworten', JSON.stringify(antw)); } catch (e) { /* voll */ }
       }
       mem.sitzungen = (mem.sitzungen || []).filter(s => !leer.includes(s.id) && s.kinder.length);
-      this._protokolliere('loeschung', `gelöscht: Kinder mit Abgang vor ${frist} ${weg.size}, leere Sitzungen ${leer.length}`);
+      this._protokolliere('loeschung', `gelöscht: Kinder mit Abgang bis ${g} ${weg.size}, leere Sitzungen ${leer.length}`);
       lsSave();
       return weg.size;
     },

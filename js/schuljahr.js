@@ -15,10 +15,16 @@
   function aktuell(heute) { const d = String(heute).slice(0, 10), j = +d.slice(0, 4) - (d.slice(5) < '08-01' ? 1 : 0); return j + '/' + String(j + 1).slice(2); }
   /** Ausgangsjahr des Wechsels: Schuljahr von heute minus 3 Monaten (bis 31.10. das gerade beendete, danach das laufende), wie in 0006 */
   function ausgangsjahr(heute) { const d = new Date(String(heute).slice(0, 10) + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 3); return aktuell(d.toISOString()); }
-  /** Löschfrist: Ende des letzten abgeschlossenen Schuljahrs vor heute (ISO-Datum) */
-  function frist(heute) {
+  /** Löschgrenze (A-14, wie loesch_grenze() in 0006): fällig ist jeder Abgang bis einschließlich dieses Datums,
+      also nach Ende des Schuljahrs, das auf den Abgang folgt. '2026-12-14' → '2025-07-31' */
+  function loeschGrenze(heute) {
     const d = String(heute).slice(0, 10), j = +d.slice(0, 4);
-    return d > j + '-07-31' ? j + '-07-31' : (j - 1) + '-07-31';
+    return (d > j + '-07-31' ? j - 1 : j - 2) + '-07-31';
+  }
+  /** Tag, ab dem die Grenze um ein Jahr weiterrückt: '2026-12-14' → '2027-08-01' */
+  function naechsterStichtag(heute) {
+    const d = String(heute).slice(0, 10), j = +d.slice(0, 4);
+    return (d > j + '-07-31' ? j + 1 : j) + '-08-01';
   }
 
   /** Aktuelle Klasse je Kennung wie aktuelle_klasse() in 0006: jüngstes Schuljahr, darin der jüngste Eintrag aus Test oder Festlegung.
@@ -61,6 +67,6 @@
   /** Ausnahmen aus einem Textfeld: Kennungen, getrennt durch Leerzeichen, Komma, Semikolon oder Zeilenumbruch */
   function kennungenAus(text) { return [...new Set(String(text || '').split(/[\s,;]+/).map(s => s.trim()).filter(Boolean))]; }
 
-  const API = { naechstes, ende, aktuell, ausgangsjahr, frist, aktuelleKlassen, wechsel, kennungenAus };
+  const API = { naechstes, ende, aktuell, ausgangsjahr, loeschGrenze, naechsterStichtag, aktuelleKlassen, wechsel, kennungenAus };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Schuljahr = API;
 })(typeof window !== 'undefined' ? window : globalThis);
