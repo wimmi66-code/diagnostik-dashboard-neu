@@ -331,6 +331,30 @@
       const { error } = await sb.rpc('foerderplan_freigeben', { p: id });
       if (error) throw error;
     },
+    /** B-27: Überprüfung eines freigegebenen Plans. ergebnisse: { zielId: 'erreicht' | 'teilweise' | 'nicht' } für jedes Ziel. */
+    async ueberpruefeFoerderplan(id, ergebnisse) {
+      if (!online) {
+        const p = (mem.foerderplaene || []).find(x => x.id === id);
+        if (!p || p.status !== 'freigegeben') throw new Error('Nur ein freigegebener Plan wird überprüft.');
+        p.ziele.forEach((z, i) => { z.ergebnis = ergebnisse[z.id || String(i)]; });
+        Object.assign(p, { status: 'ueberprueft', ueberprueft_am: new Date().toISOString() }); lsSave(); return;
+      }
+      const { error } = await sb.rpc('foerderplan_ueberpruefen', { p: id, ergebnisse });
+      if (error) {
+        if (/foerderplan_ueberpruefen/.test(error.message) && /find|exist|schema cache/i.test(error.message)) throw new Error('Überprüfen braucht Migration 0007.');
+        throw error;
+      }
+    },
+    /** B-27: freigegebene Pläne mit Überprüfungstermin bis zum Datum bis (JJJJ-MM-TT); RLS begrenzt online auf eigene Kinder */
+    async faelligeUeberpruefungen(bis) {
+      const f = (p) => p.status === 'freigegeben' && String(p.ueberpruefung) <= bis;
+      const aus = (l) => l.filter(f).map(p => ({ id: p.id, kind: p.kind, version: p.version, ueberpruefung: p.ueberpruefung }))
+        .sort((a, b) => String(a.ueberpruefung).localeCompare(String(b.ueberpruefung)));
+      if (!online) return aus(mem.foerderplaene || []);
+      const { data, error } = await sb.from('foerderplan').select('id, kind, version, status, ueberpruefung').eq('status', 'freigegeben').lte('ueberpruefung', bis);
+      if (error) { if (fehlt(error)) return []; throw error; }
+      return aus(data);
+    },
     async loescheFoerderplan(id) {
       if (!online) { mem.foerderplaene = (mem.foerderplaene || []).filter(x => x.id !== id); lsSave(); return; }
       const { error } = await sb.from('foerderplan').delete().eq('id', id);

@@ -34,26 +34,32 @@
   const maxOf = (a) => { const v = a.filter(x => x != null); return v.length ? Math.max(...v) : null; };
   const sjLang = (sj) => { const y = parseInt(sj, 10); return Number.isFinite(y) ? `${y}/${y + 1}` : sj; };
 
-  /** Kennzahlen einer Testdurchführung für ihren Bereich */
-  function kennzahl(C, t, b) {
-    const hs = C.hauptskala(t);
-    const haupt = C.erg(t, hs).filter(e => C.tWert(e) != null);
-    const n = haupt.length;
-    if (!n) return null;
-    let risiko;
+  /** Getestete Kinder (Hauptskala mit Wert) und Kinder in der Risikogruppe, Regeln wie im Jahrgangsspiegel (B-13) */
+  function risikoMenge(C, t, b) {
+    const haupt = C.erg(t, C.hauptskala(t)).filter(e => C.tWert(e) != null);
+    let f;
     if (b === 'rs') {
       const sks = C.skalen(t).filter(s => STRATEGIEN.includes(s));
-      risiko = haupt.filter(e => {
+      f = (e) => {
         if (!sks.length) return R().trifft('SONST-T', C.tWert(e));
         return sks.some(sk => { const x = t.ergebnisse.find(r => r.kennung === e.kennung && r.skala === sk); const tv = x ? C.tWert(x) : null; return R().trifft('HSP-STR', tv); });
-      }).length / n;
+      };
     } else if (b === 'mathe') {
-      risiko = haupt.filter(e => (e.pr != null ? R().trifft('LRP-PR', e.pr) : R().trifft('MATHE-T', C.tWert(e)))).length / n;
+      f = (e) => (e.pr != null ? R().trifft('LRP-PR', e.pr) : R().trifft('MATHE-T', C.tWert(e)));
     } else if (LESE()[t.verfahren]) {
-      risiko = haupt.filter(LESE()[t.verfahren].risiko).length / n;      // Stufen der Testvorlage
+      f = LESE()[t.verfahren].risiko;                                      // Stufen der Testvorlage
     } else {
-      risiko = haupt.filter(e => R().trifft('SONST-T', C.tWert(e))).length / n;
+      f = (e) => R().trifft('SONST-T', C.tWert(e));
     }
+    return { haupt, getestet: haupt.map(e => e.kennung), risiko: haupt.filter(f).map(e => e.kennung) };
+  }
+
+  /** Kennzahlen einer Testdurchführung für ihren Bereich */
+  function kennzahl(C, t, b) {
+    const hs = C.hauptskala(t), m = risikoMenge(C, t, b), haupt = m.haupt;
+    const n = haupt.length;
+    if (!n) return null;
+    const risiko = m.risiko.length / n;
     let schnitt;
     if (b !== 'lesen') schnitt = mean(haupt.map(C.tWert));
     else if (t.verfahren === 'STOLLE') schnitt = mean(haupt.map(e => e.pr == null ? null : Number(e.pr)));
@@ -372,5 +378,5 @@
     C.meldung('Excel-Datei erstellt.');
   }
 
-  window.Spiegel = { render, berechne, bereichVon, halbjahrVon, exportXlsx, kennzahl };
+  window.Spiegel = { render, berechne, bereichVon, halbjahrVon, exportXlsx, kennzahl, risikoMenge };
 })();

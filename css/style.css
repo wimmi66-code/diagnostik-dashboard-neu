@@ -217,6 +217,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   th, td { padding: 6px 8px; }
 }
 .nur-druck { display: none; }
+.fp-druck { display: none; }
 tr.kp-haupt td { font-weight: 600; }
 .fp-ziel { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; }
 .fp-ziel label { display: grid; gap: 4px; color: var(--ink-2); }
@@ -224,9 +225,14 @@ tr.kp-haupt td { font-weight: 600; }
 .fp-liste > li { margin-bottom: 10px; }
 .kp-bereich .legend { margin-top: 6px; }
 @media print {
-  .topbar, .filters, .btn, #tooltip { display: none !important; }
+  .topbar, .filters, .btn, #tooltip, #toast { display: none !important; }
   .nur-druck { display: block; }
   body.druck-empfehlung #view-foerder > :not(#fl-empf) { display: none !important; }
+  /* B-28: nur der Förderplan, ohne Bedienelemente */
+  body.druck-plan #view-kind > :not(#kp-plan) { display: none !important; }
+  body.druck-plan #kp-plan > :not(.fp-druck) { display: none !important; }
+  body.druck-plan .fp-druck { display: block; }
+  body.druck-plan #kp-plan { border: 0; padding: 0; }
   .kp-kopf, .kp-form, .fp-aktion { display: none !important; }
   .card { break-inside: avoid; }
   .view { display: none !important; } .view.active { display: block !important; }

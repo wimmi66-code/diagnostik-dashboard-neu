@@ -351,6 +351,7 @@
       </div>
       ${umrechnungsHinweis(t)}
       ${leseVerlauf(t)}
+      ${risikoEntwicklung(t)}
       <div class="card">
         <div class="card-head"><h2>Einzelergebnisse</h2><span class="muted small">Spaltenkopf sortiert · Zeile antippen: Kinderprofil · * = Hinweis (hochgerechnet, Grenzwert oder nicht auswertbar)</span></div>
         <div id="k-matrix"></div>
@@ -381,6 +382,8 @@
     ], rows, { sortKey: hauptskala(t), dir: 1, onRow: r => oeffneProfil(r.kennung) });
 
     $('#k-test').onchange = (e) => { state.klasseTest = +e.target.value || e.target.value; renderKlasse(); };
+    $$('[data-entw]').forEach(x => x.onchange = () => { state.entw = { test: t.id, von: $('#k-entw-von').value, bis: $('#k-entw-bis').value }; renderKlasse(); });
+    $$('[data-entw-kind]').forEach(x => x.onclick = () => oeffneProfil(x.dataset.entwKind));
     $('#k-wert').onchange = (e) => { state.klasseWert = e.target.value; renderKlasse(); };
     $('#k-csv').onclick = () => {
       const kopf = ['Kennung', ...sks.flatMap(sk => [sk + '_RW', sk + '_PR', sk + '_T', sk + '_KS', sk + '_Hinweis'])];
@@ -401,6 +404,44 @@
     return `<div class="msg small"><b>Hinweis zur Umrechnung:</b> Die ${u.test}-Ergebnisse wurden in T-Werte umgerechnet (${u.formel}), damit sie mit HSP und LRP vergleichbar sind.
       Klassenprofil, Einzelergebnisse und Förderliste nutzen deshalb die gemeinsame Grenze T 40; ${u.grenze}.
       Die Einstufung laut Testvorlage (Risikogruppe ${u.vorlage}) zeigen „Leistungsstufen im Verlauf“ und der Jahrgangsspiegel.</div>`;
+  }
+
+  /** B-13: Risikogruppe derselben Kinder zu zwei Zeitpunkten (gleicher Bereich, Regeln wie im Jahrgangsspiegel) */
+  const BER_NAME = { lesen: 'Lesen', rs: 'Rechtschreibung', mathe: 'Mathematik' };
+  function risikoEntwicklung(t) {
+    const SP = window.Spiegel; if (!SP || !SP.risikoMenge) return '';
+    const b = SP.bereichVon(t); if (!b) return '';
+    const kinder = new Set(kennungen(t));
+    const reihe = state.tests.filter(x => SP.bereichVon(x) === b && kennungen(x).some(k => kinder.has(k)))
+      .sort((x, y) => String(x.testdatum || x.schuljahr).localeCompare(String(y.testdatum || y.schuljahr)) || String(x.id).localeCompare(String(y.id)));
+    const kopf = `<div class="card-head"><h2>Entwicklung der Risikogruppe · ${BER_NAME[b]}</h2><span class="muted small">dieselben Kinder zu zwei Zeitpunkten · ${esc(window.Regeln.label())}</span></div>`;
+    if (reihe.length < 2) return `<div class="card">${kopf}<p class="muted small">Der Vergleich erscheint, sobald Kinder dieser Klasse in diesem Bereich ein zweites Mal getestet wurden.</p></div>`;
+    const e = state.entw && state.entw.test === t.id ? state.entw : {};
+    const finde = (id, ersatz) => reihe.find(x => String(x.id) === String(id)) || ersatz;
+    let von = finde(e.von, reihe[0]), bis = finde(e.bis, t.id === reihe[0].id ? reihe[reihe.length - 1] : t);
+    if (von.id === bis.id) bis = reihe.find(x => x.id !== von.id);
+    const a = SP.risikoMenge(CTX, von, b), z = SP.risikoMenge(CTX, bis, b);
+    const ra = new Set(a.risiko), rz = new Set(z.risiko), ga = new Set(a.getestet), gz = new Set(z.getestet);
+    const beide = [...ga].filter(k => gz.has(k));
+    const gruppe = (f) => beide.filter(f).sort((x, y) => x.localeCompare(y, 'de', { numeric: true }));
+    const raus = gruppe(k => ra.has(k) && !rz.has(k)), neu = gruppe(k => !ra.has(k) && rz.has(k)), bleibt = gruppe(k => ra.has(k) && rz.has(k));
+    const anteil = (m) => m.getestet.length ? m.risiko.length / m.getestet.length : null;
+    const zeile = (m, x) => `<td>${esc(testLabel(x))}</td><td class="r">${m.getestet.length}</td><td class="r">${m.risiko.length}</td><td class="r">${pct(anteil(m))}</td><td>${esc(window.Regeln.ampel(anteil(m)) || '–')}</td>`;
+    const knoepfe = (l) => l.length ? l.map(k => `<button class="btn small" type="button" data-entw-kind="${esc(k)}">${esc(k)}</button>`).join(' ') : '<span class="muted">keine</span>';
+    const wahl = (id, sel) => `<select id="${id}" data-entw>${reihe.map(x => `<option value="${esc(String(x.id))}" ${x.id === sel.id ? 'selected' : ''}>${esc(testLabel(x))}</option>`).join('')}</select>`;
+    return `<div class="card">${kopf}
+      <div class="filters" style="margin-bottom:10px">
+        <div class="field" style="flex:1;min-width:220px"><label for="k-entw-von">Zeitpunkt 1</label>${wahl('k-entw-von', von)}</div>
+        <div class="field" style="flex:1;min-width:220px"><label for="k-entw-bis">Zeitpunkt 2</label>${wahl('k-entw-bis', bis)}</div>
+      </div>
+      <div class="table-wrap"><table class="small"><thead><tr><th></th><th>Test</th><th class="r">getestet</th><th class="r">Risikogruppe</th><th class="r">Anteil</th><th>Ampel</th></tr></thead>
+        <tbody><tr><td>1</td>${zeile(a, von)}</tr><tr><td>2</td>${zeile(z, bis)}</tr></tbody></table></div>
+      <p class="small" style="margin:10px 0 4px">Zu beiden Zeitpunkten getestet: ${beide.length} Kinder.</p>
+      <p class="small" style="margin:4px 0"><b>Nicht mehr in der Risikogruppe (${raus.length}):</b> ${knoepfe(raus)}</p>
+      <p class="small" style="margin:4px 0"><b>Weiterhin in der Risikogruppe (${bleibt.length}):</b> ${knoepfe(bleibt)}</p>
+      <p class="small" style="margin:4px 0"><b>Neu in der Risikogruppe (${neu.length}):</b> ${knoepfe(neu)}</p>
+      <p class="muted small" style="margin:8px 0 0">Verschiedene Tests messen Verschiedenes. Ein Wechsel der Gruppe ist ein Anlass zum Hinsehen, kein Befund.</p>
+    </div>`;
   }
 
   /** Leistungsstufen der Testvorlage im Verlauf (gleicher Jahrgang und Zug) */
@@ -841,6 +882,12 @@
     }
     return 'Befund nicht sichtbar (Test gelöscht oder keine Berechtigung)';
   }
+  /** „freigegeben am …“ bzw. „überprüft, freigegeben am …“: das Datum gehört immer zur Freigabe */
+  function fpStatus(p) {
+    const st = window.Foerderplan.STATUS[p.status] || p.status, am = p.freigegeben_am ? datum(p.freigegeben_am.slice(0, 10)) : '';
+    if (!am) return st;
+    return p.status === 'freigegeben' ? 'freigegeben am ' + am : st + ', freigegeben am ' + am;
+  }
   async function kpPlan(k, E, eigen, h, lauf) {
     const box = $('#kp-plan'); if (!box) return;
     const FP = window.Foerderplan, kopf = '<div class="card-head"><h2>Förderplan</h2>';
@@ -854,7 +901,7 @@
     const fehlerZeigen = (f) => { if (f.length) { meldung(f.join(' '), true); return true; } return false; };
     const nachher = () => renderKind();
     const aeltere = frueher.length ? `<details class="small" style="margin-top:12px"><summary>Frühere Versionen (${frueher.length})</summary><ul>${frueher.map(p =>
-      `<li>Version ${p.version}: ${esc(FP.STATUS[p.status] || p.status)}${p.freigegeben_am ? ' am ' + datum(p.freigegeben_am.slice(0, 10)) : ''} · ${datum(p.beginn)}–${datum(p.ueberpruefung)} · ${p.ziele.map(z => esc(z.ziel)).join(' | ')}</li>`).join('')}</ul></details>` : '';
+      `<li>Version ${p.version}: ${esc(fpStatus(p))} · ${datum(p.beginn)}–${datum(p.ueberpruefung)} · ${p.ziele.map(z => esc(z.ziel)).join(' | ')}</li>`).join('')}</ul></details>` : '';
 
     if (!akt) {
       const v = FP.vorschlag(E, heuteIso(), window.Regeln.version());
@@ -867,15 +914,50 @@
       return;
     }
 
-    const kopfzeile = `${kopf}<span class="muted small">Version ${akt.version} · ${esc(FP.STATUS[akt.status] || akt.status)}${akt.freigegeben_am ? ' am ' + datum(akt.freigegeben_am.slice(0, 10)) : ''} · ${esc(akt.regelversion)}</span></div>`;
+    const ERG = { erreicht: 'erreicht', teilweise: 'teilweise erreicht', nicht: 'nicht erreicht' };
+    const druck = `<div class="fp-druck">
+        <h2>Förderplan · Kennung ${esc(k)}</h2>
+        <p class="small">${E.klasse ? 'Klasse ' + esc(E.klasse) + ' · ' + esc(E.schuljahr) + ' · ' : ''}Version ${akt.version} · ${esc(fpStatus(akt))} · ${esc(akt.regelversion)}</p>
+        <p class="small">Name: ______________________________ (nur auf dem Ausdruck eintragen)</p>
+        ${['entwurf', 'in_bearbeitung'].includes(akt.status) ? '<p><b>Entwurf, nicht freigegeben und nicht verbindlich.</b></p>' : ''}
+        <p class="small">Zeitraum ${datum(akt.beginn)} bis ${datum(akt.ueberpruefung)} · Überprüfung am ${datum(akt.ueberpruefung)}</p>
+        <ol>${akt.ziele.map(z => `<li><b>${esc(z.ziel)}</b>${z.bereich ? ` (${esc(z.bereich)})` : ''}
+          <ul>${(z.massnahmen || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${z.material ? `<p class="small">Material: ${esc(z.material)}</p>` : ''}
+          <p class="small">Grundlage: ${(z.befunde || []).map(b => esc(bText(b))).join(' · ') || '–'}</p>
+          ${z.ergebnis ? `<p class="small">Ergebnis der Überprüfung: ${esc(ERG[z.ergebnis] || z.ergebnis)}</p>` : ''}</li>`).join('')}</ol>
+        <p class="small" style="margin-top:18px">${['entwurf', 'in_bearbeitung'].includes(akt.status) ? 'Geprüft durch die Lehrkraft am __________ · Kürzel ______' : 'Mit den Eltern besprochen am __________ · Kürzel ______'}</p>
+        <p class="small muted">Vorschlag aus Testergebnissen, keine Diagnose. Ohne Freigabe durch die Lehrkraft gilt kein Plan.</p>
+      </div>`;
+    const druckKnopf = '<button class="btn" id="fp-druck" type="button">Förderplan drucken</button>';
+    const druckAn = () => { const d = $('#fp-druck'); if (d) d.onclick = () => {
+      document.body.classList.add('druck-plan');
+      window.addEventListener('afterprint', () => document.body.classList.remove('druck-plan'), { once: true });
+      window.print();
+    }; };
+    const kopfzeile = `${kopf}<span class="muted small">Version ${akt.version} · ${esc(fpStatus(akt))} · ${esc(akt.regelversion)}</span></div>`;
     const grundlage = (z) => `<p class="small muted" style="margin:4px 0 0">Grundlage: ${(z.befunde || []).map(b => esc(bText(b))).join(' · ') || '–'}${z.begruendung ? '<br>' + esc(z.begruendung) : ''}</p>`;
 
-    if (!['entwurf', 'in_bearbeitung'].includes(akt.status) || fk) {   // freigegeben: nur lesen
+    if (!['entwurf', 'in_bearbeitung'].includes(akt.status) || fk) {   // freigegeben: nur lesen, Überprüfung (B-27)
+      const pruefen = !fk && akt.status === 'freigegeben' && akt.ziele.length > 0;
+      const faellig = pruefen && akt.ueberpruefung <= FP.plusTage(heuteIso(), 7);
       box.innerHTML = kopfzeile + `<p class="small">Zeitraum ${datum(akt.beginn)} bis ${datum(akt.ueberpruefung)} · Überprüfung am ${datum(akt.ueberpruefung)}</p>
-        <ol class="fp-liste">${akt.ziele.map(z => `<li><b>${esc(z.ziel)}</b>${z.bereich ? ` <span class="muted small">(${esc(z.bereich)})</span>` : ''}
-          <ul class="small">${(z.massnahmen || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${z.material ? `<p class="small" style="margin:2px 0">Material: ${esc(z.material)}</p>` : ''}${grundlage(z)}</li>`).join('')}</ol>
-        <p class="small" style="margin-top:10px">${akt.status === 'freigegeben' ? 'Freigegeben durch die Lehrkraft. Änderungen nur als neue Version.' : ''}</p>
-        ${fk ? '' : '<div class="row fp-aktion"><button class="btn" id="fp-version">Neue Version erstellen</button></div>'}${aeltere}`;
+        <ol class="fp-liste">${akt.ziele.map((z, i) => `<li><b>${esc(z.ziel)}</b>${z.bereich ? ` <span class="muted small">(${esc(z.bereich)})</span>` : ''}
+          <ul class="small">${(z.massnahmen || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${z.material ? `<p class="small" style="margin:2px 0">Material: ${esc(z.material)}</p>` : ''}${grundlage(z)}
+          ${z.ergebnis ? `<p class="small" style="margin:4px 0 0"><b>Ergebnis der Überprüfung:</b> ${esc(ERG[z.ergebnis] || z.ergebnis)}</p>` : ''}
+          ${pruefen ? `<label class="small fp-aktion" style="display:block;margin-top:6px">Ergebnis <select data-fp-erg="${esc(z.id || String(i))}"><option value="">bitte wählen</option>${Object.entries(ERG).map(([w, t]) => `<option value="${w}">${t}</option>`).join('')}</select></label>` : ''}</li>`).join('')}</ol>
+        <p class="small" style="margin-top:10px">${akt.status === 'freigegeben' ? 'Freigegeben durch die Lehrkraft. Änderungen nur als neue Version.' : akt.status === 'ueberprueft' ? 'Überprüft. Für den nächsten Zeitraum eine neue Version erstellen.' : ''}</p>
+        ${faellig ? `<div class="msg small">Überprüfung ${akt.ueberpruefung < heuteIso() ? 'fällig seit' : 'fällig am'} ${datum(akt.ueberpruefung)}: je Ziel das Ergebnis wählen und „Überprüfung speichern“.</div>` : ''}
+        <div class="row fp-aktion">${pruefen ? '<button class="btn primary" id="fp-pruefen">Überprüfung speichern</button>' : ''}${fk ? '' : '<button class="btn" id="fp-version">Neue Version erstellen</button>'}${druckKnopf}</div>${aeltere}${druck}`;
+      druckAn();
+      const pb = $('#fp-pruefen');
+      if (pb) pb.onclick = async () => {
+        const erg = {}; let offen = 0;
+        $$('[data-fp-erg]', box).forEach(x => { if (x.value) erg[x.dataset.fpErg] = x.value; else offen++; });
+        if (offen) { meldung(`Für ${offen === 1 ? 'ein Ziel' : offen + ' Ziele'} fehlt das Ergebnis.`, true); return; }
+        if (!confirm(`Überprüfung für ${k} speichern? Die Ergebnisse lassen sich danach nicht mehr ändern.`)) return;
+        pb.disabled = true;
+        try { await S.ueberpruefeFoerderplan(akt.id, erg); meldung('Überprüfung gespeichert.'); nachher(); } catch (e) { meldung(e.message, true); pb.disabled = false; }
+      };
       const nv = $('#fp-version');
       if (nv) nv.onclick = async () => { nv.disabled = true; try { await S.speichereFoerderplan(FP.neueVersion(akt, heuteIso())); meldung(`Version ${akt.version + 1} als Entwurf angelegt.`); nachher(); } catch (e) { meldung(e.message, true); nv.disabled = false; } };
       return;
@@ -912,7 +994,9 @@
           <button class="btn" id="fp-save">Entwurf speichern</button>
           <button class="btn primary" id="fp-frei">Freigeben</button>
           <button class="btn" id="fp-weg">Entwurf verwerfen</button>
-        </div>${aeltere}`;
+          ${druckKnopf}
+        </div>${aeltere}${druck}`;
+      druckAn();
       $$('[data-fp-weg]', box).forEach(b => b.onclick = () => { lesen(); plan.ziele.splice(+b.dataset.fpWeg, 1); zeichne(); });
       const add = $('#fp-add');
       if (add) add.onclick = () => { lesen(); const x = weitere[+$('#fp-weitere').value]; plan.ziele.push(FP.zielAus(x.k, x.b)); zeichne(); };
@@ -1450,6 +1534,16 @@
     $('#app-tabs').classList.toggle('hidden', inStart);
     $('#filterleiste').classList.toggle('hidden', inStart || (state.bereich !== 'auswerten' && view !== 'foerder'));
   }
+  /** B-27: Erinnerung an Überprüfungstermine (freigegebene Pläne, Termin in den nächsten 7 Tagen oder überschritten) */
+  async function startFaellig() {
+    const box = $('#st-faellig'); if (!box || rolle() === 'fachkonferenz' || !window.Foerderplan) return;
+    let l; try { l = await S.faelligeUeberpruefungen(window.Foerderplan.plusTage(heuteIso(), 7)); } catch (e) { return; }
+    if (!box.isConnected || !l.length) return;
+    const max = 12;
+    box.innerHTML = `<div class="msg small" style="margin-bottom:16px"><b>Förderpläne zur Überprüfung:</b> ${l.slice(0, max).map(p =>
+      `<button class="btn small" data-fp-kind="${esc(p.kind)}" type="button">${esc(p.kind)} · ${datum(p.ueberpruefung)}</button>`).join(' ')}${l.length > max ? ` und ${l.length - max} weitere` : ''}</div>`;
+    $$('[data-fp-kind]', box).forEach(b => b.onclick = () => { state.bereich = 'einzelfall'; oeffneProfil(b.dataset.fpKind); });
+  }
   function renderStart() {
     const el = $('#view-start');
     const alle = [...new Set(state.tests.flatMap(t => t.ergebnisse.map(e => e.kennung)))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
@@ -1458,6 +1552,7 @@
     el.innerHTML = `
       <div class="start-kopf"><h2>Was möchten Sie tun?</h2>
         <p class="muted small">${state.tests.length} Tests · ${klassen} Klassen · ${alle.length} Kinder (Kennungen)${zuletzt ? ` · zuletzt: ${BEREICH_NAME[zuletzt]}` : ''}</p></div>
+      <div id="st-faellig"></div>
       <div class="start-wahl">
         <button class="start-kachel" id="st-auswerten" type="button">
           <span class="icon" aria-hidden="true">▦</span>
@@ -1498,6 +1593,7 @@
     const ad = $('#st-admin'); if (ad) ad.onclick = () => zeige('admin');
     const si = $('#st-sitzung'); if (si) si.onclick = () => zeige('sitzung');
     const au = $('#st-aufgaben'); if (au) au.onclick = () => zeige('aufgaben');
+    startFaellig();
   }
   /* ================= Aufgabenpflege (B-19): Schulleitung und Fachkonferenz ================= */
   function darfAufgaben() { return !S.online || (state.session && ['leitung', 'fachkonferenz'].includes(state.session.rolle)); }
