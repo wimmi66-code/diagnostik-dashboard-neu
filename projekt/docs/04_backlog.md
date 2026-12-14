@@ -42,7 +42,7 @@ E1 Plattform & Datenschutz · E2 Import · E3 Auswertung & Verlauf · E4 Kurzauf
 | B-29 | E5 | Als Schulleitung will ich, dass Sperrbegriffe (Laufbahn, AO-SF) nie automatisch erzeugt werden (Test). | M | 1 | S1 | fertig |
 | B-30 | E6 | Als DSB will ich eine automatische Löschroutine nach Frist mit Protokoll. | M | 3 | S12 | offen |
 | B-31 | E6 | Als Schulleitung will ich den Schuljahreswechsel (Jahrgang +1) per Knopfdruck. | M | 3 | S12 | offen |
-| B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export (PR #12: Workflow, verschlüsselte Sicherung in der Verwaltung). | M | 2 | S8 | Review |
+| B-32 | E6 | Als Projektleitung will ich eine Keep-alive-Action und wöchentliches Backup-Export (PR #12, gemergt 14.12.2026: Workflow, verschlüsselte Sicherung in der Verwaltung). | M | 2 | S8 | fertig |
 | B-33 | E6 | Als Projektleitung will ich ein Betriebshandbuch (Wartung ≤ 2 Std./Monat). | M | 2 | S13 | offen |
 | B-34 | E7 | Als Pilotlehrkraft will ich eine 30-Minuten-Einweisung mit Kurzanleitung (1 Seite). | M | 2 | S13 | offen |
 | B-35 | E7 | Als Projektleitung will ich einen Usability-Test mit 3 Lehrkräften durchführen. | M | 2 | S13 | offen |
