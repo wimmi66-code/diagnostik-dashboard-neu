@@ -16,15 +16,24 @@ Rahmen, nicht verhandelbar: nur die erfundenen Testdaten (`demo/TESTDATEN_Demo_2
    ```sql
    select email, rolle from public.profile order by erstellt desc limit 5;
    ```
-4. **Klasse zuordnen.** In der App: Verwaltung › „Klassen-Zuordnungen“. Jeder Testperson **eine** Testklasse aus Schuljahr 2026/27 geben, zum Beispiel:
+4. **Klasse zuordnen.** In der App: Verwaltung › „Klassen-Zuordnungen“. Festgelegt am 15.12.2026:
 
-   | Testperson | Testklasse | warum |
+   | Testperson | Testklasse | Testdaten 2026/27 |
    |---|---|---|
-   | T1 | 2b · 2026/27 | Deutsch und Mathematik, zwei Schuljahre Verlauf |
-   | T2 | 3a · 2026/27 | dasselbe für Klasse 3 |
-   | T3 | 4d · 2026/27 | Klasse 4 |
+   | A | 4a · 2026/27 | 22 Kinder, LRP und SLS, Verlauf seit 2025/26 |
+   | B | 3b · 2026/27 | 23 Kinder, LRP und SLS, Verlauf seit 2025/26 |
+   | C (falls dabei) | 2b · 2026/27 | 25 Kinder, LRP und SLS |
 
-   Die Testklassen heißen wie echte Klassen. Gehört die Testperson in Wirklichkeit zu genau dieser Klasse, eine andere wählen. Die Zuordnung erlaubt sonst auch den Import echter Dateien dieser Klasse.
+   Schuljahr genau als „2026/27“ eintragen, sonst bleibt „Meine Klasse“ leer. Kontrolle im SQL Editor:
+   ```sql
+   select p.email, z.klasse, z.schuljahr
+   from public.zuordnung z join public.profile p on p.id = z.user_id
+   where p.rolle = 'lehrkraft' order by z.klasse;
+   ```
+   Erwartet: je Testperson genau eine Zeile.
+
+   Die Testklassen heißen wie echte Klassen. Solange nur Testdaten in der Datenbank liegen, ist das unkritisch. Vor dem ersten Import echter Dateien müssen diese Zuordnungen gelöscht sein (Teil D), sonst sieht die Testperson die echte 4a oder 3b.
+
 5. **Kurzaufgaben.** Mit dem Leitungskonto: Start › „Aufgaben pflegen“ › „Beispielsets übernehmen“ (ab PR #24, B-62). Das legt vier Beispielsets an, nur einmal nötig. Ohne diesen Schritt fällt Aufgabe 6 im Testauftrag weg.
 6. **Testauftrag ausgeben** (Teil B) und Rückmeldebogen (Teil C), ausgedruckt oder über IServ. Druckfassung (2 Seiten, Word): docs/30_testauftrag_erprobung.docx.
 
@@ -67,4 +76,4 @@ Testperson: T__ · Gerät: ☐ PC ☐ iPad ☐ Handy · Zeitraum: ________
 ## D Nach der Erprobung (Schulleitung mit Projektleitung)
 - Rückmeldungen auswerten: Wo zwei von drei Personen stocken, gibt es einen Backlog-Eintrag (Vorgehen wie docs/22, Abschnitt 4). Ergebnis im nächsten Statusbericht, ohne Namen.
 - Freigegebene Testpläne im SQL Editor löschen (docs/25, Abschnitt 2, Schritt 5), danach bei Bedarf die Testdaten unter Verwaltung › „Alle Testdaten löschen“.
-- Konten behalten, wenn die Personen auch am Usability-Test teilnehmen, sonst unter Authentication › Users löschen. Zuordnungen fallen dabei mit weg.
+- Konten behalten, wenn die Personen auch am Usability-Test teilnehmen, sonst unter Authentication › Users löschen. Zuordnungen fallen dabei mit weg. Bleiben die Konten, die Zuordnungen 4a und 3b vor dem ersten echten Import unter Verwaltung › „Klassen-Zuordnungen“ entfernen.
