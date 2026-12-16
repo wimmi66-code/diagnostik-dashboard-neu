@@ -1,9 +1,12 @@
 /* Datenschicht: Supabase (online) oder Browser-Speicher (Demo/lokal). */
 (function (root) {
   'use strict';
-  const LS_KEY = 'diagnostik-dashboard-v1';
+  /* Vorführmodus (B-65): Adresse mit ?vorfuehrung zeigt die erfundenen Beispieldaten ohne Anmeldung und ohne Datenbank,
+     in einem eigenen Browser-Speicher. Für Präsentationen, auch ohne Netz, wenn die Seite vorher einmal geladen wurde. */
+  const vorfuehrung = /[?&]vorfuehrung(?:[=&]|$)/.test((root.location && root.location.search) || '');
+  const LS_KEY = vorfuehrung ? 'dfg-vorfuehrung-v1' : 'diagnostik-dashboard-v1';
   const cfg = root.APP_CONFIG || {};
-  const online = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && root.supabase);
+  const online = !vorfuehrung && !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && root.supabase);
   const sb = online ? root.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
 
   /* ---------- lokal ---------- */
@@ -36,6 +39,7 @@
   }
 
   const Store = {
+    vorfuehrung,
     online,
     sb,
 

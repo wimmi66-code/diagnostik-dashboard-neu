@@ -66,6 +66,8 @@ h3 { font-size: 0.95rem; font-weight: 600; }
 
 /* ---------- Kopf ---------- */
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.vorf-band { background: #fff3c4; color: #3d3000; border-bottom: 1px solid #e0a400; padding: 8px 16px; text-align: center; font-size: .95rem; }
+.vorf-band a { color: inherit; font-weight: 600; }
 .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand svg { flex: none; }
@@ -228,7 +230,7 @@ tr.kp-haupt td { font-weight: 600; }
 .fp-liste > li { margin-bottom: 10px; }
 .kp-bereich .legend { margin-top: 6px; }
 @media print {
-  .topbar, .filters, .btn, #tooltip, #toast { display: none !important; }
+  .topbar, .vorf-band, .filters, .btn, #tooltip, #toast { display: none !important; }
   .nur-druck { display: block; }
   body.druck-empfehlung #view-foerder > :not(#fl-empf) { display: none !important; }
   /* B-28: nur der Förderplan, ohne Bedienelemente */

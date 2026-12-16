@@ -2089,7 +2089,13 @@
     try { const rv = await S.regelversion(); if (rv) window.Regeln.setze(rv.regeln, rv.quelle); }
     catch (e) { console.warn('Regelversion nicht geladen, Standard gilt:', e.message); }
     await laden();
-    if (!S.online && !state.tests.length && (window.APP_CONFIG || {}).AUTO_DEMO) {
+    if (S.vorfuehrung && !document.getElementById('vorf-band')) {
+      const band = document.createElement('div');
+      band.id = 'vorf-band'; band.className = 'vorf-band'; band.setAttribute('role', 'status');
+      band.innerHTML = '<b>Vorführung</b> · alle Kinder und Ergebnisse sind erfunden · nichts wird in der Schuldatenbank gespeichert · <a href="./">Vorführung beenden</a>';
+      document.querySelector('.topbar').insertAdjacentElement('afterend', band);
+    }
+    if (!S.online && !state.tests.length && ((window.APP_CONFIG || {}).AUTO_DEMO || S.vorfuehrung)) {
       try { await demoDatenLaden(); } catch (e) { /* ohne Beispieldaten weiter */ }
       for (const t of (window.DEMO_DATA || [])) { try { await S.speichereTest(Object.assign({}, t.meta, { demo: !!t.demo }), t.ergebnisse, true); } catch (e) { /* weiter */ } }
       try { await demoErweitern(); } catch (e) { console.error(e); }
