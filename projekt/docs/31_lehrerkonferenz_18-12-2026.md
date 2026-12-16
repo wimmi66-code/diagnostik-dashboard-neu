@@ -79,7 +79,7 @@ Kurze Antworten, belegt aus den Projektunterlagen. Wo etwas fehlt, steht es offe
 **Technik und Betrieb**
 
 15. *„Was passiert in den Ferien?“*
-    Der kostenlose Tarif pausiert die Datenbank nach sieben Tagen ohne Nutzung. Dagegen ist ein automatischer Aufruf alle drei Tage vorbereitet; er läuft, sobald die Schulleitung die Zugangsdaten hinterlegt hat (bis 21.12.2026). Pausiert sie doch, startet die Schulleitung sie im Supabase-Dashboard wieder [INFORMATION FEHLT: wie lange ein pausiertes Free-Projekt wiederherstellbar bleibt].
+    Der kostenlose Tarif pausiert die Datenbank nach sieben Tagen ohne Nutzung. Dagegen fragt seit 16.12.2026 ein automatischer Ablauf die Datenbank montags und donnerstags an. Pausiert sie doch, startet die Schulleitung sie im Supabase-Dashboard wieder [INFORMATION FEHLT: wie lange ein pausiertes Free-Projekt wiederherstellbar bleibt].
 16. *„Und wenn Supabase abschaltet oder Daten verloren gehen?“*
     Die Schulleitung kann eine Sicherung als Datei ziehen und zurückspielen. Die echte Probe der Wiederherstellung steht noch aus; deshalb gibt es bis dahin keine echten Daten (R-11).
 17. *„Was kostet das?“*

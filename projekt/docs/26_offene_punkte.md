@@ -6,7 +6,7 @@ Alle Punkte, die die Projektleitung nicht selbst erledigen kann: Sie brauchen Zu
 
 | Nr. | Was | Wie | Dauer | Erledigt, wenn |
 |---|---|---|---|---|
-| 1 | **Keep-alive einrichten.** Ohne ihn pausiert Supabase das Projekt nach 7 Tagen ohne Nutzung, also mitten in den Ferien (A-15). Bisher ist kein Lauf des Workflows sichtbar. | GitHub › Repository › Settings › Secrets and variables › Actions › „New repository secret“: `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Supabase › Project Settings › API). Dann Actions › „Keep-alive Supabase“ › „Run workflow“. | 10 Min | grüner Haken beim Lauf |
+| 1 | ~~**Keep-alive einrichten.**~~ **Erledigt 16.12.2026, erster Lauf grün.** Ohne ihn pausiert Supabase das Projekt nach 7 Tagen ohne Nutzung, also mitten in den Ferien (A-15). Bisher ist kein Lauf des Workflows sichtbar. | GitHub › Repository › Settings › Secrets and variables › Actions › „New repository secret“: `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Supabase › Project Settings › API). Dann Actions › „Keep-alive Supabase“ › „Run workflow“. | 10 Min | grüner Haken beim Lauf |
 | 2 | **Erste verschlüsselte Sicherung** (R-11) | App › Verwaltung › „Verschlüsselte Sicherung“, Passwort mit mindestens 12 Zeichen, Datei in IServ › Wolke › Diagnostik › Sicherungen, Passwort getrennt aufbewahren. Dann „Sicherung prüfen“. | 10 Min | „Sicherung lesbar“ |
 | 3 | **pg_cron prüfen** (I-17) | Supabase › Database › Extensions › „pg_cron“. Vorhanden: einschalten und `projekt/supabase/abfragen/loeschjob_pg_cron.sql` ausführen. Nicht vorhanden: nichts tun, Löschlauf jeden August in der App. | 5 Min | Rückmeldung „ja“ oder „nein“ |
 

@@ -43,7 +43,7 @@ Die App prüft eine Sicherung nur. Zurückgespielt wird nach Datenverlust mit `p
 ## 4 Keep-alive und pausiertes Projekt
 Supabase Free pausiert ein Projekt nach 7 Tagen ohne Nutzung (A-15). Der Workflow „Keep-alive Supabase“ fragt montags und donnerstags um 05:23 Uhr UTC eine Zeile ab.
 
-Einrichtung (einmalig, noch offen): GitHub › Repository › Settings › Secrets and variables › Actions › „New repository secret“:
+Einrichtung (einmalig, erledigt am 16.12.2026, erster Lauf von Hand grün; Schlüssel: „anon public“ aus „Legacy API keys“, Umstellung mit B-67): GitHub › Repository › Settings › Secrets and variables › Actions › „New repository secret“:
 - `SUPABASE_URL`: Projektadresse aus Supabase › Project Settings › API
 - `SUPABASE_ANON_KEY`: Schlüssel „anon public“ von derselben Seite
 
