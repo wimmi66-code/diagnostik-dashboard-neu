@@ -33,6 +33,7 @@ Alle Punkte, die die Projektleitung nicht selbst erledigen kann: Sie brauchen Zu
 | 10 | **iPad-Probelauf** | Testkonto (A-37): Testsitzung mit dem Demo-Aufgabenset starten, am iPad …/kind.html öffnen, Code eingeben, 3 Aufgaben lösen, einmal WLAN aus und wieder an. In der App „Ergebnis“ prüfen. | 20 Min | Antworten vollständig, Vorlesen in Kl. 1–2 hörbar |
 | 11 | **Usability-Test** (B-35, AK-07) | docs/22. Drei Lehrkräfte, je 60 Min, Testkonto mit TESTDATEN. Einladung: Vorlage 2. | 3 × 60 Min | drei Protokollbögen |
 | 12 | **Abnahme der Stories in Review** | B-33, B-34 (docs/20, docs/21 lesen), B-09, B-55, B-27, B-28, B-13 (in der App ansehen), B-54a (nach Nr. 9). Gemeinsames Review 30 Min. | 30 Min | Status „fertig“ im Backlog |
+| 13 | **Neuer Supabase-Schlüssel** (B-67, R-26) | Nach der Lehrerkonferenz, vor den Ferien: docs/32 Schritte 1 bis 3 (etwa 20 Minuten), Ergebnis P1–P5 an die Projektleitung. Supabase schaltet die alten Schlüssel „early 2027“ ab. |
 
 ## E Später
 - G4a am 25.06.2027 mit dem Abnahmetestprotokoll (docs/24).
