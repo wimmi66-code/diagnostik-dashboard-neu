@@ -191,6 +191,26 @@ function server() {
       pruefe(/Hilfe: Meine Klasse/.test(h1) && /Hilfe: Ein Kind/.test(h2) && /Fördern/.test(h2), 'B23 Hilfe zeigt je Ansicht den passenden Text', [h1.slice(0, 30), h2.slice(0, 30)]);
     }
 
+    // B24 Vorführmodus (B-65): trotz Online-Konfiguration keine Datenbank, eigene Beispieldaten, Hinweisband
+    if (!/vorfuehrung/.test(fs.readFileSync(path.join(APP, 'js', 'store.js'), 'utf8'))) console.log('-- B24 übersprungen: App-Stand ohne Vorführmodus');
+    else {
+      const c2 = await browser.newContext({ viewport: { width: 1300, height: 900 }, serviceWorkers: 'block' });
+      await c2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+      await c2.route(/\/js\/config\.js$/, r => r.fulfill({ contentType: 'text/javascript',
+        body: "window.APP_CONFIG = { SUPABASE_URL: 'https://beispiel.invalid', SUPABASE_ANON_KEY: 'kein-schluessel', AUTO_DEMO: false };" }));
+      await c2.addInitScript(() => { window.__sbAufrufe = 0; window.supabase = { createClient() { window.__sbAufrufe++; throw new Error('Datenbank im Vorführmodus'); } }; });
+      const q = await c2.newPage(); const f2 = []; q.on('pageerror', e => f2.push(e.message));
+      await q.goto(B + 'index.html?vorfuehrung');
+      const da = await q.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('dfg-vorfuehrung-v1')).tests.length >= 100; } catch (e) { return false; } }, null, { timeout: 60000 }).then(() => true, () => false);
+      await q.waitForTimeout(1000);
+      const r = await q.evaluate(() => ({ sb: window.__sbAufrufe, band: (document.getElementById('vorf-band') || {}).innerText || '',
+        normal: localStorage.getItem('diagnostik-dashboard-v1'), n: JSON.parse(localStorage.getItem('dfg-vorfuehrung-v1') || '{"tests":[]}').tests.length,
+        start: !!document.querySelector('#st-klasse') }));
+      pruefe(da && r.n === 104 && r.sb === 0 && r.normal === null && /erfunden/.test(r.band) && r.start && f2.length === 0,
+        'B24 Vorführmodus: ohne Datenbank, eigener Speicher, Hinweisband', Object.assign({ fehler: f2.slice(0, 2) }, r, { band: r.band.slice(0, 20) }));
+      await c2.close();
+    }
+
     pruefe(skriptfehler.length === 0, 'B17 keine Skriptfehler', skriptfehler.slice(0, 3));
   } catch (e) {
     fehler('Abbruch: ' + e.message.split('\n')[0]);

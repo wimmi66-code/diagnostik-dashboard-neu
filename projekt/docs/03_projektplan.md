@@ -50,7 +50,7 @@ Kapazität in Storypoints (1 SP ≈ 2 Std.): 8 SP je Iteration, Ferien 4 SP, S1 
 | S15 | 28.06.–11.07.2027 | Förderplan überprüfen und drucken, Entwicklung der Risikogruppe | 8 | B-28, B-27, B-13 (Ä-30) | vor Pilotstart |
 | S16 | 12.07.–25.07.2027 | Browsertests, Rückspielen in der App | 8 | B-56, B-54, B-57 + Puffer 2 (Ä-32, Ä-33) | – |
 | S17 | 26.07.–08.08.2027 | Ruhigere Oberfläche: Ampel, Start, Klasse, Kind | 8 | B-58, B-59, B-60, B-61 (Ä-33; erst nach Freigabe der Entwürfe) | – |
-| S18 | 09.08.–22.08.2027 | Erprobung durch Lehrkräfte vorbereiten | 8 | B-62, B-63, B-64 + Puffer 4 (Ä-34) | – |
+| S18 | 09.08.–22.08.2027 | Erprobung durch Lehrkräfte vorbereiten | 8 | B-62, B-63, B-64, B-65, B-66 + Puffer 1 (Ä-34, Ä-35) | – |
 
 Nicht eingeplant: Soll-Stories B-21, B-23 (nach G4a, E-01); B-22 durch B-55 erledigt; B-10, B-37 (Ausbaustufe 2).
 [INFORMATION FEHLT: Beginn der Sommerferien NRW 2027 – liegt er vor dem 25.06., rückt G4a vor die Ferien. Fällt S15 in die Ferien, gilt Kapazität 4 SP und B-13 rückt nach S16.]
