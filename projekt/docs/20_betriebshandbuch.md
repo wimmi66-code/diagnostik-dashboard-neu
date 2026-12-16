@@ -81,7 +81,7 @@ Verwaltung › „Löschung nach Frist“ zeigt, wie viele Kinder fällig sind. 
 Mit pg_cron läuft die Löschung am 1. jedes Monats (supabase/abfragen/loeschjob_pg_cron.sql). Prüfen: Protokoll in der Verwaltung, Ereignis „loeschung“.
 
 ## 9 Änderungen an Datenbank und App
-- Datenbank: Nur über Migrationen aus `projekt/supabase/migrations/` und die zugehörige Anleitung. Eingespielt (Stand 14.12.2026): 0002 (docs/16), 0003, 0004 (docs/17), 0005 (docs/18), 0006 (docs/19). Jede Migration endet mit einer Kontrollabfrage, die nur `true` zeigen darf, und hat eine Datei `…_rueckbau.sql`.
+- Datenbank: Nur über Migrationen aus `projekt/supabase/migrations/` und die zugehörige Anleitung. Eingespielt (Stand 16.12.2026): 0002 (docs/16), 0003, 0004 (docs/17), 0005 (docs/18), 0006 (docs/19), 0007 (docs/25). Jede Migration endet mit einer Kontrollabfrage, die nur `true` zeigen darf, und hat eine Datei `…_rueckbau.sql`.
 - App: Änderungen nur per Pull Request auf `main` nach Freigabe. GitHub Pages veröffentlicht nach dem Merge innerhalb weniger Minuten. Die Nutzerinnen und Nutzer laden die App einmal neu (Service Worker).
 - Risikoregeln: Verwaltung › „Risikoregeln“, neue Version nur nach Beschluss der Fachkonferenz.
 
@@ -99,4 +99,4 @@ Mit pg_cron läuft die Löschung am 1. jedes Monats (supabase/abfragen/loeschjob
 | Issue „Keep-alive fehlgeschlagen“ | Projekt pausiert oder Secrets fehlen | Abschnitt 4 |
 
 ## 11 Wenn niemand mehr betreut
-Ohne Betreuung pausiert die Datenbank nach 7 Tagen. Die Daten bleiben nur bis zur Frist aus Abschnitt 4 erhalten [INFORMATION FEHLT]. Die Schulleitung behält die verschlüsselten Sicherungen. Für eine Übergabe genügen: dieses Handbuch, Zugang zum Supabase-Projekt, Zugang zum GitHub-Repository.
+Ohne Betreuung pausiert die Datenbank nach 7 Tagen. Die Daten bleiben nur bis zur Frist aus Abschnitt 4 erhalten [INFORMATION FEHLT]. Die Schulleitung behält die verschlüsselten Sicherungen. Für eine Übergabe genügen: dieses Handbuch, Zugang zum Supabase-Projekt, Zugang zum GitHub-Repository. Was darüber hinaus zu übergeben ist: docs/33.
