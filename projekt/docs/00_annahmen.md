@@ -51,7 +51,7 @@ Jede Annahme gilt, bis der Auftraggeber sie bestätigt oder ersetzt. Geänderte 
 
 | ID | Fehlt | Benötigt für | Bis | Verantwortlich |
 |---|---|---|---|---|
-| I-01 | Genaue Bezeichnung, Verlag, Ergebnisformat des Rostocker Rechentests | Import E2 | S4 | Schulleitung |
+| I-01 | Genaue Bezeichnung, Verlag, Ergebnisformat des Rostocker Rechentests. Recherche 16.12.2026: Ein Test dieses Namens ist nicht auffindbar. In Studien der Universität Rostock (Rügener Inklusionsmodell) laufen Heidelberger Rechentest, DEMAT und KEKS; möglich ist eine Verwechslung. Klärung: Testheft oder Auswertungsbogen ansehen (Titel, Verlag). Lässt sich das bis G0 nicht klären, LH-A4 und B-10 streichen. | Import E2 | S4 | Schulleitung |
 | I-02 | Rest der Rahmenbedingungen nach „Bedienung“ | Lastenheft | G0 | Auftraggeber |
 | I-03 | Name und Kontakt der behördlichen Datenschutzbeauftragten | Gate G1 | S2 | Schulleitung |
 | I-04 | Liegt für das Bestands-Dashboard bereits ein Verzeichnis von Verarbeitungstätigkeiten, ein AV-Vertrag mit Supabase oder eine DSFA vor? | Datenschutz | S2 | Schulleitung |
